@@ -18,8 +18,12 @@ Thumbs.db
 .vscode/
 .idea/
 
-# Temporary audio / logs
+# Temporary audio / logs / local SQLite DB
 *.mp3
 *.wav
 *.log
+*.db
+*.sqlite
 .vercel/
+
+.vercel

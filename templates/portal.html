@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Chhabra Family 3D Galaxy & Lineage Portal | छाबड़ा परिवार</title>
+  <title>Chhabra Family 3D Galaxy, AI Sutradhar & Heritage Portal</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;600;700&display=swap" rel="stylesheet" />
@@ -20,11 +20,11 @@
       --bg: #0e1117;
       --card: #161b22;
       --card-2: #1c222d;
+      --glass: rgba(22, 27, 34, 0.86);
       --border: #30363d;
       --text: #f0f6fc;
       --muted: #94a3b8;
       --primary: #2563eb;
-      --primary-hover: #1d4ed8;
       --gold: #f59e0b;
       --emerald: #10b981;
       --pink: #ec4899;
@@ -36,54 +36,41 @@
       margin: 0;
       font-family: 'Inter', 'Noto Sans Devanagari', system-ui, sans-serif;
       background:
-        radial-gradient(circle at 85% 10%, rgba(37, 99, 235, 0.16), transparent 36%),
-        radial-gradient(circle at 12% 85%, rgba(245, 158, 11, 0.12), transparent 38%),
+        radial-gradient(circle at 85% 8%, rgba(37, 99, 235, 0.16), transparent 36%),
+        radial-gradient(circle at 12% 88%, rgba(245, 158, 11, 0.12), transparent 38%),
         var(--bg);
       color: var(--text);
       min-height: 100vh;
       overflow-x: hidden;
     }
     header {
-      position: sticky;
-      top: 0;
-      z-index: 50;
-      backdrop-filter: blur(14px);
-      background: rgba(14, 17, 23, 0.9);
+      position: sticky; top: 0; z-index: 50;
+      backdrop-filter: blur(14px); background: rgba(14, 17, 23, 0.92);
       border-bottom: 1px solid var(--border);
-      padding: 12px 18px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
+      padding: 10px 16px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
     }
-    .brand { display: flex; align-items: center; gap: 11px; }
+    .brand { display: flex; align-items: center; gap: 10px; }
     .brand-badge {
-      width: 42px; height: 42px; border-radius: 12px;
+      width: 40px; height: 40px; border-radius: 11px;
       background: linear-gradient(135deg, #2563eb, #f59e0b);
-      display: grid; place-items: center;
-      font-weight: 800; font-size: 19px; color: #fff;
-      box-shadow: 0 6px 22px rgba(37, 99, 235, 0.35);
-      flex-shrink: 0;
+      display: grid; place-items: center; font-weight: 800; font-size: 18px; color: #fff; flex-shrink: 0;
     }
-    .brand h1 { margin: 0; font-size: clamp(0.98rem, 2.2vw, 1.2rem); font-weight: 700; }
-    .brand p { margin: 2px 0 0; font-size: 0.76rem; color: var(--muted); }
-    .header-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .brand h1 { margin: 0; font-size: clamp(0.95rem, 2.2vw, 1.15rem); font-weight: 700; }
+    .brand p { margin: 2px 0 0; font-size: 0.74rem; color: var(--muted); }
+    .header-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
     .pill-group {
-      display: inline-flex; background: var(--card); border: 1px solid var(--border);
-      border-radius: 999px; padding: 3px;
+      display: inline-flex; background: var(--card); border: 1px solid var(--border); border-radius: 999px; padding: 3px;
     }
     .pill-btn {
       border: none; background: transparent; color: var(--muted);
-      padding: 6px 11px; border-radius: 999px; cursor: pointer;
-      font-size: 0.78rem; font-weight: 600; transition: all .15s;
+      padding: 5px 10px; border-radius: 999px; cursor: pointer; font-size: 0.75rem; font-weight: 600;
     }
     .pill-btn.active { background: var(--primary); color: #fff; }
     .btn {
       border: 1px solid var(--border); background: var(--card-2); color: var(--text);
-      padding: 9px 14px; border-radius: 10px; cursor: pointer;
-      font-size: 0.84rem; font-weight: 600; transition: all .15s;
+      padding: 8px 13px; border-radius: 10px; cursor: pointer; font-size: 0.82rem; font-weight: 600;
       text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      transition: transform .12s, border-color .15s;
     }
     .btn:hover { border-color: #60a5fa; transform: translateY(-1px); }
     .btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
@@ -92,257 +79,325 @@
     .btn-whatsapp { background: #16a34a; border-color: #22c55e; color: #fff; }
     .btn-call { background: #0284c7; border-color: #38bdf8; color: #fff; }
     .btn-danger { background: rgba(239, 68, 68, 0.15); border-color: rgba(239, 68, 68, 0.45); color: #fca5a5; }
-    .btn-sm { padding: 6px 10px; font-size: 0.76rem; border-radius: 8px; }
+    .btn-sm { padding: 5px 9px; font-size: 0.74rem; border-radius: 8px; }
 
-    .container { max-width: 1420px; margin: 0 auto; padding: 16px 16px 56px; }
-    .stats-grid {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-      gap: 10px; margin-bottom: 14px;
+    /* Live Family Pulse Ticker */
+    .pulse-bar {
+      background: linear-gradient(90deg, rgba(37, 99, 235, 0.18), rgba(245, 158, 11, 0.14), rgba(16, 185, 129, 0.16));
+      border-bottom: 1px solid var(--border);
+      padding: 7px 16px;
+      display: flex; align-items: center; gap: 10px; overflow: hidden; font-size: 0.8rem;
     }
-    .stat-card {
-      background: var(--card); border: 1px solid var(--border);
-      border-radius: var(--radius); padding: 12px 15px;
+    .pulse-dot {
+      width: 9px; height: 9px; border-radius: 50%; background: #22c55e; flex-shrink: 0;
+      box-shadow: 0 0 10px #22c55e; animation: pulseDot 1.6s infinite;
     }
-    .stat-label { font-size: 0.75rem; color: var(--muted); }
-    .stat-value { font-size: 1.35rem; font-weight: 700; margin-top: 3px; }
+    @keyframes pulseDot { 0%,100%{opacity:1;transform:scale(1);} 50%{opacity:.45;transform:scale(1.3);} }
+    .pulse-text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #e2e8f0; flex: 1; }
 
-    /* Mobile-friendly horizontally scrollable tabs */
+    .container { max-width: 1440px; margin: 0 auto; padding: 14px 14px 86px; }
+
+    /* Context-Aware Greeting & Smart Icebreaker Banner */
+    .memory-banner {
+      background: linear-gradient(135deg, rgba(22, 27, 34, 0.95), rgba(30, 41, 59, 0.85));
+      border: 1px solid rgba(96, 165, 250, 0.35);
+      border-radius: var(--radius);
+      padding: 12px 16px;
+      margin-bottom: 12px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .progress-pill {
+      height: 8px; width: 140px; background: #0b0f17; border-radius: 999px; overflow: hidden; border: 1px solid var(--border);
+    }
+    .progress-fill { height: 100%; background: linear-gradient(90deg, #3b82f6, #f59e0b); width: 0%; transition: width .4s; }
+
+    /* Tabs */
     .tabs {
-      display: flex; gap: 8px; overflow-x: auto; padding-bottom: 10px; margin-bottom: 16px;
+      display: flex; gap: 7px; overflow-x: auto; padding-bottom: 10px; margin-bottom: 14px;
       border-bottom: 1px solid var(--border); scrollbar-width: thin;
     }
     .tab-btn {
       flex-shrink: 0; background: var(--card); border: 1px solid var(--border); color: var(--muted);
-      padding: 10px 15px; border-radius: 11px; cursor: pointer; font-weight: 600; font-size: 0.85rem;
-      white-space: nowrap; transition: all .15s;
+      padding: 9px 13px; border-radius: 10px; cursor: pointer; font-weight: 600; font-size: 0.82rem; white-space: nowrap;
     }
     .tab-btn.active {
-      background: linear-gradient(135deg, rgba(37, 99, 235, 0.28), rgba(245, 158, 11, 0.14));
+      background: linear-gradient(135deg, rgba(37, 99, 235, 0.3), rgba(245, 158, 11, 0.16));
       border-color: #60a5fa; color: #fff;
-      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.22);
     }
     .tab-panel { display: none; }
     .tab-panel.active { display: block; }
 
     .card {
-      background: var(--card); border: 1px solid var(--border);
-      border-radius: var(--radius); padding: 16px 18px; margin-bottom: 14px;
+      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 15px 17px; margin-bottom: 14px;
     }
     .card h2, .card h3 { margin-top: 0; }
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 14px; }
-    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 11px; }
 
-    label { display: block; font-size: 0.77rem; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
+    label { display: block; font-size: 0.76rem; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
     input, select, textarea {
       width: 100%; background: #0b0f17; border: 1px solid var(--border); color: var(--text);
-      padding: 9px 11px; border-radius: 9px; font-size: 0.88rem; font-family: inherit;
+      padding: 9px 11px; border-radius: 9px; font-size: 0.86rem; font-family: inherit;
     }
-    input:focus, select:focus, textarea:focus {
-      outline: none; border-color: #3b82f6; box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.22);
-    }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: #3b82f6; }
 
-    /* 3D Interactive Stage */
+    /* Filter Chips */
+    .filter-bar {
+      display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px;
+    }
+    .chip {
+      background: var(--card); border: 1px solid var(--border); color: var(--muted);
+      padding: 6px 12px; border-radius: 999px; font-size: 0.77rem; font-weight: 600; cursor: pointer;
+    }
+    .chip.active { background: rgba(37, 99, 235, 0.28); border-color: #60a5fa; color: #fff; }
+
+    /* 3D Stage & Glassmorphism Drawer */
     .stage-wrap {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) 350px;
-      gap: 14px;
-      align-items: start;
+      display: grid; grid-template-columns: minmax(0, 1fr) 365px; gap: 14px; align-items: start;
     }
-    @media (max-width: 960px) {
-      .stage-wrap { grid-template-columns: 1fr; }
-    }
+    @media (max-width: 980px) { .stage-wrap { grid-template-columns: 1fr; } }
     .canvas-box {
-      position: relative;
-      width: 100%;
-      height: clamp(360px, 56vh, 590px);
-      background: radial-gradient(circle at center, #11192c 0%, #070a12 100%);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      overflow: hidden;
-      touch-action: none;
+      position: relative; width: 100%; height: clamp(370px, 57vh, 600px);
+      background: radial-gradient(circle at center, #111a2e 0%, #060911 100%);
+      border: 1px solid var(--border); border-radius: 14px; overflow: hidden; touch-action: none;
     }
     .canvas-box canvas { width: 100% !important; height: 100% !important; display: block; }
     .canvas-hud {
-      position: absolute; top: 12px; left: 12px; right: 12px;
-      display: flex; justify-content: space-between; align-items: center; gap: 8px;
-      pointer-events: none; flex-wrap: wrap;
+      position: absolute; top: 10px; left: 10px; right: 10px;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; pointer-events: none; flex-wrap: wrap;
     }
     .hud-chip {
-      pointer-events: auto;
-      background: rgba(14, 17, 23, 0.82); backdrop-filter: blur(8px);
-      border: 1px solid rgba(96, 165, 250, 0.35);
-      padding: 6px 11px; border-radius: 999px; font-size: 0.76rem; color: #e2e8f0;
+      pointer-events: auto; background: rgba(14, 17, 23, 0.84); backdrop-filter: blur(8px);
+      border: 1px solid rgba(96, 165, 250, 0.35); padding: 5px 11px; border-radius: 999px; font-size: 0.74rem; color: #e2e8f0;
     }
-    .action-panel {
-      background: var(--card); border: 1px solid var(--border);
-      border-radius: 14px; padding: 16px;
+    .glass-drawer {
+      background: var(--glass); backdrop-filter: blur(14px);
+      border: 1px solid rgba(96, 165, 250, 0.28); border-radius: 15px; padding: 16px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
     }
+
     .badge {
-      display: inline-block; padding: 3px 9px; border-radius: 999px;
-      font-size: 0.72rem; font-weight: 600;
+      display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 0.72rem; font-weight: 600;
       background: rgba(37, 99, 235, 0.22); color: #93c5fd; border: 1px solid rgba(59, 130, 246, 0.35);
     }
     .badge-gold { background: rgba(245, 158, 11, 0.18); color: #fcd34d; border-color: rgba(245, 158, 11, 0.42); }
     .badge-pink { background: rgba(236, 72, 153, 0.18); color: #f9a8d4; border-color: rgba(236, 72, 153, 0.42); }
     .badge-green { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; border-color: rgba(16, 185, 129, 0.42); }
 
+    /* Floating Real-Time Talking AI Voice Orb */
+    .voice-orb-fab {
+      position: fixed; bottom: 20px; right: 20px; z-index: 65;
+      width: 64px; height: 64px; border-radius: 50%; border: 2px solid #93c5fd;
+      background: radial-gradient(circle at 30% 30%, #60a5fa, #2563eb 55%, #7c3aed);
+      color: #fff; font-size: 26px; cursor: pointer;
+      box-shadow: 0 0 26px rgba(59, 130, 246, 0.65);
+      display: grid; place-items: center;
+      animation: orbFloat 3s ease-in-out infinite;
+    }
+    .voice-orb-fab.listening {
+      border-color: #fcd34d;
+      background: radial-gradient(circle at 30% 30%, #fbbf24, #ef4444 65%, #7c3aed);
+      box-shadow: 0 0 36px rgba(245, 158, 11, 0.9);
+      transform: scale(1.08);
+    }
+    @keyframes orbFloat { 0%,100%{transform:translateY(0);} 50%{transform:translateY(-5px);} }
+
+    .voice-orb-sheet {
+      position: fixed; bottom: 94px; right: 16px; z-index: 65;
+      width: min(390px, calc(100vw - 32px));
+      background: rgba(14, 17, 23, 0.96); backdrop-filter: blur(18px);
+      border: 1px solid rgba(96, 165, 250, 0.48); border-radius: 16px;
+      padding: 15px; display: none; box-shadow: 0 18px 46px rgba(0, 0, 0, 0.65);
+    }
+    .voice-orb-sheet.open { display: block; }
+    .subtitle-box {
+      background: #0b0f17; border: 1px solid var(--border); border-radius: 10px;
+      padding: 10px 12px; min-height: 68px; max-height: 170px; overflow-y: auto;
+      font-size: 0.85rem; line-height: 1.5; margin: 10px 0;
+    }
+
     /* WebAR Stage */
     .ar-stage {
-      position: relative; width: 100%; height: clamp(380px, 60vh, 580px);
-      border-radius: 14px; overflow: hidden; border: 1px solid var(--border);
-      background: linear-gradient(135deg, #1a1f2e, #0c1018);
-      touch-action: none;
+      position: relative; width: 100%; height: clamp(360px, 56vh, 540px);
+      border-radius: 14px; overflow: hidden; border: 1px solid var(--border); background: #0c1018; touch-action: none;
     }
-    #ar-video {
-      position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
-    }
-    #ar-canvas-wrap {
-      position: absolute; inset: 0; width: 100%; height: 100%;
-    }
+    #ar-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    #ar-canvas-wrap { position: absolute; inset: 0; width: 100%; height: 100%; }
     .ar-room-sim {
-      position: absolute; inset: 0;
-      background:
-        radial-gradient(ellipse at bottom, rgba(245, 158, 11, 0.18), transparent 60%),
-        linear-gradient(to bottom, #131c2e 0%, #1c2538 55%, #2a2118 56%, #18130e 100%);
-      display: none;
+      position: absolute; inset: 0; display: none;
+      background: radial-gradient(ellipse at bottom, rgba(245, 158, 11, 0.18), transparent 60%),
+                  linear-gradient(to bottom, #131c2e 0%, #1c2538 55%, #2a2118 56%, #18130e 100%);
     }
 
-    /* Shayari Poster Card */
+    /* Shayari & Quiz */
     .shayari-poster {
       background: linear-gradient(145deg, #111827, #1e1b4b 55%, #2a1810);
-      border: 2px solid rgba(245, 158, 11, 0.55);
-      border-radius: 16px; padding: 22px; text-align: center;
-      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.5);
+      border: 2px solid rgba(245, 158, 11, 0.55); border-radius: 16px; padding: 20px; text-align: center;
     }
-    .shayari-title { font-size: 1.12rem; font-weight: 800; color: #fcd34d; margin: 10px 0; }
-    .shayari-lines {
-      font-size: 1.02rem; line-height: 1.75; color: #f8fafc;
-      white-space: pre-line; margin: 14px 0;
+    .quiz-option {
+      width: 100%; text-align: left; margin: 6px 0; padding: 11px 14px;
+      background: #0b0f17; border: 1px solid var(--border); color: var(--text);
+      border-radius: 10px; cursor: pointer; font-weight: 600;
     }
+    .quiz-option:hover { border-color: #60a5fa; }
+    .quiz-option.correct { background: rgba(16, 185, 129, 0.25); border-color: #22c55e; }
+    .quiz-option.wrong { background: rgba(239, 68, 68, 0.25); border-color: #ef4444; }
 
-    /* Drag & Drop Tree */
+    /* Drag & Drop */
     .tree-node-wrap { margin-left: 20px; border-left: 1px dashed #334155; padding-left: 14px; }
     .tree-root-wrap { margin-left: 0; border-left: none; padding-left: 0; }
     .member-node {
       background: var(--card-2); border: 1px solid var(--border); border-radius: 11px;
-      padding: 11px 13px; margin: 8px 0; display: flex; flex-wrap: wrap;
-      align-items: center; justify-content: space-between; gap: 10px; cursor: grab;
+      padding: 10px 13px; margin: 7px 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; cursor: grab;
     }
-    .member-node:hover { border-color: #60a5fa; }
     .member-node.drag-over { border-color: #f59e0b; background: rgba(245, 158, 11, 0.14); }
-    .node-meta { font-size: 0.78rem; color: var(--muted); margin-top: 4px; }
 
-    table { width: 100%; border-collapse: collapse; font-size: 0.83rem; }
-    th, td { padding: 9px 10px; text-align: left; border-bottom: 1px solid var(--border); }
-    th { color: #93c5fd; font-weight: 600; background: #111621; position: sticky; top: 0; }
-    .table-wrap { max-height: 430px; overflow: auto; border: 1px solid var(--border); border-radius: 10px; }
-
-    .chat-box {
-      max-height: 330px; overflow-y: auto; background: #0b0f17;
-      border: 1px solid var(--border); border-radius: 10px; padding: 13px; margin-bottom: 10px;
-    }
-    .msg { margin-bottom: 10px; padding: 10px 13px; border-radius: 10px; max-width: 88%; line-height: 1.5; font-size: 0.87rem; }
-    .msg-user { background: rgba(37, 99, 235, 0.25); border: 1px solid rgba(59, 130, 246, 0.4); margin-left: auto; }
-    .msg-bot { background: var(--card-2); border: 1px solid var(--border); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+    th, td { padding: 9px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { color: #93c5fd; background: #111621; position: sticky; top: 0; }
+    .table-wrap { max-height: 410px; overflow: auto; border: 1px solid var(--border); border-radius: 10px; }
 
     .modal-backdrop {
       position: fixed; inset: 0; background: rgba(0, 0, 0, 0.74);
-      display: none; place-items: center; z-index: 70; padding: 14px;
+      display: none; place-items: center; z-index: 80; padding: 14px;
     }
     .modal-backdrop.open { display: grid; }
     .modal {
       background: var(--card); border: 1px solid var(--border); border-radius: 14px;
-      max-width: 780px; width: 100%; max-height: 90vh; overflow-y: auto; padding: 18px 20px;
+      max-width: 760px; width: 100%; max-height: 90vh; overflow-y: auto; padding: 18px 20px;
     }
     .toast {
-      position: fixed; bottom: 18px; right: 18px; background: #1e293b; border: 1px solid #3b82f6;
-      color: #fff; padding: 11px 16px; border-radius: 10px; z-index: 90; display: none;
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5); font-size: 0.85rem;
+      position: fixed; bottom: 20px; left: 20px; background: #1e293b; border: 1px solid #3b82f6;
+      color: #fff; padding: 10px 15px; border-radius: 10px; z-index: 95; display: none; font-size: 0.84rem;
+      max-width: calc(100vw - 110px);
     }
+    #confetti-canvas { position: fixed; inset: 0; pointer-events: none; z-index: 99; }
   </style>
 </head>
 <body>
+  <canvas id="confetti-canvas"></canvas>
+
   <header>
     <div class="brand">
       <div class="brand-badge">छ</div>
       <div>
-        <h1 id="hdr-title">Chhabra Family 3D Galaxy & Heritage Portal</h1>
-        <p id="hdr-sub">खण्डेला (सीकर, राजस्थान) • 3D Galaxy • 3D Banyan • Talking Avatars • WebAR • Shayari AI</p>
+        <h1 id="hdr-title">Chhabra Family 3D Galaxy & AI Sutradhar</h1>
+        <p id="hdr-sub">खण्डेला (सीकर) • Hindi / Hinglish / English • 3D Galaxy • Rishta Quiz • WebAR</p>
       </div>
     </div>
     <div class="header-controls">
-      <div class="pill-group" title="Language / भाषा">
+      <div class="pill-group" title="Language">
+        <button class="pill-btn" id="lang-hi" onclick="setLanguage('hi')">हिंदी</button>
+        <button class="pill-btn active" id="lang-hinglish" onclick="setLanguage('hinglish')">Hinglish</button>
         <button class="pill-btn" id="lang-en" onclick="setLanguage('en')">English</button>
-        <button class="pill-btn active" id="lang-hi" onclick="setLanguage('hi')">हिंदी</button>
       </div>
-      <div class="pill-group" title="Indian Voice / भारतीय आवाज़">
-        <button class="pill-btn active" id="voice-female" onclick="setVoiceGender('female')">👩 Indian Female</button>
-        <button class="pill-btn" id="voice-male" onclick="setVoiceGender('male')">👨 Indian Male</button>
+      <div class="pill-group" title="Indian Voice">
+        <button class="pill-btn active" id="voice-female" onclick="setVoiceGender('female')">👩 Female</button>
+        <button class="pill-btn" id="voice-male" onclick="setVoiceGender('male')">👨 Male</button>
       </div>
       <a class="btn btn-sm" href="/docs" target="_blank" rel="noopener">API Docs</a>
     </div>
   </header>
 
+  <!-- Live Family Pulse Ticker -->
+  <div class="pulse-bar">
+    <div class="pulse-dot"></div>
+    <strong style="color:#6ee7b7;font-size:0.75rem;">FAMILY PULSE:</strong>
+    <div class="pulse-text" id="pulse-ticker">Loading live family activity...</div>
+    <span class="badge badge-gold" id="active-user-pill">Guest Mode</span>
+  </div>
+
   <div class="container">
-    <div class="stats-grid">
-      <div class="stat-card">
-        <div class="stat-label" data-en="Family Members" data-hi="कुल परिवार सदस्य">कुल परिवार सदस्य</div>
-        <div class="stat-value" id="stat-total">22</div>
+    <!-- Context-Aware Greeting & Smart Icebreaker Prompt -->
+    <div class="memory-banner">
+      <div style="flex:1;min-width:240px;">
+        <div style="font-weight:700;font-size:0.9rem;color:#93c5fd;" id="mem-greeting">Namaste! Welcome to Chhabra Family 3D Galaxy!</div>
+        <div style="font-size:0.8rem;color:#fcd34d;margin-top:3px;" id="mem-icebreaker">Explore the 3D tree or challenge the family in Rishta Quiz!</div>
       </div>
-      <div class="stat-card">
-        <div class="stat-label" data-en="Generations" data-hi="कुल पीढ़ियाँ">कुल पीढ़ियाँ</div>
-        <div class="stat-value" id="stat-gens">6</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-label" data-en="Spouse / In-Laws" data-hi="जीवनसाथी / ससुराल">जीवनसाथी / ससुराल</div>
-        <div class="stat-value" id="stat-spouses">0</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-label" data-en="Database Mode" data-hi="डेटाबेस स्थिति">डेटाबेस स्थिति</div>
-        <div class="stat-value" id="stat-db" style="font-size:0.95rem;color:#6ee7b7;">Loading...</div>
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+        <div>
+          <div style="font-size:0.72rem;color:var(--muted);" id="mem-pct-label">Explored: 0%</div>
+          <div class="progress-pill"><div class="progress-fill" id="mem-pct-bar"></div></div>
+        </div>
+        <button class="btn btn-sm btn-gold" onclick="runSmartIcebreaker()">✨ Smart Action</button>
       </div>
     </div>
 
+    <!-- Scrollable Navigation Tabs -->
     <div class="tabs">
-      <button class="tab-btn active" onclick="switchTab('galaxy', this)" data-en="🌌 3D Family Galaxy" data-hi="🌌 3D फैमिली गैलेक्सी">🌌 3D फैमिली गैलेक्सी</button>
-      <button class="tab-btn" onclick="switchTab('banyan', this)" data-en="🌳 3D Magical Banyan" data-hi="🌳 3D जादुई बरगद पेड़">🌳 3D जादुई बरगद पेड़</button>
-      <button class="tab-btn" onclick="switchTab('avatar', this)" data-en="🧸 3D Talking Avatar" data-hi="🧸 3D बोलते अवतार">🧸 3D बोलते अवतार</button>
-      <button class="tab-btn" onclick="switchTab('webar', this)" data-en="📱 WebAR Room Hologram" data-hi="📱 WebAR 3D होलोग्राम">📱 WebAR 3D होलोग्राम</button>
-      <button class="tab-btn" onclick="switchTab('shayari', this)" data-en="✨ AI Shayari & Status" data-hi="✨ AI शायरी व WhatsApp स्टेटस">✨ AI शायरी व WhatsApp स्टेटस</button>
-      <button class="tab-btn" onclick="switchTab('tree', this)" data-en="🔀 Drag & Drop Tree" data-hi="🔀 ड्रैग एंड ड्रॉप ट्री">🔀 ड्रैग एंड ड्रॉप ट्री</button>
-      <button class="tab-btn" onclick="switchTab('admin', this)" data-en="🛡️ Admin & Settings" data-hi="🛡️ सुपरएडमिन व सेटिंग्स">🛡️ सुपरएडमिन व सेटिंग्स</button>
-      <button class="tab-btn" onclick="switchTab('member', this)" data-en="📱 OTP Login & AI Chat" data-hi="📱 OTP लॉगिन, डायरेक्टरी व AI">📱 OTP लॉगिन, डायरेक्टरी व AI</button>
+      <button class="tab-btn active" onclick="switchTab('galaxy', this)">🌌 3D Family Galaxy & Thread</button>
+      <button class="tab-btn" onclick="switchTab('banyan', this)">🌳 3D Magical Banyan</button>
+      <button class="tab-btn" onclick="switchTab('avatar', this)">🧸 3D Talking Avatar</button>
+      <button class="tab-btn" onclick="switchTab('webar', this)">📱 WebAR Hologram</button>
+      <button class="tab-btn" onclick="switchTab('quiz', this)">🏆 Rishta Quiz Arena</button>
+      <button class="tab-btn" onclick="switchTab('shayari', this)">✨ Shayari & Fun Badges</button>
+      <button class="tab-btn" onclick="switchTab('talkupdate', this)">🗣️ Talk-to-Update AI</button>
+      <button class="tab-btn" onclick="switchTab('history', this)">📜 My Activity & Pulse</button>
+      <button class="tab-btn" onclick="switchTab('tree', this)">🔀 Drag & Drop + Admin</button>
+      <button class="tab-btn" onclick="switchTab('member', this)">📱 OTP Login & Directory</button>
     </div>
 
-    <!-- 1. 3D INTERACTIVE FAMILY GALAXY -->
+    <!-- 1. 3D GALAXY + SMART SEARCH + GLOWING THREAD + POPULARITY HEATMAP -->
     <div id="tab-galaxy" class="tab-panel active">
+      <div class="filter-bar">
+        <input id="gx-search" placeholder="🔍 Smart search (name, code, branch, city)..." oninput="applyGalaxyFilter()" style="max-width:280px;" />
+        <button class="chip active" onclick="setGalaxyChip('all', this)">All (22)</button>
+        <button class="chip" onclick="setGalaxyChip('gopi', this)">Gopi Lal Branch</button>
+        <button class="chip" onclick="setGalaxyChip('ghesa', this)">Ghesa Lal Branch</button>
+        <button class="chip" onclick="setGalaxyChip('elders', this)">Elders (Gen 0–2)</button>
+        <button class="chip" onclick="setGalaxyChip('cousins', this)">Cousins & Youth (Gen 3–5)</button>
+        <button class="chip" onclick="setGalaxyChip('hot', this)">🔥 Popularity Glow</button>
+      </div>
+
+      <!-- Animated Glowing Thread Relation Finder -->
+      <div class="card" style="padding:12px 15px;">
+        <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:end;">
+          <div style="flex:1;min-width:160px;">
+            <label>✨ Glowing Thread: Member A</label>
+            <select id="thread-from"></select>
+          </div>
+          <div style="flex:1;min-width:160px;">
+            <label>Member B</label>
+            <select id="thread-to"></select>
+          </div>
+          <button class="btn btn-gold" onclick="traceGlowingThread()">⚡ Trace Golden Relation Thread</button>
+        </div>
+        <div id="thread-result" style="margin-top:8px;font-size:0.84rem;color:#fcd34d;"></div>
+      </div>
+
       <div class="stage-wrap">
         <div class="canvas-box" id="galaxy-canvas-box">
           <div class="canvas-hud">
-            <span class="hud-chip" data-en="🌌 Drag to rotate • Scroll/Pinch to zoom • Tap any star!" data-hi="🌌 घुमाने के लिए खींचें • ज़ूम करें • किसी भी तारे पर टैप करें!">🌌 घुमाने के लिए खींचें • ज़ूम करें • किसी भी तारे पर टैप करें!</span>
-            <button class="btn btn-sm btn-gold" onclick="resetGalaxyCamera()">↻ Reset View</button>
+            <span class="hud-chip">🌌 Drag 360° • Zoom • Tap star (Brighter = Popularity Heatmap 🔥)</span>
+            <button class="btn btn-sm btn-gold" onclick="resetGalaxyCamera()">↻ Reset</button>
           </div>
         </div>
-        <div class="action-panel" id="galaxy-card">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+        <!-- 1-Tap Glassmorphism Drawer -->
+        <div class="glass-drawer" id="galaxy-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
             <span class="badge" id="gx-code">CHB-01</span>
             <span class="badge badge-gold" id="gx-gen">Gen 0</span>
+            <span class="badge badge-green" id="gx-heat">🔥 0 views</span>
           </div>
-          <h2 id="gx-name" style="margin:10px 0 4px;">Sugan Mal Ji</h2>
-          <div id="gx-rel" style="color:var(--muted);font-size:0.84rem;">मूल पुरुष (Patriarch)</div>
-          <div id="gx-path" style="margin:10px 0;font-size:0.82rem;color:#fcd34d;line-height:1.5;">Sugan Mal Ji</div>
-          <div id="gx-inlaws" style="font-size:0.82rem;color:#f9a8d4;margin-bottom:10px;"></div>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px;">
-            <a class="btn btn-call" id="gx-call" href="tel:9000000001">📞 Call</a>
-            <a class="btn btn-whatsapp" id="gx-wa" href="https://wa.me/919000000001" target="_blank" rel="noopener">💬 WhatsApp</a>
+          <h2 id="gx-name" style="margin:8px 0 3px;">Sugan Mal Ji</h2>
+          <div id="gx-rel" style="color:var(--muted);font-size:0.82rem;">मूल पुरुष (Patriarch)</div>
+          <div id="gx-path" style="margin:8px 0;font-size:0.8rem;color:#fcd34d;line-height:1.45;"></div>
+          <div id="gx-inlaws" style="font-size:0.8rem;color:#f9a8d4;margin-bottom:8px;"></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;">
+            <a class="btn btn-call" id="gx-call" href="tel:9000000001" onclick="logAction('call_tap', selectedCode)">📞 Call</a>
+            <a class="btn btn-whatsapp" id="gx-wa" href="https://wa.me/919000000001" target="_blank" rel="noopener" onclick="logAction('whatsapp_tap', selectedCode)">💬 WhatsApp</a>
           </div>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;">
-            <button class="btn btn-gold btn-sm" onclick="openShayariForSelected()">✨ AI Shayari</button>
-            <button class="btn btn-emerald btn-sm" onclick="openAvatarForSelected()">🧸 3D Avatar Talk</button>
+            <button class="btn btn-gold btn-sm" onclick="sendNamasteNudge()">👋 Send Namaste</button>
+            <button class="btn btn-emerald btn-sm" onclick="openShayariForSelected()">✨ Fun Title & Shayari</button>
           </div>
-          <hr style="border-color:var(--border);margin:14px 0;" />
-          <label data-en="Quick Pick Member in Galaxy" data-hi="गैलेक्सी में सदस्य चुनें">गैलेक्सी में सदस्य चुनें</label>
-          <select id="gx-picker" onchange="selectMemberEverywhere(this.value)"></select>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;">
+            <button class="btn btn-sm" onclick="openSuggestModal(selectedCode)">➕ Suggest Relative</button>
+            <button class="btn btn-sm" onclick="openAvatarForSelected()">🧸 3D Avatar Speak</button>
+          </div>
+          <hr style="border-color:var(--border);margin:12px 0;" />
+          <label>Quick Pick Member</label>
+          <select id="gx-picker" onchange="selectMemberEverywhere(this.value, true)"></select>
         </div>
       </div>
     </div>
@@ -352,278 +407,313 @@
       <div class="stage-wrap">
         <div class="canvas-box" id="banyan-canvas-box">
           <div class="canvas-hud">
-            <span class="hud-chip" data-en="🌳 360° 3D Banyan Tree • Tap golden leaves for light-particles!" data-hi="🌳 360° जादुई बरगद पेड़ • सुनहरी पत्तियों को छूकर लाइट-पार्टिकल्स देखें!">🌳 360° जादुई बरगद पेड़ • सुनहरी पत्तियों को छूकर लाइट-पार्टिकल्स देखें!</span>
+            <span class="hud-chip">🌳 360° Magical Banyan Tree • Tap golden leaves for light-particles!</span>
             <button class="btn btn-sm btn-gold" onclick="triggerBanyanBurst()">✨ Sparkle Leaves</button>
           </div>
         </div>
-        <div class="action-panel">
+        <div class="glass-drawer">
           <span class="badge badge-gold" id="bn-code">CHB-01</span>
           <h2 id="bn-name" style="margin:8px 0 4px;">Sugan Mal Ji</h2>
-          <p id="bn-meta" style="font-size:0.84rem;color:var(--muted);margin:4px 0 10px;"></p>
+          <p id="bn-meta" style="font-size:0.82rem;color:var(--muted);"></p>
           <p id="bn-spouse" style="font-size:0.82rem;color:#f9a8d4;"></p>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px;">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;">
             <a class="btn btn-call" id="bn-call" href="tel:9000000001">📞 Call</a>
             <a class="btn btn-whatsapp" id="bn-wa" href="https://wa.me/919000000001" target="_blank" rel="noopener">💬 WhatsApp</a>
           </div>
-          <button class="btn btn-emerald" style="width:100%;margin-top:8px;" onclick="speakSelectedMember()">🔊 सुनें / Listen Indian Voice</button>
-          <hr style="border-color:var(--border);margin:14px 0;" />
-          <label>Tap Leaf or Pick Member</label>
-          <select id="bn-picker" onchange="selectMemberEverywhere(this.value)"></select>
+          <button class="btn btn-emerald" style="width:100%;margin-top:8px;" onclick="speakSelectedMember()">🔊 Indian Voice Intro</button>
+          <hr style="border-color:var(--border);margin:12px 0;" />
+          <select id="bn-picker" onchange="selectMemberEverywhere(this.value, true)"></select>
         </div>
       </div>
     </div>
 
-    <!-- 3. 3D PIXAR-STYLE TALKING MINI-CHARACTERS -->
+    <!-- 3. 3D PIXAR-STYLE TALKING AVATAR -->
     <div id="tab-avatar" class="tab-panel">
       <div class="stage-wrap">
         <div class="canvas-box" id="avatar-canvas-box">
           <div class="canvas-hud">
-            <span class="hud-chip" data-en="🧸 Tap character or Wave button to talk in Hindi/English!" data-hi="🧸 कैरेक्टर पर टैप करें — हाथ हिलाकर भारतीय आवाज़ में बात करेगा!">🧸 कैरेक्टर पर टैप करें — हाथ हिलाकर भारतीय आवाज़ में बात करेगा!</span>
+            <span class="hud-chip">🧸 Tap character to wave, smile & talk in Indian Hindi/Hinglish/English!</span>
             <button class="btn btn-sm btn-primary" onclick="avatarWaveAndSpeak()">👋 Wave & Talk</button>
           </div>
         </div>
-        <div class="action-panel">
-          <label data-en="Choose Family Character" data-hi="परिवार का 3D कैरेक्टर चुनें">परिवार का 3D कैरेक्टर चुनें</label>
-          <select id="av-picker" onchange="selectMemberEverywhere(this.value)" style="margin-bottom:12px;"></select>
+        <div class="glass-drawer">
+          <label>Select Character</label>
+          <select id="av-picker" onchange="selectMemberEverywhere(this.value, true)" style="margin-bottom:10px;"></select>
           <div class="card" style="background:#0b0f17;margin-bottom:10px;">
-            <div style="font-weight:700;font-size:1.05rem;" id="av-name">Sugan Mal Ji</div>
-            <div style="font-size:0.82rem;color:#fcd34d;margin:4px 0;" id="av-role">मूल पुरुष (Patriarch)</div>
+            <div style="font-weight:700;" id="av-name">Sugan Mal Ji</div>
+            <div style="font-size:0.8rem;color:#fcd34d;margin:4px 0;" id="av-role"></div>
             <div style="font-size:0.8rem;color:var(--muted);" id="av-speech-preview"></div>
           </div>
-          <button class="btn btn-primary" style="width:100%;" onclick="avatarWaveAndSpeak()">🎙️ बोलो! / Tap to Wave & Speak</button>
-          <button class="btn btn-gold" style="width:100%;margin-top:8px;" onclick="openShayariForSelected()">✨ Generate Shayari for Avatar</button>
+          <button class="btn btn-primary" style="width:100%;" onclick="avatarWaveAndSpeak()">🎙️ Tap to Wave & Speak</button>
         </div>
       </div>
     </div>
 
-    <!-- 4. WEBAR ROOM HOLOGRAM EXPERIENCE -->
+    <!-- 4. WEBAR HOLOGRAM -->
     <div id="tab-webar" class="tab-panel">
       <div class="card">
-        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px;">
           <div>
-            <h3 style="margin:0;" data-en="📱 Browser WebAR 3D Hologram Family Tree (No App Needed)" data-hi="📱 मोबाइल कैमरे से कमरे में 3D होलोग्राम ट्री (बिना ऐप के)">📱 मोबाइल कैमरे से कमरे में 3D होलोग्राम ट्री (बिना ऐप के)</h3>
-            <p style="margin:4px 0 0;font-size:0.82rem;color:var(--muted);" data-en="Point your camera at a table or room and take a family photo with the floating 3D Hologram Tree!" data-hi="कैमरा मेज़ या कमरे की ओर करें, हवा में तैरता 3D ट्री देखें और पूरे परिवार के साथ फोटो क्लिक करें!">कैमरा मेज़ या कमरे की ओर करें, हवा में तैरता 3D ट्री देखें और पूरे परिवार के साथ फोटो क्लिक करें!</p>
+            <h3 style="margin:0;">📱 WebAR Room 3D Hologram Tree (No App Needed)</h3>
+            <p style="margin:3px 0 0;font-size:0.8rem;color:var(--muted);">Point phone camera at table/room & click a family photo with the floating 3D Hologram!</p>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
             <button class="btn btn-primary" onclick="startWebARCamera()">📷 Start AR Camera</button>
-            <button class="btn" onclick="enableSimulatedRoom()">🏠 Room Preview Mode</button>
-            <button class="btn btn-gold" onclick="captureWebARPhoto()">📸 Click Family Photo</button>
+            <button class="btn" onclick="enableSimulatedRoom()">🏠 Room Preview</button>
+            <button class="btn btn-gold" onclick="captureWebARPhoto()">📸 Click AR Photo</button>
           </div>
         </div>
         <div class="ar-stage" id="ar-stage">
           <div class="ar-room-sim" id="ar-room-sim"></div>
           <video id="ar-video" autoplay playsinline muted></video>
           <div id="ar-canvas-wrap"></div>
-          <div class="canvas-hud">
-            <span class="hud-chip" id="ar-status-chip">Ready — Tap "Start AR Camera" or "Room Preview Mode"</span>
+          <div class="canvas-hud"><span class="hud-chip" id="ar-status-chip">Tap "Start AR Camera" or "Room Preview"</span></div>
+        </div>
+        <div class="grid-2" style="margin-top:10px;">
+          <div><label>Hologram Scale</label><input type="range" min="0.5" max="2.0" step="0.05" value="1.0" oninput="setHologramScale(this.value)" /></div>
+          <div><label>Hologram Height</label><input type="range" min="-1.5" max="1.5" step="0.05" value="0" oninput="setHologramY(this.value)" /></div>
+        </div>
+        <div id="ar-photo-preview-wrap" style="display:none;margin-top:10px;">
+          <img id="ar-photo-preview" style="max-width:100%;border-radius:12px;border:2px solid #f59e0b;" alt="Captured AR photo" />
+          <div style="margin-top:8px;"><a class="btn btn-emerald" id="ar-photo-download" download="chhabra-webar-family.png">⬇️ Download Photo</a></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5. INTERACTIVE RISHTA QUIZ ARENA -->
+    <div id="tab-quiz" class="tab-panel">
+      <div class="grid-2">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+            <h3 style="margin:0;">🏆 Interactive "Rishta Quiz" Arena</h3>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <span class="badge badge-gold" id="qz-timer">⏱️ 15s</span>
+              <span class="badge badge-green" id="qz-score">Score: 0</span>
+              <button class="btn btn-sm btn-primary" onclick="startQuiz()">🎮 New Quiz</button>
+            </div>
+          </div>
+          <div id="qz-body" style="margin-top:14px;">
+            <p style="color:var(--muted);">Tap "New Quiz" to test how well you know the Chhabra family tree!</p>
           </div>
         </div>
-        <div class="grid-2" style="margin-top:12px;">
-          <div>
-            <label>Hologram Scale (आकार)</label>
-            <input type="range" min="0.5" max="2.0" step="0.05" value="1.0" oninput="setHologramScale(this.value)" />
-          </div>
-          <div>
-            <label>Hologram Vertical Height (ऊँचाई)</label>
-            <input type="range" min="-1.5" max="1.5" step="0.05" value="0" oninput="setHologramY(this.value)" />
-          </div>
-        </div>
-        <div id="ar-photo-preview-wrap" style="display:none;margin-top:12px;">
-          <label>Captured AR Family Hologram Photo:</label>
-          <img id="ar-photo-preview" style="max-width:100%;border-radius:12px;border:2px solid #f59e0b;" alt="Captured WebAR Chhabra Family Hologram photo" />
-          <div style="margin-top:8px;">
-            <a class="btn btn-emerald" id="ar-photo-download" download="chhabra-family-webar.png">⬇️ Download Family AR Photo</a>
+        <div class="card">
+          <h3>🥇 Live Family Leaderboard</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Rank</th><th>Family Player</th><th>Best Score</th><th>Streak</th></tr></thead>
+              <tbody id="qz-leaderboard"></tbody>
+            </table>
           </div>
         </div>
       </div>
     </div>
 
-    <!-- 5. AI SHAYARI & COOL TITLE (WHATSAPP STATUS MAKER) -->
+    <!-- 6. AI SHAYARI & FUN TITLE BADGES -->
     <div id="tab-shayari" class="tab-panel">
       <div class="grid-2">
         <div class="card">
-          <h3 data-en="✨ AI Name Shayari & Cool Title Generator" data-hi="✨ AI नाम की शायरी और कूल टाइटल (WhatsApp Status Maker)">✨ AI नाम की शायरी और कूल टाइटल (WhatsApp Status Maker)</h3>
+          <h3>✨ AI "Fun Title, Name Meaning & Shayari" Maker</h3>
           <label>Select Family Member</label>
-          <select id="sh-picker" onchange="generateShayari(this.value)" style="margin-bottom:12px;"></select>
+          <select id="sh-picker" onchange="generateShayari(this.value)" style="margin-bottom:10px;"></select>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button class="btn btn-primary" onclick="generateShayari(document.getElementById('sh-picker').value)">✨ Generate New Shayari</button>
-            <button class="btn btn-emerald" onclick="speakCurrentShayari()">🔊 Listen in Indian Voice</button>
+            <button class="btn btn-primary" onclick="generateShayari(document.getElementById('sh-picker').value)">✨ Generate Badge & Shayari</button>
+            <button class="btn btn-emerald" onclick="speakCurrentShayari()">🔊 Listen Indian Voice</button>
           </div>
-          <div style="margin-top:14px;">
-            <canvas id="status-poster-canvas" width="900" height="600" style="width:100%;border-radius:12px;border:1px solid var(--border);display:none;"></canvas>
-          </div>
+          <canvas id="status-poster-canvas" width="900" height="620" style="display:none;"></canvas>
         </div>
         <div class="shayari-poster">
           <span class="badge badge-gold" id="sh-code">CHB-21</span>
           <h2 id="sh-name" style="margin:8px 0 4px;">Mithun</h2>
-          <div class="shayari-title" id="sh-title">✨ परिवार के सबसे कूल व दिलदार सितारे</div>
-          <div class="shayari-lines" id="sh-lines">Click "Generate New Shayari" or tap any member in the 3D Galaxy!</div>
+          <div id="sh-title" style="font-size:1.1rem;font-weight:800;color:#fcd34d;margin:8px 0;"></div>
+          <div id="sh-meaning" style="font-size:0.84rem;color:#93c5fd;margin:6px 0 12px;"></div>
+          <div id="sh-lines" style="font-size:1rem;line-height:1.7;white-space:pre-line;"></div>
           <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:16px;">
-            <a class="btn btn-whatsapp" id="sh-wa-share" href="#" target="_blank" rel="noopener">📲 Share on WhatsApp Status</a>
-            <button class="btn" onclick="copyShayari()">📋 Copy Text</button>
-            <button class="btn btn-gold" onclick="downloadStatusPoster()">🖼️ Download Status Poster</button>
+            <a class="btn btn-whatsapp" id="sh-wa-share" href="#" target="_blank" rel="noopener">📲 WhatsApp Status</a>
+            <button class="btn" onclick="copyShayari()">📋 Copy</button>
+            <button class="btn btn-gold" onclick="downloadStatusPoster()">🖼️ Download Poster</button>
           </div>
         </div>
       </div>
     </div>
 
-    <!-- 6. DRAG & DROP TREE -->
+    <!-- 7. TALK-TO-UPDATE CONVERSATIONAL AI RECEPTIONIST -->
+    <div id="tab-talkupdate" class="tab-panel">
+      <div class="grid-2">
+        <div class="card">
+          <h3>🗣️ "Talk-to-Update" AI Receptionist</h3>
+          <p style="font-size:0.83rem;color:var(--muted);">Speak or type naturally in Hindi, Hinglish, or English — e.g., <em>"Add my cousin Neha under Ladhu Lala Ji, mobile 9876543210"</em> or <em>"Mithun ke niche Aarav jodo mobile 9811223344"</em>.</p>
+          <div style="display:flex;gap:8px;margin-bottom:10px;">
+            <input id="tu-input" placeholder="Speak or type update request..." onkeydown="if(event.key==='Enter') sendTalkToUpdate()" />
+            <button class="btn btn-gold" onclick="voiceDictateTo('tu-input')">🎤 Speak</button>
+            <button class="btn btn-primary" onclick="sendTalkToUpdate()">Send</button>
+          </div>
+          <div id="tu-log" style="background:#0b0f17;border:1px solid var(--border);border-radius:10px;padding:12px;min-height:140px;max-height:300px;overflow-y:auto;font-size:0.85rem;"></div>
+        </div>
+        <div class="card">
+          <h3>📋 Pending Relative Suggestions (Admin Approval Queue)</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Name</th><th>Parent</th><th>Rel / Mobile</th><th>Status</th><th>Admin</th></tr></thead>
+              <tbody id="sug-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 8. PERSONAL MY ACTIVITY & FAMILY PULSE HISTORY -->
+    <div id="tab-history" class="tab-panel">
+      <div class="grid-2">
+        <div class="card">
+          <h3>📜 My Activity & AI History</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Action</th><th>Member</th><th>Transcript / Details</th><th>Time</th></tr></thead>
+              <tbody id="my-hist-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card">
+          <h3>👋 Recent Namaste Nudges & Family Pulse</h3>
+          <div id="nudge-feed" style="max-height:380px;overflow-y:auto;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 9. DRAG & DROP TREE + ADMIN SETTINGS -->
     <div id="tab-tree" class="tab-panel">
-      <div class="card" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
-        <span id="dnd-help-text">💡 Drag any member card and drop it onto another member card to update parent & lineage in PostgreSQL.</span>
-        <div style="display:flex;gap:8px;">
-          <button class="btn btn-primary btn-sm" onclick="openMemberModal(null)">+ Add Member</button>
-          <button class="btn btn-sm" onclick="loadAll()">↻ Refresh</button>
+      <div class="grid-2">
+        <div class="card">
+          <h3>🛡️ Superadmin Unlock (Mobile: 8946919241)</h3>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:end;">
+            <div style="flex:1;"><label>Mobile</label><input id="admin-mobile-input" value="8946919241" /></div>
+            <div style="flex:1;"><label>OTP or PIN</label><input id="admin-otp-input" placeholder="OTP or PIN (8946)" /></div>
+            <button class="btn" onclick="requestAdminOtp()">OTP</button>
+            <button class="btn btn-primary" onclick="verifyAdminLogin()">Unlock</button>
+          </div>
+          <div id="admin-otp-preview" style="font-size:0.8rem;color:#93c5fd;margin-top:6px;"></div>
+          <span id="admin-auth-badge" class="badge badge-gold" style="margin-top:6px;">Locked</span>
+        </div>
+        <div class="card">
+          <h3>🌱 Seed & Ollama / Voice Settings</h3>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+            <button class="btn btn-primary btn-sm" onclick="runSeed()">Seed 22 Members</button>
+            <button class="btn btn-sm" onclick="openMemberModal(null)">+ Add Member (Wife & In-Laws)</button>
+          </div>
+          <div class="grid-2" style="gap:8px;">
+            <div><label>Ollama URL</label><input id="set-ollama-url" /></div>
+            <div><label>Ollama Model</label><select id="set-ollama-model"></select></div>
+          </div>
+          <button class="btn btn-emerald btn-sm" style="margin-top:8px;" onclick="saveSettings()">💾 Save Backend Settings</button>
         </div>
       </div>
       <div class="card" id="root-dropzone" ondragover="allowDrop(event)" ondrop="dropAsRoot(event)" style="border-style:dashed;">
-        <strong>👑 Drop here to promote a member to Root Ancestor (Gen 0)</strong>
+        <strong>👑 Drag & Drop Tree: Drop here to promote to Root Ancestor</strong>
       </div>
-      <div class="card" id="tree-container">Loading family tree...</div>
+      <div class="card" id="tree-container">Loading tree...</div>
     </div>
 
-    <!-- 7. SUPERADMIN & SETTINGS -->
-    <div id="tab-admin" class="tab-panel">
-      <div class="grid-2">
-        <div class="card">
-          <h3>Superadmin Login (Mobile: 8946919241)</h3>
-          <div class="grid-2" style="gap:10px;">
-            <div><label>Admin Mobile</label><input id="admin-mobile-input" value="8946919241" /></div>
-            <div><label>OTP or Admin PIN</label><input id="admin-otp-input" placeholder="OTP or PIN (8946)" /></div>
-          </div>
-          <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">
-            <button class="btn" onclick="requestAdminOtp()">Request OTP</button>
-            <button class="btn btn-primary" onclick="verifyAdminLogin()">Verify & Unlock</button>
-            <span id="admin-auth-badge" class="badge badge-gold">Locked</span>
-          </div>
-          <div id="admin-otp-preview" style="margin-top:8px;font-size:0.82rem;color:#93c5fd;"></div>
-        </div>
-        <div class="card">
-          <h3>One-Click Seed (CHB-01 to CHB-22)</h3>
-          <label style="display:flex;align-items:center;gap:8px;margin:10px 0;cursor:pointer;">
-            <input type="checkbox" id="seed-overwrite" style="width:auto;" />
-            <span>Overwrite tree-structure columns (preserves custom mobiles & profiles)</span>
-          </label>
-          <button class="btn btn-primary" onclick="runSeed()">🌱 Seed 22 Family Members</button>
-        </div>
-      </div>
-      <div class="card">
-        <h3>Backend Admin Settings: Ollama LLM, Indian Voice, GitHub & Vercel</h3>
-        <div class="grid-3">
-          <div><label>Admin Mobile</label><input id="set-admin-mobile" /></div>
-          <div><label>Ollama Base URL</label><input id="set-ollama-url" /></div>
-          <div><label>Ollama Model</label><select id="set-ollama-model"></select></div>
-          <div><label>Default Language</label><select id="set-lang"><option value="en">English (en)</option><option value="hi">Hindi (hi)</option></select></div>
-          <div><label>Indian Voice Gender</label><select id="set-voice-gender"><option value="female">Indian Female</option><option value="male">Indian Male</option></select></div>
-          <div><label>Voice Rate</label><input id="set-voice-rate" value="+0%" /></div>
-          <div><label>GitHub Repo URL</label><input id="set-github-repo" /></div>
-          <div><label>Vercel Project</label><input id="set-vercel-project" /></div>
-        </div>
-        <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;">
-          <button class="btn btn-primary" onclick="saveSettings()">💾 Save Settings</button>
-          <button class="btn" onclick="loadOllamaModels()">🔄 Refresh Ollama</button>
-        </div>
-      </div>
-    </div>
-
-    <!-- 8. MEMBER OTP LOGIN, DIRECTORY & AI CHAT -->
+    <!-- 10. MEMBER OTP LOGIN & DIRECTORY -->
     <div id="tab-member" class="tab-panel">
       <div class="grid-2">
         <div class="card">
-          <h3>📱 Mobile OTP Login (9000000001–22 / 8946919241)</h3>
+          <h3>📱 Member Mobile OTP Login (9000000001–22 / 8946919241)</h3>
           <div style="display:flex;gap:8px;margin-bottom:8px;">
             <input id="login-mobile" placeholder="9000000021" />
             <button class="btn btn-primary" onclick="requestMemberOtp()">Send OTP</button>
           </div>
-          <div id="member-otp-preview" style="font-size:0.82rem;color:#93c5fd;margin-bottom:8px;"></div>
+          <div id="member-otp-preview" style="font-size:0.8rem;color:#93c5fd;margin-bottom:8px;"></div>
           <div style="display:flex;gap:8px;">
             <input id="login-otp" placeholder="6-digit OTP" />
-            <button class="btn btn-emerald" onclick="verifyMemberOtp()">Verify</button>
+            <button class="btn btn-emerald" onclick="verifyMemberOtp()">Verify & Login</button>
           </div>
-          <div id="member-profile-form-card" style="display:none;margin-top:14px;">
+          <div id="member-profile-form-card" style="display:none;margin-top:12px;">
             <h4 id="prof-title"></h4>
-            <div id="prof-path" style="color:#fcd34d;font-size:0.82rem;margin-bottom:8px;"></div>
             <div class="grid-2" style="gap:8px;">
               <div><label>Mobile</label><input id="ep-mobile" /></div>
-              <div><label>Email</label><input id="ep-email" /></div>
               <div><label>City</label><input id="ep-city" /></div>
-              <div><label>Occupation</label><input id="ep-occupation" /></div>
-              <div><label>DOB</label><input id="ep-dob" /></div>
-              <div><label>Relationship</label><input id="ep-relationship" /></div>
-              <div><label>Mother's Name</label><input id="ep-mother" /></div>
               <div><label>Wife / Spouse</label><input id="ep-spouse" /></div>
               <div><label>Wife's Father</label><input id="ep-spouse-father" /></div>
               <div><label>Wife's Mother</label><input id="ep-spouse-mother" /></div>
-              <div><label>Wife's Origin</label><input id="ep-spouse-origin" /></div>
-              <div><label>Marriage Date</label><input id="ep-marriage-date" /></div>
+              <div><label>Email</label><input id="ep-email" /></div>
             </div>
-            <div style="margin-top:8px;"><label>Address</label><input id="ep-address" /></div>
-            <div style="margin-top:8px;"><label>Bio Notes</label><textarea id="ep-bio" rows="2"></textarea></div>
-            <button class="btn btn-primary" style="margin-top:10px;" onclick="saveMemberProfile()">💾 Save Profile</button>
+            <button class="btn btn-primary btn-sm" style="margin-top:8px;" onclick="saveMemberProfile()">💾 Save Profile</button>
           </div>
         </div>
-
         <div class="card">
-          <h3>🎙️ Hindi / English AI Family Assistant</h3>
-          <div class="chat-box" id="chat-box">
-            <div class="msg msg-bot">नमस्ते! छाबड़ा परिवार के बारे में हिंदी या अंग्रेज़ी में कुछ भी पूछें।</div>
+          <h3>📂 Filterable Family Directory</h3>
+          <input id="dir-search" oninput="renderDirectory()" placeholder="Search code, name, father, wife..." style="margin-bottom:8px;" />
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Code</th><th>Name</th><th>Gen</th><th>Father</th><th>Wife & In-Laws</th><th>Mobile</th></tr></thead>
+              <tbody id="dir-tbody"></tbody>
+            </table>
           </div>
-          <div style="display:flex;gap:8px;">
-            <input id="ai-input" placeholder="Ask in Hindi or English..." onkeydown="if(event.key==='Enter') sendAiChat()" />
-            <button class="btn btn-primary" onclick="sendAiChat()">Send</button>
-          </div>
-          <audio id="tts-audio" controls style="width:100%;margin-top:10px;display:none;"></audio>
-        </div>
-      </div>
-
-      <div class="card">
-        <h3>Filterable Family Directory (WITH RECURSIVE)</h3>
-        <div class="grid-3" style="margin-bottom:10px;">
-          <select id="dir-gen" onchange="renderDirectory()"><option value="">All Generations</option><option value="0">Gen 0</option><option value="1">Gen 1</option><option value="2">Gen 2</option><option value="3">Gen 3</option><option value="4">Gen 4</option><option value="5">Gen 5</option></select>
-          <select id="dir-branch" onchange="renderDirectory()"><option value="">All Branches</option></select>
-          <input id="dir-search" oninput="renderDirectory()" placeholder="Search code, name, father, wife..." />
-        </div>
-        <div class="table-wrap">
-          <table>
-            <thead><tr><th>Code</th><th>Name</th><th>Gen</th><th>Father</th><th>Wife / Spouse</th><th>In-Laws</th><th>Mobile</th><th>Actions</th></tr></thead>
-            <tbody id="dir-tbody"></tbody>
-          </table>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- ADD / EDIT MODAL -->
+  <!-- FLOATING REAL-TIME TALKING AI VOICE ORB -->
+  <button class="voice-orb-fab" id="voice-orb-fab" onclick="toggleVoiceOrb()" title="Talk to AI Family Sutradhar">🎙️</button>
+  <div class="voice-orb-sheet" id="voice-orb-sheet">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <strong style="color:#93c5fd;">🎙️ Family Sutradhar (Live Voice AI)</strong>
+      <button class="btn btn-sm" onclick="toggleVoiceOrb()">✕</button>
+    </div>
+    <div style="font-size:0.74rem;color:var(--muted);margin-top:3px;">Speak in Hindi, Hinglish, or English — 3D Galaxy zooms to the person automatically!</div>
+    <div class="subtitle-box" id="orb-subtitles">Namaste! Mic button dabayein ya type karein...</div>
+    <div style="display:flex;gap:7px;">
+      <button class="btn btn-gold btn-sm" id="orb-mic-btn" onclick="startOrbListening()">🎤 Speak</button>
+      <input id="orb-text-in" placeholder="Ask Sutradhar..." onkeydown="if(event.key==='Enter') sendOrbQuery()" />
+      <button class="btn btn-primary btn-sm" onclick="sendOrbQuery()">Send</button>
+    </div>
+    <audio id="tts-audio" controls style="width:100%;margin-top:8px;display:none;"></audio>
+  </div>
+
+  <!-- QUICK SUGGEST / ADD / EDIT MODAL -->
   <div class="modal-backdrop" id="member-modal">
     <div class="modal">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-        <h3 id="modal-title" style="margin:0;">Add / Edit Family Member</h3>
+        <h3 id="modal-title" style="margin:0;">Add / Edit Member</h3>
         <button class="btn btn-sm" onclick="closeMemberModal()">✕</button>
       </div>
       <div class="grid-3">
         <div><label>Member Code</label><input id="m-code" placeholder="Auto e.g. CHB-23" /></div>
         <div><label>Member Name *</label><input id="m-name" /></div>
-        <div><label>Mobile Number</label><input id="m-mobile" /></div>
-        <div><label>Parent Member</label><select id="m-parent"></select></div>
+        <div><label>Mobile</label><input id="m-mobile" /></div>
+        <div><label>Parent</label><select id="m-parent"></select></div>
         <div><label>Relationship</label><input id="m-rel" value="Son" /></div>
-        <div><label>Gender</label><select id="m-gender"><option>Male</option><option>Female</option><option>Other</option></select></div>
-        <div><label>Primary Branch</label><input id="m-branch" /></div>
-        <div><label>Sub Branch</label><input id="m-sub" /></div>
-        <div><label>Mother's Name</label><input id="m-mother" /></div>
-        <div><label>Wife / Spouse Name</label><input id="m-spouse" /></div>
-        <div><label>Wife's Father's Name (ससुर जी)</label><input id="m-spouse-father" /></div>
-        <div><label>Wife's Mother's Name (सास जी)</label><input id="m-spouse-mother" /></div>
-        <div><label>Wife's Origin / मायका</label><input id="m-spouse-origin" /></div>
-        <div><label>Marriage Date</label><input id="m-marriage" /></div>
-        <div><label>Current City</label><input id="m-city" /></div>
-        <div><label>Occupation</label><input id="m-occ" /></div>
-        <div><label>Email</label><input id="m-email" /></div>
-        <div><label>Ancestral Origin</label><input id="m-origin" value="खण्डेला (सीकर, राजस्थान)" /></div>
+        <div><label>Wife / Spouse</label><input id="m-spouse" /></div>
+        <div><label>Wife's Father (ससुर जी)</label><input id="m-spouse-father" /></div>
+        <div><label>Wife's Mother (सास जी)</label><input id="m-spouse-mother" /></div>
+        <div><label>City</label><input id="m-city" /></div>
       </div>
-      <div style="margin-top:8px;"><label>Bio Notes</label><textarea id="m-bio" rows="2"></textarea></div>
       <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px;">
         <button class="btn" onclick="closeMemberModal()">Cancel</button>
-        <button class="btn btn-primary" onclick="saveMemberFromModal()">💾 Save Member</button>
+        <button class="btn btn-primary" id="modal-save-btn" onclick="saveMemberFromModal()">💾 Save</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="suggest-modal">
+    <div class="modal" style="max-width:520px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <h3 style="margin:0;">➕ Quick Suggest / Add Relative</h3>
+        <button class="btn btn-sm" onclick="closeSuggestModal()">✕</button>
+      </div>
+      <div class="grid-2" style="gap:10px;">
+        <div><label>Parent Member</label><select id="sg-parent"></select></div>
+        <div><label>Relative Name *</label><input id="sg-name" placeholder="Full Name" /></div>
+        <div><label>Relationship</label><input id="sg-rel" value="Son / Daughter / Cousin" /></div>
+        <div><label>Mobile Number</label><input id="sg-mobile" placeholder="10-digit mobile" /></div>
+        <div><label>Wife / Spouse Name</label><input id="sg-spouse" /></div>
+        <div><label>Current City</label><input id="sg-city" /></div>
+      </div>
+      <div style="margin-top:8px;"><label>Notes</label><input id="sg-notes" placeholder="Optional note for admin" /></div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px;">
+        <button class="btn" onclick="closeSuggestModal()">Cancel</button>
+        <button class="btn btn-emerald" onclick="submitSuggestion()">✅ Submit Suggestion</button>
       </div>
     </div>
   </div>
@@ -633,48 +723,52 @@
   <script type="module">
     import * as THREE from 'three';
     import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-
     window.THREE_MOD = { THREE, OrbitControls };
     window.dispatchEvent(new Event('three-ready'));
   </script>
 
   <script>
     let allMembers = [];
+    let popularityMap = {};
     let selectedCode = 'CHB-01';
-    let currentLang = 'hi';
+    let currentLang = 'hinglish';
     let currentVoiceGender = 'female';
     let loggedInMember = null;
+    let isAdminUnlocked = false;
     let draggedCode = null;
     let currentShayari = null;
+    let activeGalaxyChip = 'all';
+    let memoryContext = null;
+
+    // Persistent visitor ID for activity & long-term AI memory
+    let visitorId = localStorage.getItem('chb_visitor_id');
+    if (!visitorId) {
+      visitorId = 'guest_' + Math.random().toString(36).slice(2, 9);
+      localStorage.setItem('chb_visitor_id', visitorId);
+    }
+    function currentUserId() { return loggedInMember ? loggedInMember.member_code : visitorId; }
+    function currentUserName() { return loggedInMember ? loggedInMember.member_name : 'Family Visitor'; }
 
     function showToast(msg) {
       const t = document.getElementById('toast');
-      t.textContent = msg;
-      t.style.display = 'block';
-      setTimeout(() => { t.style.display = 'none'; }, 3500);
+      t.textContent = msg; t.style.display = 'block';
+      setTimeout(() => { t.style.display = 'none'; }, 3600);
     }
-
-    function waDigits(mobile) {
-      const d = String(mobile || '').replace(/\D/g, '');
-      if (!d) return '918946919241';
-      return d.length === 10 ? '91' + d : d;
+    function waDigits(m) {
+      const d = String(m || '').replace(/\D/g, '');
+      return !d ? '918946919241' : (d.length === 10 ? '91' + d : d);
     }
 
     function setLanguage(lang) {
-      currentLang = lang === 'hi' ? 'hi' : 'en';
-      document.getElementById('lang-en').classList.toggle('active', currentLang === 'en');
-      document.getElementById('lang-hi').classList.toggle('active', currentLang === 'hi');
-      document.querySelectorAll('[data-en]').forEach(el => {
-        el.textContent = el.getAttribute(currentLang === 'hi' ? 'data-hi' : 'data-en');
-      });
+      currentLang = ['hi', 'en', 'hinglish'].includes(lang) ? lang : 'hinglish';
+      ['hi', 'hinglish', 'en'].forEach(l => document.getElementById('lang-' + l).classList.toggle('active', currentLang === l));
+      loadMemoryAndPulse();
     }
-
     function setVoiceGender(gender) {
       currentVoiceGender = gender === 'male' ? 'male' : 'female';
       document.getElementById('voice-female').classList.toggle('active', currentVoiceGender === 'female');
       document.getElementById('voice-male').classList.toggle('active', currentVoiceGender === 'male');
     }
-
     function switchTab(id, btn) {
       document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
       document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
@@ -684,6 +778,9 @@
       if (id === 'banyan' && window.resizeBanyan) window.resizeBanyan();
       if (id === 'avatar' && window.resizeAvatar) window.resizeAvatar();
       if (id === 'webar' && window.resizeWebAR) window.resizeWebAR();
+      if (id === 'quiz') loadLeaderboard();
+      if (id === 'history') loadActivityHistory();
+      if (id === 'talkupdate') loadSuggestions();
     }
 
     async function apiFetch(url, options = {}) {
@@ -696,96 +793,126 @@
       return data;
     }
 
-    function selectMemberEverywhere(code) {
+    async function logAction(actionType, targetCode = '', transcript = '') {
+      try {
+        await apiFetch('/api/activity', {
+          method: 'POST',
+          body: JSON.stringify({
+            user_id: currentUserId(),
+            user_name: currentUserName(),
+            action_type: actionType,
+            target_member_id: targetCode,
+            ai_transcript: transcript,
+            device: /Mobi|Android/i.test(navigator.userAgent) ? 'mobile' : 'laptop',
+          }),
+        });
+      } catch (_) {}
+    }
+
+    async function loadMemoryAndPulse() {
+      try {
+        const [ctx, actRes, popRes, nudgeRes] = await Promise.all([
+          apiFetch(`/api/ai/context/${encodeURIComponent(currentUserId())}?language=${currentLang}`),
+          apiFetch('/api/activity?limit=15'),
+          apiFetch('/api/analytics/popularity?days=7'),
+          apiFetch('/api/namaste?limit=10'),
+        ]);
+        memoryContext = ctx;
+        popularityMap = popRes.popularity || {};
+        document.getElementById('mem-greeting').textContent = ctx.greeting;
+        document.getElementById('mem-icebreaker').textContent = ctx.icebreaker;
+        document.getElementById('mem-pct-label').textContent = `Tree Explored: ${ctx.explored_percent}% (${ctx.explored_count}/${ctx.total_members})`;
+        document.getElementById('mem-pct-bar').style.width = `${ctx.explored_percent}%`;
+        document.getElementById('active-user-pill').textContent = loggedInMember ? `👤 ${loggedInMember.member_name}` : 'Guest Explorer';
+
+        const pulses = [];
+        (nudgeRes.nudges || []).forEach(n => pulses.push(`👋 ${n.from_name} sent Namaste to ${n.to_name}`));
+        (actRes.activities || []).forEach(a => pulses.push(`${a.user_name}: ${a.action_type} ${a.target_member_id || ''}`));
+        document.getElementById('pulse-ticker').textContent = pulses.length
+          ? pulses.slice(0, 6).join('  •  ')
+          : 'Welcome! Tap any 3D node, play Rishta Quiz, or send a Namaste 👋 to start the live Family Pulse!';
+      } catch (_) {}
+    }
+
+    function runSmartIcebreaker() {
+      if (memoryContext?.suggested_member) {
+        selectMemberEverywhere(memoryContext.suggested_member.member_code, true);
+        openShayariForSelected();
+      } else {
+        switchTab('quiz', document.querySelectorAll('.tab-btn')[4]);
+        startQuiz();
+      }
+    }
+
+    function selectMemberEverywhere(code, logClick = false) {
       const m = allMembers.find(x => x.member_code === code) || allMembers[0];
       if (!m) return;
       selectedCode = m.member_code;
       ['gx-picker', 'bn-picker', 'av-picker', 'sh-picker'].forEach(id => {
-        const el = document.getElementById(id);
-        if (el) el.value = m.member_code;
+        const el = document.getElementById(id); if (el) el.value = m.member_code;
       });
-
-      const inlawTxt = m.spouse_name
-        ? `💍 ${m.spouse_name}${m.spouse_father_name ? ' (D/o ' + m.spouse_father_name + (m.spouse_mother_name ? ' & ' + m.spouse_mother_name : '') + ')' : ''}`
-        : '';
       const mob = m.mobile_number || '9000000001';
+      const inlaws = m.spouse_name ? `💍 ${m.spouse_name}${m.spouse_father_name ? ' (D/o ' + m.spouse_father_name + (m.spouse_mother_name ? ' & ' + m.spouse_mother_name : '') + ')' : ''}` : '';
 
-      // Galaxy card
       document.getElementById('gx-code').textContent = m.member_code;
       document.getElementById('gx-gen').textContent = `Gen ${m.generation}`;
+      document.getElementById('gx-heat').textContent = `🔥 ${popularityMap[m.member_code] || 0} activity`;
       document.getElementById('gx-name').textContent = m.member_name;
       document.getElementById('gx-rel').textContent = `${m.generation_title} • ${m.relationship || 'Member'}`;
       document.getElementById('gx-path').textContent = m.lineage_path;
-      document.getElementById('gx-inlaws').textContent = inlawTxt;
+      document.getElementById('gx-inlaws').textContent = inlaws;
       document.getElementById('gx-call').href = `tel:${mob}`;
       document.getElementById('gx-wa').href = `https://wa.me/${waDigits(mob)}?text=${encodeURIComponent('Namaste ' + m.member_name + ' 🙏')}`;
 
-      // Banyan card
       document.getElementById('bn-code').textContent = m.member_code;
       document.getElementById('bn-name').textContent = m.member_name;
       document.getElementById('bn-meta').textContent = `${m.generation_title} • Father: ${m.father_name} • 📱 ${mob}`;
-      document.getElementById('bn-spouse').textContent = inlawTxt;
+      document.getElementById('bn-spouse').textContent = inlaws;
       document.getElementById('bn-call').href = `tel:${mob}`;
       document.getElementById('bn-wa').href = `https://wa.me/${waDigits(mob)}?text=${encodeURIComponent('Namaste ' + m.member_name + ' 🙏')}`;
 
-      // Avatar card
       document.getElementById('av-name').textContent = `${m.member_code} — ${m.member_name}`;
       document.getElementById('av-role').textContent = `${m.generation_title} • ${m.relationship || 'Member'}`;
       document.getElementById('av-speech-preview').textContent = currentLang === 'hi'
-        ? `नमस्ते! मैं ${m.member_name} हूँ, ${m.father_name} जी की संतान और छाबड़ा परिवार (${m.primary_branch}) का हिस्सा हूँ।`
-        : `Namaste! I am ${m.member_name}, proud member of the Chhabra family (${m.primary_branch}).`;
+        ? `नमस्ते! मैं ${m.member_name} हूँ (${m.primary_branch})।`
+        : (currentLang === 'hinglish' ? `Namaste! Main ${m.member_name} hoon, ${m.father_name} ji ki santaan!` : `Namaste! I am ${m.member_name} from ${m.primary_branch}.`);
 
-      if (window.highlightGalaxyMember) window.highlightGalaxyMember(m.member_code);
+      if (window.focusGalaxyMember) window.focusGalaxyMember(m.member_code);
       if (window.updateAvatarAppearance) window.updateAvatarAppearance(m);
+      if (logClick) logAction('node_click', m.member_code, `Viewed ${m.member_name}`);
     }
 
     async function loadAll() {
       try {
-        const [health, membersRes, settings] = await Promise.all([
-          apiFetch('/health'),
+        const [membersRes, settings] = await Promise.all([
           apiFetch('/api/members'),
           apiFetch('/api/admin/settings'),
         ]);
         allMembers = membersRes.members || [];
-        document.getElementById('stat-total').textContent = allMembers.length;
-        document.getElementById('stat-gens').textContent = new Set(allMembers.map(m => m.generation)).size;
-        document.getElementById('stat-spouses').textContent = allMembers.filter(m => m.spouse_name).length;
-        document.getElementById('stat-db').textContent = health.database?.connected ? 'PostgreSQL ✓' : 'Live Cloud Demo ✓';
-
         const opts = allMembers.map(m => `<option value="${m.member_code}">${m.member_code} — ${m.member_name} (Gen ${m.generation})</option>`).join('');
-        ['gx-picker', 'bn-picker', 'av-picker', 'sh-picker'].forEach(id => {
-          const el = document.getElementById(id);
-          if (el) el.innerHTML = opts;
+        ['gx-picker', 'bn-picker', 'av-picker', 'sh-picker', 'thread-from', 'thread-to'].forEach(id => {
+          const el = document.getElementById(id); if (el) el.innerHTML = opts;
         });
-
-        const branchSel = document.getElementById('dir-branch');
-        const branches = [...new Set(allMembers.map(m => m.primary_branch))];
-        branchSel.innerHTML = '<option value="">All Branches</option>' + branches.map(b => `<option value="${b}">${b}</option>`).join('');
-
-        document.getElementById('set-admin-mobile').value = settings.admin_mobile || '8946919241';
+        if (allMembers.length > 2) {
+          document.getElementById('thread-from').value = allMembers[allMembers.length - 1].member_code;
+          document.getElementById('thread-to').value = allMembers[2].member_code;
+        }
         document.getElementById('set-ollama-url').value = settings.ollama_base_url || 'http://localhost:11434';
-        document.getElementById('set-lang').value = settings.default_language || 'en';
-        document.getElementById('set-voice-gender').value = settings.voice_gender || 'female';
-        document.getElementById('set-voice-rate').value = settings.voice_rate || '+0%';
-        document.getElementById('set-github-repo').value = settings.github_repo || '';
-        document.getElementById('set-vercel-project').value = settings.vercel_project || '';
-
         await loadOllamaModels(settings.ollama_model);
+        await loadMemoryAndPulse();
         renderTree();
         renderDirectory();
-        selectMemberEverywhere(selectedCode);
-        if (window.initThreeScenes) window.initThreeScenes();
+        selectMemberEverywhere(selectedCode, false);
+        if (window.initThreeScenes) window.initThreeScenes(true);
         generateShayari(selectedCode);
-      } catch (e) {
-        showToast('Error: ' + e.message);
-      }
+      } catch (e) { showToast(e.message); }
     }
 
     async function loadOllamaModels(selectedModel) {
       try {
         const res = await apiFetch('/api/ollama/models');
         const sel = document.getElementById('set-ollama-model');
-        const models = res.models && res.models.length ? res.models : [selectedModel || 'llama3.1:latest'];
+        const models = res.models?.length ? res.models : [selectedModel || 'llama3.1:latest'];
         sel.innerHTML = models.map(m => `<option value="${m}">${m}</option>`).join('');
         if (selectedModel && models.includes(selectedModel)) sel.value = selectedModel;
       } catch (_) {}
@@ -804,7 +931,7 @@
         audio.src = URL.createObjectURL(blob);
         audio.style.display = 'block';
         await audio.play();
-      } catch (e) {
+      } catch (_) {
         if ('speechSynthesis' in window) {
           const u = new SpeechSynthesisUtterance(text);
           u.lang = currentLang === 'hi' ? 'hi-IN' : 'en-IN';
@@ -813,174 +940,379 @@
       }
     }
 
+    // ---- Smart Filters & Glowing Thread ----
+    function setGalaxyChip(mode, btn) {
+      activeGalaxyChip = mode;
+      document.querySelectorAll('.filter-bar .chip').forEach(c => c.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      applyGalaxyFilter();
+    }
+    function applyGalaxyFilter() {
+      const q = document.getElementById('gx-search').value.toLowerCase().trim();
+      const matchingCodes = new Set();
+      allMembers.forEach(m => {
+        let ok = true;
+        if (activeGalaxyChip === 'gopi') ok = m.primary_branch === 'Gopi Lal Branch';
+        else if (activeGalaxyChip === 'ghesa') ok = m.primary_branch === 'Ghesa Lal Branch';
+        else if (activeGalaxyChip === 'elders') ok = m.generation <= 2;
+        else if (activeGalaxyChip === 'cousins') ok = m.generation >= 3;
+        else if (activeGalaxyChip === 'hot') ok = (popularityMap[m.member_code] || 0) > 0;
+        if (ok && q) {
+          const hay = [m.member_code, m.member_name, m.father_name, m.primary_branch, m.spouse_name, m.current_city].join(' ').toLowerCase();
+          ok = hay.includes(q);
+        }
+        if (ok) matchingCodes.add(m.member_code);
+      });
+      if (window.filterGalaxyNodes) window.filterGalaxyNodes(matchingCodes);
+      if (q && matchingCodes.size) {
+        const first = [...matchingCodes][0];
+        selectMemberEverywhere(first, false);
+        logAction('search', first, `Search: ${q}`);
+      }
+    }
+    async function traceGlowingThread() {
+      const fromCode = document.getElementById('thread-from').value;
+      const toCode = document.getElementById('thread-to').value;
+      try {
+        const res = await apiFetch(`/api/tree/relation-path?from_code=${fromCode}&to_code=${toCode}&language=${currentLang}`);
+        document.getElementById('thread-result').textContent = res.summary;
+        if (window.animateGoldenThread) window.animateGoldenThread(res.path_codes);
+        logAction('thread_trace', toCode, res.summary);
+        playIndianVoice(res.summary);
+      } catch (e) { showToast(e.message); }
+    }
+
+    // ---- Real-Time Talking AI Voice Orb ("Family Sutradhar") ----
+    function toggleVoiceOrb() {
+      document.getElementById('voice-orb-sheet').classList.toggle('open');
+    }
+    function voiceDictateTo(inputId, callback) {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) return showToast('Browser voice recognition unavailable — please type.');
+      const rec = new SR();
+      rec.lang = currentLang === 'hi' ? 'hi-IN' : 'en-IN';
+      rec.onstart = () => document.getElementById('voice-orb-fab').classList.add('listening');
+      rec.onend = () => document.getElementById('voice-orb-fab').classList.remove('listening');
+      rec.onresult = (e) => {
+        const txt = e.results[0][0].transcript;
+        document.getElementById(inputId).value = txt;
+        if (callback) callback();
+      };
+      rec.start();
+    }
+    function startOrbListening() { voiceDictateTo('orb-text-in', sendOrbQuery); }
+    async function sendOrbQuery() {
+      const inp = document.getElementById('orb-text-in');
+      const q = inp.value.trim(); if (!q) return; inp.value = '';
+      const sub = document.getElementById('orb-subtitles');
+      sub.innerHTML = `<div style="color:#93c5fd;">You: ${q}</div><div>Thinking...</div>`;
+      try {
+        const res = await apiFetch('/api/ai/sutradhar', {
+          method: 'POST',
+          body: JSON.stringify({ question: q, language: currentLang, user_id: currentUserId(), user_name: currentUserName() }),
+        });
+        sub.innerHTML = `<div style="color:#93c5fd;">You: ${q}</div><div style="margin-top:6px;color:#fcd34d;">Sutradhar: ${res.answer}</div>`;
+        if (res.focus_member_code) selectMemberEverywhere(res.focus_member_code, false);
+        playIndianVoice(res.answer);
+        loadMemoryAndPulse();
+      } catch (e) { sub.textContent = e.message; }
+    }
+
+    // ---- Namaste Nudge & Quick Suggest ----
+    async function sendNamasteNudge() {
+      try {
+        const res = await apiFetch('/api/namaste', {
+          method: 'POST',
+          body: JSON.stringify({
+            from_user_id: currentUserId(),
+            from_name: currentUserName(),
+            to_member_code: selectedCode,
+            message: '🙏 सादर नमस्ते फ्रॉम छाबड़ा परिवार!',
+          }),
+        });
+        showToast(`👋 Namaste Nudge sent to ${res.nudge.to_name}!`);
+        loadMemoryAndPulse();
+      } catch (e) { showToast(e.message); }
+    }
+    function openSuggestModal(defaultParent) {
+      document.getElementById('sg-parent').innerHTML = allMembers.map(m => `<option value="${m.member_code}">${m.member_code} — ${m.member_name}</option>`).join('');
+      if (defaultParent) document.getElementById('sg-parent').value = defaultParent;
+      document.getElementById('suggest-modal').classList.add('open');
+    }
+    function closeSuggestModal() { document.getElementById('suggest-modal').classList.remove('open'); }
+    async function submitSuggestion() {
+      const name = document.getElementById('sg-name').value.trim();
+      if (!name) return showToast('Enter relative name');
+      try {
+        await apiFetch('/api/suggestions', {
+          method: 'POST',
+          body: JSON.stringify({
+            submitted_by_user_id: currentUserId(),
+            submitted_by_name: currentUserName(),
+            parent_code: document.getElementById('sg-parent').value,
+            suggested_name: name,
+            relationship: document.getElementById('sg-rel').value,
+            mobile_number: document.getElementById('sg-mobile').value,
+            spouse_name: document.getElementById('sg-spouse').value,
+            current_city: document.getElementById('sg-city').value,
+            notes: document.getElementById('sg-notes').value,
+          }),
+        });
+        closeSuggestModal();
+        showToast('Relative suggestion logged for admin approval!');
+        loadMemoryAndPulse();
+      } catch (e) { showToast(e.message); }
+    }
+
+    // ---- Talk-to-Update AI Receptionist ----
+    async function sendTalkToUpdate() {
+      const inp = document.getElementById('tu-input');
+      const cmd = inp.value.trim(); if (!cmd) return; inp.value = '';
+      const log = document.getElementById('tu-log');
+      log.innerHTML += `<div style="color:#93c5fd;margin-bottom:6px;">🗣️ ${cmd}</div>`;
+      try {
+        const res = await apiFetch('/api/ai/talk-to-update', {
+          method: 'POST',
+          body: JSON.stringify({
+            command: cmd,
+            user_id: currentUserId(),
+            user_name: currentUserName(),
+            language: currentLang,
+            is_admin: isAdminUnlocked,
+          }),
+        });
+        log.innerHTML += `<div style="color:#6ee7b7;margin-bottom:10px;">🤖 ${res.reply}</div>`;
+        log.scrollTop = log.scrollHeight;
+        playIndianVoice(res.reply);
+        await loadSuggestions();
+        if (res.created_member) await loadAll();
+      } catch (e) { showToast(e.message); }
+    }
+    async function loadSuggestions() {
+      try {
+        const res = await apiFetch('/api/suggestions');
+        document.getElementById('sug-tbody').innerHTML = (res.suggestions || []).map(s => `
+          <tr>
+            <td><strong>${s.suggested_name}</strong></td>
+            <td>${s.parent_code || '—'}</td>
+            <td>${s.relationship} • ${s.mobile_number || '—'}</td>
+            <td><span class="badge ${s.status === 'approved' ? 'badge-green' : 'badge-gold'}">${s.status}</span></td>
+            <td>${s.status === 'pending' ? `<button class="btn btn-sm btn-emerald" onclick="reviewSuggestion(${s.id}, true)">✓</button> <button class="btn btn-sm btn-danger" onclick="reviewSuggestion(${s.id}, false)">✕</button>` : 'Done'}</td>
+          </tr>`).join('') || '<tr><td colspan="5">No suggestions yet.</td></tr>';
+      } catch (_) {}
+    }
+    async function reviewSuggestion(id, approve) {
+      try {
+        await apiFetch(`/api/suggestions/${id}/${approve ? 'approve' : 'reject'}`, { method: 'POST' });
+        showToast(approve ? 'Approved & added to 3D tree!' : 'Rejected');
+        await loadSuggestions();
+        await loadAll();
+      } catch (e) { showToast(e.message); }
+    }
+
+    // ---- Rishta Quiz Arena & Confetti ----
+    let quizQs = [], quizIdx = 0, quizScore = 0, quizStreak = 0, quizTimerInt = null, quizSec = 15;
+    async function startQuiz() {
+      try {
+        const res = await apiFetch(`/api/quiz/questions?count=5&language=${currentLang}`);
+        quizQs = res.questions || [];
+        quizIdx = 0; quizScore = 0; quizStreak = 0;
+        renderQuizQuestion();
+      } catch (e) { showToast(e.message); }
+    }
+    function renderQuizQuestion() {
+      clearInterval(quizTimerInt);
+      document.getElementById('qz-score').textContent = `Score: ${quizScore}`;
+      const body = document.getElementById('qz-body');
+      if (quizIdx >= quizQs.length) {
+        body.innerHTML = `<h3>🎉 Quiz Complete! Final Score: ${quizScore}/${quizQs.length}</h3><button class="btn btn-primary" onclick="startQuiz()">Play Again</button>`;
+        apiFetch('/api/quiz/score', {
+          method: 'POST',
+          body: JSON.stringify({ user_id: currentUserId(), user_name: currentUserName(), score: quizScore, total_questions: quizQs.length, streak: quizStreak }),
+        }).then(() => loadLeaderboard());
+        return;
+      }
+      const q = quizQs[quizIdx];
+      quizSec = 15;
+      document.getElementById('qz-timer').textContent = `⏱️ ${quizSec}s`;
+      quizTimerInt = setInterval(() => {
+        quizSec--;
+        document.getElementById('qz-timer').textContent = `⏱️ ${quizSec}s`;
+        if (quizSec <= 0) { clearInterval(quizTimerInt); quizIdx++; renderQuizQuestion(); }
+      }, 1000);
+      body.innerHTML = `<div style="font-size:1.02rem;font-weight:700;margin-bottom:10px;">Q${quizIdx + 1}/${quizQs.length}: ${q.question}</div>` +
+        q.options.map(opt => `<button class="quiz-option" onclick="answerQuiz(this, ${JSON.stringify(opt)}, ${JSON.stringify(q.correct_answer)}, ${JSON.stringify(q.explanation)})">${opt}</button>`).join('');
+    }
+    function answerQuiz(btn, picked, correct, exp) {
+      clearInterval(quizTimerInt);
+      document.querySelectorAll('.quiz-option').forEach(b => b.disabled = true);
+      if (picked === correct) {
+        btn.classList.add('correct'); quizScore++; quizStreak++; launchConfetti();
+      } else {
+        btn.classList.add('wrong'); quizStreak = 0;
+      }
+      setTimeout(() => { quizIdx++; renderQuizQuestion(); }, 1100);
+    }
+    async function loadLeaderboard() {
+      try {
+        const res = await apiFetch('/api/quiz/leaderboard');
+        document.getElementById('qz-leaderboard').innerHTML = (res.leaderboard || []).map((r, i) => `
+          <tr><td>#${i + 1}</td><td>${r.user_name}</td><td><span class="badge badge-green">${r.score}</span></td><td>🔥 ${r.streak}</td></tr>`).join('') || '<tr><td colspan="4">Play a quiz to claim #1!</td></tr>';
+      } catch (_) {}
+    }
+    function launchConfetti() {
+      const c = document.getElementById('confetti-canvas');
+      c.width = window.innerWidth; c.height = window.innerHeight;
+      const ctx = c.getContext('2d');
+      const bits = Array.from({ length: 70 }, () => ({
+        x: Math.random() * c.width, y: -10, vx: (Math.random() - 0.5) * 5, vy: 3 + Math.random() * 5,
+        col: ['#f59e0b', '#3b82f6', '#10b981', '#ec4899'][Math.floor(Math.random() * 4)],
+      }));
+      let f = 0;
+      (function step() {
+        ctx.clearRect(0, 0, c.width, c.height);
+        bits.forEach(b => { b.x += b.vx; b.y += b.vy; ctx.fillStyle = b.col; ctx.fillRect(b.x, b.y, 7, 7); });
+        if (++f < 55) requestAnimationFrame(step); else ctx.clearRect(0, 0, c.width, c.height);
+      })();
+    }
+
+    // ---- Activity History ----
+    async function loadActivityHistory() {
+      try {
+        const [mine, nudges] = await Promise.all([
+          apiFetch(`/api/activity?user_id=${encodeURIComponent(currentUserId())}&limit=30`),
+          apiFetch('/api/namaste?limit=15'),
+        ]);
+        document.getElementById('my-hist-tbody').innerHTML = (mine.activities || []).map(a => `
+          <tr><td><span class="badge">${a.action_type}</span></td><td>${a.target_member_id || '—'}</td><td>${a.ai_transcript || '—'}</td><td>${a.created_at.slice(11, 19)}</td></tr>`).join('') || '<tr><td colspan="4">No activity recorded yet.</td></tr>';
+        document.getElementById('nudge-feed').innerHTML = (nudges.nudges || []).map(n => `
+          <div class="card" style="padding:10px;margin-bottom:8px;">👋 <strong>${n.from_name}</strong> → <strong>${n.to_name}</strong>: ${n.message}</div>`).join('') || '<p style="color:var(--muted);">No Namaste nudges yet.</p>';
+      } catch (_) {}
+    }
+
+    // ---- Shayari, Banyan, Avatar, WebAR, Tree, Admin, Member ----
+    function openShayariForSelected() { switchTab('shayari', document.querySelectorAll('.tab-btn')[5]); generateShayari(selectedCode); }
+    function openAvatarForSelected() { switchTab('avatar', document.querySelectorAll('.tab-btn')[2]); avatarWaveAndSpeak(); }
+    function avatarWaveAndSpeak() { if (window.triggerAvatarWave) window.triggerAvatarWave(4500); speakSelectedMember(); }
     function speakSelectedMember() {
-      const m = allMembers.find(x => x.member_code === selectedCode);
-      if (!m) return;
+      const m = allMembers.find(x => x.member_code === selectedCode); if (!m) return;
       const txt = currentLang === 'hi'
-        ? `${m.member_name}, ${m.generation_title}। पिता ${m.father_name}। वंश क्रम: ${m.lineage_path.replaceAll('>', 'के पुत्र')}।`
-        : `${m.member_name}, ${m.generation_title}. Father: ${m.father_name}. Lineage: ${m.lineage_path.replaceAll('>', 'to')}.`;
+        ? `${m.member_name}, ${m.generation_title}। पिता ${m.father_name}।`
+        : `${m.member_name}, ${m.generation_title}. Father ${m.father_name}.`;
       playIndianVoice(txt);
     }
-
-    function openShayariForSelected() {
-      const btn = document.querySelectorAll('.tab-btn')[4];
-      switchTab('shayari', btn);
-      generateShayari(selectedCode);
-    }
-
-    function openAvatarForSelected() {
-      const btn = document.querySelectorAll('.tab-btn')[2];
-      switchTab('avatar', btn);
-      avatarWaveAndSpeak();
-    }
-
     async function generateShayari(code) {
       try {
-        const res = await apiFetch('/api/ai/shayari', {
-          method: 'POST',
-          body: JSON.stringify({ member_code: code || selectedCode, language: currentLang }),
-        });
+        const res = await apiFetch('/api/ai/shayari', { method: 'POST', body: JSON.stringify({ member_code: code || selectedCode, language: currentLang }) });
         currentShayari = res;
         document.getElementById('sh-code').textContent = res.member_code;
         document.getElementById('sh-name').textContent = res.member_name;
         document.getElementById('sh-title').textContent = res.title;
+        document.getElementById('sh-meaning').textContent = res.name_meaning || '';
         document.getElementById('sh-lines').textContent = res.shayari;
-        const shareTxt = `*${res.member_name}* — ${res.title}\n\n${res.shayari}\n\n🌳 *Chhabra Family Tree (खण्डेला)*`;
-        document.getElementById('sh-wa-share').href = `https://wa.me/?text=${encodeURIComponent(shareTxt)}`;
+        const txt = `*${res.member_name}* — ${res.title}\n_${res.name_meaning || ''}_\n\n${res.shayari}\n\n🌳 *Chhabra Family Portal*`;
+        document.getElementById('sh-wa-share').href = `https://wa.me/?text=${encodeURIComponent(txt)}`;
       } catch (e) { showToast(e.message); }
     }
-
-    function speakCurrentShayari() {
-      if (!currentShayari) return;
-      playIndianVoice(`${currentShayari.member_name}. ${currentShayari.title}. ${currentShayari.shayari}`);
-    }
-
+    function speakCurrentShayari() { if (currentShayari) playIndianVoice(`${currentShayari.member_name}. ${currentShayari.title}. ${currentShayari.shayari}`); }
     function copyShayari() {
       if (!currentShayari) return;
-      const txt = `${currentShayari.member_name} — ${currentShayari.title}\n\n${currentShayari.shayari}`;
-      navigator.clipboard?.writeText(txt);
-      showToast('Shayari copied for WhatsApp Status!');
+      navigator.clipboard?.writeText(`${currentShayari.member_name} — ${currentShayari.title}\n${currentShayari.shayari}`);
+      logAction('shayari_share', currentShayari.member_code, currentShayari.title);
+      showToast('Copied for WhatsApp Status!');
     }
-
     function downloadStatusPoster() {
       if (!currentShayari) return;
-      const canvas = document.getElementById('status-poster-canvas');
-      const ctx = canvas.getContext('2d');
-      const g = ctx.createLinearGradient(0, 0, 900, 600);
-      g.addColorStop(0, '#0f172a');
-      g.addColorStop(0.55, '#1e1b4b');
-      g.addColorStop(1, '#291709');
-      ctx.fillStyle = g;
-      ctx.fillRect(0, 0, 900, 600);
-      ctx.strokeStyle = '#f59e0b';
-      ctx.lineWidth = 8;
-      ctx.strokeRect(20, 20, 860, 560);
-      ctx.fillStyle = '#fcd34d';
-      ctx.font = 'bold 28px Inter, sans-serif';
+      const c = document.getElementById('status-poster-canvas'), ctx = c.getContext('2d');
+      const g = ctx.createLinearGradient(0, 0, 900, 620);
+      g.addColorStop(0, '#0f172a'); g.addColorStop(0.55, '#1e1b4b'); g.addColorStop(1, '#291709');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, 900, 620);
+      ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 8; ctx.strokeRect(20, 20, 860, 580);
       ctx.textAlign = 'center';
-      ctx.fillText(`CHHABRA FAMILY • ${currentShayari.member_code}`, 450, 85);
-      ctx.fillStyle = '#ffffff';
-      ctx.font = 'bold 46px Inter, sans-serif';
-      ctx.fillText(currentShayari.member_name, 450, 155);
-      ctx.fillStyle = '#93c5fd';
-      ctx.font = 'bold 26px Inter, sans-serif';
-      ctx.fillText(currentShayari.title, 450, 215);
-      ctx.fillStyle = '#f8fafc';
-      ctx.font = '26px Noto Sans Devanagari, Inter, sans-serif';
-      const lines = currentShayari.shayari.split('\n');
-      lines.forEach((ln, i) => ctx.fillText(ln, 450, 300 + i * 52));
-      ctx.fillStyle = '#94a3b8';
-      ctx.font = '20px Inter, sans-serif';
-      ctx.fillText('खण्डेला (सीकर, राजस्थान) • Chhabra Heritage Portal', 450, 540);
-      const a = document.createElement('a');
-      a.href = canvas.toDataURL('image/png');
-      a.download = `${currentShayari.member_code}-shayari-status.png`;
-      a.click();
+      ctx.fillStyle = '#fcd34d'; ctx.font = 'bold 26px Inter, sans-serif'; ctx.fillText(`CHHABRA FAMILY • ${currentShayari.member_code}`, 450, 80);
+      ctx.fillStyle = '#fff'; ctx.font = 'bold 44px Inter, sans-serif'; ctx.fillText(currentShayari.member_name, 450, 145);
+      ctx.fillStyle = '#93c5fd'; ctx.font = 'bold 24px Inter, sans-serif'; ctx.fillText(currentShayari.title, 450, 200);
+      ctx.fillStyle = '#f8fafc'; ctx.font = '25px Noto Sans Devanagari, Inter, sans-serif';
+      currentShayari.shayari.split('\n').forEach((ln, i) => ctx.fillText(ln, 450, 290 + i * 50));
+      const a = document.createElement('a'); a.href = c.toDataURL('image/png'); a.download = `${currentShayari.member_code}-status.png`; a.click();
     }
 
-    function avatarWaveAndSpeak() {
-      if (window.triggerAvatarWave) window.triggerAvatarWave(4500);
-      speakSelectedMember();
+    // WebAR
+    async function startWebARCamera() {
+      const video = document.getElementById('ar-video'), sim = document.getElementById('ar-room-sim'), chip = document.getElementById('ar-status-chip');
+      try {
+        video.srcObject = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false });
+        video.style.display = 'block'; sim.style.display = 'none';
+        chip.textContent = '📡 WebAR Live Camera Active — Rotate Hologram & Click Photo!';
+      } catch (_) { enableSimulatedRoom(); }
+    }
+    function enableSimulatedRoom() {
+      document.getElementById('ar-video').style.display = 'none';
+      document.getElementById('ar-room-sim').style.display = 'block';
+      document.getElementById('ar-status-chip').textContent = '🏠 Room Preview AR Active';
+    }
+    function captureWebARPhoto() {
+      const st = document.getElementById('ar-stage'), w = st.clientWidth || 800, h = st.clientHeight || 500;
+      const out = document.createElement('canvas'); out.width = w; out.height = h;
+      const ctx = out.getContext('2d'), video = document.getElementById('ar-video');
+      if (video.style.display !== 'none' && video.videoWidth > 0) ctx.drawImage(video, 0, 0, w, h);
+      else { ctx.fillStyle = '#131c2e'; ctx.fillRect(0, 0, w, h); }
+      if (window.renderWebARSnapshot) window.renderWebARSnapshot();
+      const arC = document.querySelector('#ar-canvas-wrap canvas'); if (arC) ctx.drawImage(arC, 0, 0, w, h);
+      ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 6; ctx.strokeRect(8, 8, w - 16, h - 16);
+      const url = out.toDataURL('image/png');
+      document.getElementById('ar-photo-preview').src = url;
+      document.getElementById('ar-photo-download').href = url;
+      document.getElementById('ar-photo-preview-wrap').style.display = 'block';
     }
 
-    // ---- Drag & Drop, Directory, Admin, Member OTP ----
+    // Drag & Drop, Directory, Admin, Member OTP
     function renderTree() {
-      const container = document.getElementById('tree-container');
-      const byParent = {};
-      allMembers.forEach(m => {
-        const k = m.parent_code || '__ROOT__';
-        (byParent[k] = byParent[k] || []).push(m);
-      });
-      function buildBranch(parentKey, isRoot) {
-        return (byParent[parentKey] || []).map(m => `
-          <div class="${isRoot ? 'tree-root-wrap' : 'tree-node-wrap'}">
-            <div class="member-node" draggable="true"
-                 ondragstart="dragStart(event, '${m.member_code}')"
-                 ondragover="allowDrop(event)" ondragleave="dragLeave(event)"
-                 ondrop="dropOnMember(event, '${m.member_code}')">
-              <div>
-                <div><span class="badge">${m.member_code}</span> <strong>${m.member_name}</strong> <span class="badge badge-gold">Gen ${m.generation}</span> ${m.spouse_name ? `<span class="badge badge-pink">💍 ${m.spouse_name}</span>` : ''}</div>
-                <div class="node-meta">${m.generation_title} • Father: ${m.father_name} • 📱 ${m.mobile_number || '—'}</div>
-              </div>
-              <div style="display:flex;gap:6px;flex-wrap:wrap;">
-                <button class="btn btn-sm btn-primary" onclick="openMemberModal(null, '${m.member_code}')">+ Child</button>
-                <button class="btn btn-sm" onclick="openMemberModal('${m.member_code}')">✏️ Edit</button>
+      const container = document.getElementById('tree-container'), byP = {};
+      allMembers.forEach(m => (byP[m.parent_code || '__ROOT__'] = byP[m.parent_code || '__ROOT__'] || []).push(m));
+      function build(pk, root) {
+        return (byP[pk] || []).map(m => `
+          <div class="${root ? 'tree-root-wrap' : 'tree-node-wrap'}">
+            <div class="member-node" draggable="true" ondragstart="dragStart(event,'${m.member_code}')" ondragover="allowDrop(event)" ondragleave="dragLeave(event)" ondrop="dropOnMember(event,'${m.member_code}')">
+              <div><span class="badge">${m.member_code}</span> <strong>${m.member_name}</strong> <span class="badge badge-gold">Gen ${m.generation}</span> ${m.spouse_name ? `<span class="badge badge-pink">💍 ${m.spouse_name}</span>` : ''}</div>
+              <div style="display:flex;gap:6px;">
+                <button class="btn btn-sm btn-primary" onclick="openMemberModal(null,'${m.member_code}')">+ Child</button>
+                <button class="btn btn-sm" onclick="openMemberModal('${m.member_code}')">✏️</button>
                 <button class="btn btn-sm btn-danger" onclick="deleteMember('${m.member_code}')">🗑️</button>
               </div>
-            </div>
-            ${buildBranch(m.member_code, false)}
-          </div>`).join('');
+            </div>${build(m.member_code, false)}</div>`).join('');
       }
-      container.innerHTML = buildBranch('__ROOT__', true) || 'No members yet.';
+      container.innerHTML = build('__ROOT__', true);
     }
-    function dragStart(ev, code) { draggedCode = code; ev.dataTransfer.setData('text/plain', code); }
+    function dragStart(ev, c) { draggedCode = c; ev.dataTransfer.setData('text/plain', c); }
     function allowDrop(ev) { ev.preventDefault(); ev.currentTarget.classList.add('drag-over'); }
     function dragLeave(ev) { ev.currentTarget.classList.remove('drag-over'); }
-    async function dropOnMember(ev, targetCode) {
+    async function dropOnMember(ev, target) {
       ev.preventDefault(); ev.currentTarget.classList.remove('drag-over');
       const code = draggedCode || ev.dataTransfer.getData('text/plain');
-      if (!code || code === targetCode) return;
-      try {
-        await apiFetch('/api/tree/reparent', { method: 'POST', body: JSON.stringify({ member_code: code, new_parent_code: targetCode }) });
-        showToast(`Moved ${code} under ${targetCode}`); await loadAll();
-      } catch (e) { showToast(e.message); }
+      if (!code || code === target) return;
+      try { await apiFetch('/api/tree/reparent', { method: 'POST', body: JSON.stringify({ member_code: code, new_parent_code: target }) }); showToast(`Moved ${code} -> ${target}`); loadAll(); } catch (e) { showToast(e.message); }
     }
     async function dropAsRoot(ev) {
       ev.preventDefault(); ev.currentTarget.classList.remove('drag-over');
       const code = draggedCode || ev.dataTransfer.getData('text/plain');
       if (!code) return;
-      try {
-        await apiFetch('/api/tree/reparent', { method: 'POST', body: JSON.stringify({ member_code: code, new_parent_code: null }) });
-        showToast(`Promoted ${code} to Root`); await loadAll();
-      } catch (e) { showToast(e.message); }
+      try { await apiFetch('/api/tree/reparent', { method: 'POST', body: JSON.stringify({ member_code: code, new_parent_code: null }) }); loadAll(); } catch (e) { showToast(e.message); }
     }
-
     function openMemberModal(code = null, defaultParent = null) {
-      const parentSel = document.getElementById('m-parent');
-      parentSel.innerHTML = '<option value="">(Root / No Parent)</option>' +
-        allMembers.map(m => `<option value="${m.member_code}">${m.member_code} — ${m.member_name}</option>`).join('');
+      const ps = document.getElementById('m-parent');
+      ps.innerHTML = '<option value="">(Root)</option>' + allMembers.map(m => `<option value="${m.member_code}">${m.member_code} — ${m.member_name}</option>`).join('');
       const m = code ? allMembers.find(x => x.member_code === code) : null;
-      document.getElementById('modal-title').textContent = m ? `Edit ${m.member_code} — ${m.member_name}` : 'Add New Family Member';
       document.getElementById('m-code').value = m ? m.member_code : '';
       document.getElementById('m-code').disabled = !!m;
       document.getElementById('m-name').value = m ? m.member_name : '';
       document.getElementById('m-mobile').value = m ? (m.mobile_number || '') : '';
-      parentSel.value = m ? (m.parent_code || '') : (defaultParent || '');
+      ps.value = m ? (m.parent_code || '') : (defaultParent || '');
       document.getElementById('m-rel').value = m ? (m.relationship || 'Son') : 'Son';
-      document.getElementById('m-gender').value = m ? (m.gender || 'Male') : 'Male';
-      document.getElementById('m-branch').value = m ? (m.primary_branch || '') : '';
-      document.getElementById('m-sub').value = m ? (m.sub_branch || '') : '';
-      document.getElementById('m-mother').value = m ? (m.mother_name || '') : '';
       document.getElementById('m-spouse').value = m ? (m.spouse_name || '') : '';
       document.getElementById('m-spouse-father').value = m ? (m.spouse_father_name || '') : '';
       document.getElementById('m-spouse-mother').value = m ? (m.spouse_mother_name || '') : '';
-      document.getElementById('m-spouse-origin').value = m ? (m.spouse_origin || '') : '';
-      document.getElementById('m-marriage').value = m ? (m.marriage_date || '') : '';
       document.getElementById('m-city').value = m ? (m.current_city || '') : '';
-      document.getElementById('m-occ').value = m ? (m.occupation || '') : '';
-      document.getElementById('m-email').value = m ? (m.email || '') : '';
-      document.getElementById('m-origin').value = m ? (m.ancestral_origin || 'खण्डेला (सीकर, राजस्थान)') : 'खण्डेला (सीकर, राजस्थान)';
-      document.getElementById('m-bio').value = m ? (m.bio_notes || '') : '';
       document.getElementById('member-modal').classList.add('open');
     }
     function closeMemberModal() { document.getElementById('member-modal').classList.remove('open'); }
@@ -991,631 +1323,337 @@
         mobile_number: document.getElementById('m-mobile').value.trim() || null,
         parent_code: document.getElementById('m-parent').value || null,
         relationship: document.getElementById('m-rel').value.trim(),
-        gender: document.getElementById('m-gender').value,
-        primary_branch: document.getElementById('m-branch').value.trim(),
-        sub_branch: document.getElementById('m-sub').value.trim(),
-        mother_name: document.getElementById('m-mother').value.trim(),
         spouse_name: document.getElementById('m-spouse').value.trim(),
         spouse_father_name: document.getElementById('m-spouse-father').value.trim(),
         spouse_mother_name: document.getElementById('m-spouse-mother').value.trim(),
-        spouse_origin: document.getElementById('m-spouse-origin').value.trim(),
-        marriage_date: document.getElementById('m-marriage').value.trim(),
         current_city: document.getElementById('m-city').value.trim(),
-        occupation: document.getElementById('m-occ').value.trim(),
-        email: document.getElementById('m-email').value.trim(),
-        ancestral_origin: document.getElementById('m-origin').value.trim(),
-        bio_notes: document.getElementById('m-bio').value.trim(),
       };
-      if (!payload.member_name) return showToast('Member name required');
-      try {
-        await apiFetch('/api/admin/members', { method: 'POST', body: JSON.stringify(payload) });
-        closeMemberModal(); showToast('Member saved'); await loadAll();
-      } catch (e) { showToast(e.message); }
+      if (!payload.member_name) return showToast('Name required');
+      try { await apiFetch('/api/admin/members', { method: 'POST', body: JSON.stringify(payload) }); closeMemberModal(); showToast('Saved!'); loadAll(); } catch (e) { showToast(e.message); }
     }
     async function deleteMember(code) {
       if (!confirm(`Delete ${code}?`)) return;
-      try { await apiFetch(`/api/admin/members/${code}`, { method: 'DELETE' }); showToast(`Deleted ${code}`); await loadAll(); }
-      catch (e) { showToast(e.message); }
+      try { await apiFetch(`/api/admin/members/${code}`, { method: 'DELETE' }); loadAll(); } catch (e) { showToast(e.message); }
     }
-
     function renderDirectory() {
-      const gen = document.getElementById('dir-gen').value;
-      const branch = document.getElementById('dir-branch').value;
-      const search = document.getElementById('dir-search').value.toLowerCase().trim();
-      const rows = allMembers.filter(m => {
-        if (gen !== '' && String(m.generation) !== gen) return false;
-        if (branch && m.primary_branch !== branch) return false;
-        if (search) {
-          const hay = [m.member_code, m.member_name, m.father_name, m.spouse_name, m.spouse_father_name, m.current_city, m.mobile_number].join(' ').toLowerCase();
-          if (!hay.includes(search)) return false;
-        }
-        return true;
-      });
+      const q = document.getElementById('dir-search').value.toLowerCase().trim();
+      const rows = allMembers.filter(m => !q || [m.member_code, m.member_name, m.father_name, m.spouse_name, m.spouse_father_name].join(' ').toLowerCase().includes(q));
       document.getElementById('dir-tbody').innerHTML = rows.map(m => `
-        <tr>
-          <td><span class="badge">${m.member_code}</span></td>
-          <td><strong>${m.member_name}</strong></td>
-          <td>Gen ${m.generation}</td>
-          <td>${m.father_name}</td>
-          <td>${m.spouse_name || '—'}</td>
-          <td>${[m.spouse_father_name, m.spouse_mother_name].filter(Boolean).join(' & ') || '—'}</td>
-          <td>${m.mobile_number || '—'}</td>
-          <td><button class="btn btn-sm" onclick="openMemberModal('${m.member_code}')">Edit</button></td>
-        </tr>`).join('');
+        <tr><td><span class="badge">${m.member_code}</span></td><td><strong>${m.member_name}</strong></td><td>Gen ${m.generation}</td><td>${m.father_name}</td><td>${m.spouse_name ? m.spouse_name + (m.spouse_father_name ? ' (D/o ' + m.spouse_father_name + ')' : '') : '—'}</td><td>${m.mobile_number || '—'}</td></tr>`).join('');
     }
-
     async function requestAdminOtp() {
-      try {
-        const res = await apiFetch('/api/auth/request-otp', { method: 'POST', body: JSON.stringify({ mobile_number: document.getElementById('admin-mobile-input').value.trim() }) });
-        document.getElementById('admin-otp-preview').textContent = `Demo OTP: ${res.otp_code}`;
-      } catch (e) { showToast(e.message); }
+      try { const r = await apiFetch('/api/auth/request-otp', { method: 'POST', body: JSON.stringify({ mobile_number: document.getElementById('admin-mobile-input').value.trim() }) }); document.getElementById('admin-otp-preview').textContent = `Demo OTP: ${r.otp_code}`; } catch (e) { showToast(e.message); }
     }
     async function verifyAdminLogin() {
       try {
-        const res = await apiFetch('/api/auth/admin-login', {
-          method: 'POST',
-          body: JSON.stringify({ mobile_number: document.getElementById('admin-mobile-input').value.trim(), code: document.getElementById('admin-otp-input').value.trim() }),
-        });
-        if (res.verified) {
-          document.getElementById('admin-auth-badge').textContent = 'Admin Unlocked ✓';
-          document.getElementById('admin-auth-badge').className = 'badge badge-green';
-          showToast('Superadmin authenticated');
-        }
+        const r = await apiFetch('/api/auth/admin-login', { method: 'POST', body: JSON.stringify({ mobile_number: document.getElementById('admin-mobile-input').value.trim(), code: document.getElementById('admin-otp-input').value.trim() }) });
+        if (r.verified) { isAdminUnlocked = true; document.getElementById('admin-auth-badge').textContent = 'Admin Unlocked ✓'; document.getElementById('admin-auth-badge').className = 'badge badge-green'; showToast('Superadmin unlocked'); }
       } catch (e) { showToast(e.message); }
     }
-    async function runSeed() {
-      try {
-        const res = await apiFetch('/api/admin/seed', { method: 'POST', body: JSON.stringify({ overwrite_structure: document.getElementById('seed-overwrite').checked }) });
-        showToast(`Seeded: ${res.inserted} inserted, ${res.updated} updated`); await loadAll();
-      } catch (e) { showToast(e.message); }
-    }
+    async function runSeed() { try { await apiFetch('/api/admin/seed', { method: 'POST', body: JSON.stringify({ overwrite_structure: false }) }); showToast('Seeded 22 members'); loadAll(); } catch (e) { showToast(e.message); } }
     async function saveSettings() {
-      try {
-        await apiFetch('/api/admin/settings', {
-          method: 'PUT',
-          body: JSON.stringify({
-            admin_mobile: document.getElementById('set-admin-mobile').value,
-            ollama_base_url: document.getElementById('set-ollama-url').value,
-            ollama_model: document.getElementById('set-ollama-model').value,
-            default_language: document.getElementById('set-lang').value,
-            voice_gender: document.getElementById('set-voice-gender').value,
-            voice_rate: document.getElementById('set-voice-rate').value,
-            github_repo: document.getElementById('set-github-repo').value,
-            vercel_project: document.getElementById('set-vercel-project').value,
-          }),
-        });
-        showToast('Settings saved');
-      } catch (e) { showToast(e.message); }
+      try { await apiFetch('/api/admin/settings', { method: 'PUT', body: JSON.stringify({ ollama_base_url: document.getElementById('set-ollama-url').value, ollama_model: document.getElementById('set-ollama-model').value, default_language: currentLang, voice_gender: currentVoiceGender }) }); showToast('Settings saved'); } catch (e) { showToast(e.message); }
     }
     async function requestMemberOtp() {
-      try {
-        const res = await apiFetch('/api/auth/request-otp', { method: 'POST', body: JSON.stringify({ mobile_number: document.getElementById('login-mobile').value.trim() }) });
-        document.getElementById('member-otp-preview').textContent = `OTP (${res.member_name}): ${res.otp_code}`;
-      } catch (e) { showToast(e.message); }
+      try { const r = await apiFetch('/api/auth/request-otp', { method: 'POST', body: JSON.stringify({ mobile_number: document.getElementById('login-mobile').value.trim() }) }); document.getElementById('member-otp-preview').textContent = `OTP (${r.member_name}): ${r.otp_code}`; } catch (e) { showToast(e.message); }
     }
     async function verifyMemberOtp() {
       try {
-        const res = await apiFetch('/api/auth/verify-otp', { method: 'POST', body: JSON.stringify({ mobile_number: document.getElementById('login-mobile').value.trim(), otp_code: document.getElementById('login-otp').value.trim() }) });
-        if (!res.member) return showToast('Verified admin mobile.');
-        loggedInMember = res.member;
+        const r = await apiFetch('/api/auth/verify-otp', { method: 'POST', body: JSON.stringify({ mobile_number: document.getElementById('login-mobile').value.trim(), otp_code: document.getElementById('login-otp').value.trim() }) });
+        if (!r.member) return showToast('Verified admin');
+        loggedInMember = r.member;
         document.getElementById('member-profile-form-card').style.display = 'block';
-        document.getElementById('prof-title').textContent = `${res.member.member_code} — ${res.member.member_name}`;
-        document.getElementById('prof-path').textContent = res.member.lineage_path;
-        document.getElementById('ep-mobile').value = res.member.mobile_number || '';
-        document.getElementById('ep-email').value = res.member.email || '';
-        document.getElementById('ep-city').value = res.member.current_city || '';
-        document.getElementById('ep-occupation').value = res.member.occupation || '';
-        document.getElementById('ep-dob').value = res.member.date_of_birth || '';
-        document.getElementById('ep-relationship').value = res.member.relationship || '';
-        document.getElementById('ep-mother').value = res.member.mother_name || '';
-        document.getElementById('ep-spouse').value = res.member.spouse_name || '';
-        document.getElementById('ep-spouse-father').value = res.member.spouse_father_name || '';
-        document.getElementById('ep-spouse-mother').value = res.member.spouse_mother_name || '';
-        document.getElementById('ep-spouse-origin').value = res.member.spouse_origin || '';
-        document.getElementById('ep-marriage-date').value = res.member.marriage_date || '';
-        document.getElementById('ep-address').value = res.member.current_address || '';
-        document.getElementById('ep-bio').value = res.member.bio_notes || '';
-        showToast(`Welcome ${res.member.member_name}!`);
+        document.getElementById('prof-title').textContent = `${r.member.member_code} — ${r.member.member_name}`;
+        document.getElementById('ep-mobile').value = r.member.mobile_number || '';
+        document.getElementById('ep-city').value = r.member.current_city || '';
+        document.getElementById('ep-spouse').value = r.member.spouse_name || '';
+        document.getElementById('ep-spouse-father').value = r.member.spouse_father_name || '';
+        document.getElementById('ep-spouse-mother').value = r.member.spouse_mother_name || '';
+        document.getElementById('ep-email').value = r.member.email || '';
+        loadMemoryAndPulse();
+        showToast(`Welcome ${r.member.member_name}!`);
       } catch (e) { showToast(e.message); }
     }
     async function saveMemberProfile() {
       if (!loggedInMember) return;
       try {
-        const res = await apiFetch(`/api/members/${loggedInMember.member_code}/profile`, {
+        const r = await apiFetch(`/api/members/${loggedInMember.member_code}/profile`, {
           method: 'PUT',
           body: JSON.stringify({
             mobile_number: document.getElementById('ep-mobile').value,
-            email: document.getElementById('ep-email').value,
             current_city: document.getElementById('ep-city').value,
-            occupation: document.getElementById('ep-occupation').value,
-            date_of_birth: document.getElementById('ep-dob').value,
-            relationship: document.getElementById('ep-relationship').value,
-            mother_name: document.getElementById('ep-mother').value,
             spouse_name: document.getElementById('ep-spouse').value,
             spouse_father_name: document.getElementById('ep-spouse-father').value,
             spouse_mother_name: document.getElementById('ep-spouse-mother').value,
-            spouse_origin: document.getElementById('ep-spouse-origin').value,
-            marriage_date: document.getElementById('ep-marriage-date').value,
-            current_address: document.getElementById('ep-address').value,
-            bio_notes: document.getElementById('ep-bio').value,
+            email: document.getElementById('ep-email').value,
           }),
         });
-        loggedInMember = res.member; showToast('Profile saved'); await loadAll();
-      } catch (e) { showToast(e.message); }
-    }
-    async function sendAiChat() {
-      const inp = document.getElementById('ai-input');
-      const q = inp.value.trim(); if (!q) return; inp.value = '';
-      const box = document.getElementById('chat-box');
-      box.innerHTML += `<div class="msg msg-user">${q}</div>`;
-      box.scrollTop = box.scrollHeight;
-      try {
-        const res = await apiFetch('/api/ai/chat', { method: 'POST', body: JSON.stringify({ question: q, language: currentLang }) });
-        const safeAns = res.answer.replace(/</g, '&lt;').replace(/>/g, '&gt;');
-        box.innerHTML += `<div class="msg msg-bot">${safeAns}</div>`;
-        box.scrollTop = box.scrollHeight;
-        playIndianVoice(res.answer);
+        loggedInMember = r.member; showToast('Profile saved'); loadAll();
       } catch (e) { showToast(e.message); }
     }
 
-    // ---- WebAR Camera + Hologram Photo ----
-    async function startWebARCamera() {
-      const video = document.getElementById('ar-video');
-      const sim = document.getElementById('ar-room-sim');
-      const chip = document.getElementById('ar-status-chip');
-      try {
-        const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false });
-        video.srcObject = stream;
-        video.style.display = 'block';
-        sim.style.display = 'none';
-        chip.textContent = '📡 WebAR Live Camera Active — Rotate Hologram & Click Photo!';
-      } catch (err) {
-        enableSimulatedRoom();
-        chip.textContent = '🏠 Camera unavailable/blocked — Room Preview AR Active';
-      }
-    }
-    function enableSimulatedRoom() {
-      const video = document.getElementById('ar-video');
-      video.style.display = 'none';
-      document.getElementById('ar-room-sim').style.display = 'block';
-      document.getElementById('ar-status-chip').textContent = '🏠 WebAR Room Preview Active — Click Family Photo!';
-    }
-    function captureWebARPhoto() {
-      const stage = document.getElementById('ar-stage');
-      const w = stage.clientWidth || 800;
-      const h = stage.clientHeight || 520;
-      const out = document.createElement('canvas');
-      out.width = w; out.height = h;
-      const ctx = out.getContext('2d');
-      const video = document.getElementById('ar-video');
-      if (video.style.display !== 'none' && video.videoWidth > 0) {
-        ctx.drawImage(video, 0, 0, w, h);
-      } else {
-        const g = ctx.createLinearGradient(0, 0, 0, h);
-        g.addColorStop(0, '#131c2e'); g.addColorStop(0.55, '#1c2538'); g.addColorStop(1, '#2a2118');
-        ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
-      }
-      if (window.renderWebARSnapshot) window.renderWebARSnapshot();
-      const arCanvas = document.querySelector('#ar-canvas-wrap canvas');
-      if (arCanvas) ctx.drawImage(arCanvas, 0, 0, w, h);
-      ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 6; ctx.strokeRect(8, 8, w - 16, h - 16);
-      ctx.fillStyle = 'rgba(14,17,23,0.75)'; ctx.fillRect(16, h - 54, 380, 38);
-      ctx.fillStyle = '#fcd34d'; ctx.font = 'bold 16px Inter, sans-serif';
-      ctx.fillText('Chhabra Family 3D Hologram • खण्डेला (सीकर)', 28, h - 30);
-
-      const url = out.toDataURL('image/png');
-      document.getElementById('ar-photo-preview').src = url;
-      document.getElementById('ar-photo-download').href = url;
-      document.getElementById('ar-photo-preview-wrap').style.display = 'block';
-      showToast('AR Family Photo captured!');
-    }
-
-    // ---- THREE.JS SCENES (Galaxy, Banyan, Pixar Avatar, WebAR Hologram) ----
+    // ---- THREE.JS 3D SCENES (Galaxy + Thread + Heatmap, Banyan, Avatar, WebAR) ----
     function makeTextSprite(THREE, text, color = '#f8fafc') {
-      const c = document.createElement('canvas');
-      c.width = 512; c.height = 128;
+      const c = document.createElement('canvas'); c.width = 512; c.height = 128;
       const ctx = c.getContext('2d');
-      ctx.fillStyle = 'rgba(14, 17, 23, 0.78)';
-      ctx.beginPath(); ctx.roundRect(40, 26, 432, 76, 36); ctx.fill();
+      ctx.fillStyle = 'rgba(14,17,23,0.8)'; ctx.beginPath(); ctx.roundRect(40, 26, 432, 76, 36); ctx.fill();
       ctx.strokeStyle = color; ctx.lineWidth = 4; ctx.stroke();
-      ctx.fillStyle = color; ctx.font = 'bold 34px Inter, sans-serif';
-      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillStyle = color; ctx.font = 'bold 34px Inter, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.fillText(text.slice(0, 24), 256, 65);
-      const tex = new THREE.CanvasTexture(c);
-      const mat = new THREE.SpriteMaterial({ map: tex, transparent: true });
-      const sp = new THREE.Sprite(mat);
-      sp.scale.set(3.2, 0.8, 1);
-      return sp;
+      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), transparent: true }));
+      sp.scale.set(3.2, 0.8, 1); return sp;
     }
 
-    let threeInitialized = false;
-    window.initThreeScenes = function initThreeScenes() {
+    let scenesBooted = false;
+    let gxScene, gxCam, gxCtrl, gxNodes = {}, gxEdges = [], gxSprites = {}, gxThreadGroup = null, gxPulseOrb = null, gxThreadPts = [], gxThreadProg = 0;
+
+    window.initThreeScenes = function initThreeScenes(rebuildGalaxy = false) {
       if (!window.THREE_MOD || !allMembers.length) return;
       const { THREE, OrbitControls } = window.THREE_MOD;
       const GEN_COLORS = [0xf59e0b, 0x3b82f6, 0x10b981, 0xa855f7, 0xec4899, 0x38bdf8];
 
-      // 1) 3D FAMILY GALAXY
+      // 1) GALAXY
       const gxBox = document.getElementById('galaxy-canvas-box');
-      if (!threeInitialized) {
-        const scene = new THREE.Scene();
-        const cam = new THREE.PerspectiveCamera(52, gxBox.clientWidth / gxBox.clientHeight, 0.1, 300);
-        cam.position.set(0, 14, 26);
+      if (!scenesBooted) {
+        gxScene = new THREE.Scene();
+        gxCam = new THREE.PerspectiveCamera(52, gxBox.clientWidth / gxBox.clientHeight, 0.1, 300);
+        gxCam.position.set(0, 14, 27);
         const ren = new THREE.WebGLRenderer({ antialias: true, alpha: true });
         ren.setPixelRatio(Math.min(window.devicePixelRatio, 2));
         ren.setSize(gxBox.clientWidth, gxBox.clientHeight);
         gxBox.appendChild(ren.domElement);
-        const ctrl = new OrbitControls(cam, ren.domElement);
-        ctrl.enableDamping = true;
+        gxCtrl = new OrbitControls(gxCam, ren.domElement);
+        gxCtrl.enableDamping = true;
+        gxScene.add(new THREE.AmbientLight(0xffffff, 0.9));
+        gxScene.add(new THREE.PointLight(0xf59e0b, 3, 90));
 
-        scene.add(new THREE.AmbientLight(0xffffff, 0.85));
-        const pLight = new THREE.PointLight(0xf59e0b, 3, 80);
-        scene.add(pLight);
+        const sGeo = new THREE.BufferGeometry(), sPos = [];
+        for (let i = 0; i < 1500; i++) sPos.push((Math.random() - 0.5) * 150, (Math.random() - 0.5) * 150, (Math.random() - 0.5) * 150);
+        sGeo.setAttribute('position', new THREE.Float32BufferAttribute(sPos, 3));
+        gxScene.add(new THREE.Points(sGeo, new THREE.PointsMaterial({ color: 0x93c5fd, size: 0.25 })));
 
-        // Starfield
-        const starGeo = new THREE.BufferGeometry();
-        const starPos = [];
-        for (let i = 0; i < 1400; i++) {
-          starPos.push((Math.random() - 0.5) * 140, (Math.random() - 0.5) * 140, (Math.random() - 0.5) * 140);
-        }
-        starGeo.setAttribute('position', new THREE.Float32BufferAttribute(starPos, 3));
-        scene.add(new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0x93c5fd, size: 0.25 })));
+        gxThreadGroup = new THREE.Group();
+        gxScene.add(gxThreadGroup);
 
-        const nodeMeshes = {};
-        const edgeLines = [];
-        const byGen = {};
-        allMembers.forEach(m => (byGen[m.generation] = byGen[m.generation] || []).push(m));
-
-        Object.entries(byGen).forEach(([genStr, list]) => {
-          const g = Number(genStr);
-          const radius = g === 0 ? 0 : 4.2 + g * 3.6;
-          if (g > 0) {
-            const ring = new THREE.Mesh(
-              new THREE.TorusGeometry(radius, 0.03, 8, 96),
-              new THREE.MeshBasicMaterial({ color: GEN_COLORS[g % GEN_COLORS.length], transparent: true, opacity: 0.28 })
-            );
-            ring.rotation.x = Math.PI / 2;
-            scene.add(ring);
-          }
-          list.forEach((m, idx) => {
-            const angle = (idx / Math.max(list.length, 1)) * Math.PI * 2 + g * 0.5;
-            const x = Math.cos(angle) * radius;
-            const z = Math.sin(angle) * radius;
-            const y = (g === 0 ? 1.5 : 0) + Math.sin(idx * 1.4) * 1.1;
-            const mesh = new THREE.Mesh(
-              new THREE.SphereGeometry(g === 0 ? 1.25 : 0.72, 24, 24),
-              new THREE.MeshStandardMaterial({
-                color: GEN_COLORS[g % GEN_COLORS.length],
-                emissive: GEN_COLORS[g % GEN_COLORS.length],
-                emissiveIntensity: 0.55,
-              })
-            );
-            mesh.position.set(x, y, z);
-            mesh.userData = { member_code: m.member_code };
-            scene.add(mesh);
-            const sp = makeTextSprite(THREE, m.member_name, g === 0 ? '#fcd34d' : '#e2e8f0');
-            sp.position.set(x, y + 1.25, z);
-            scene.add(sp);
-            nodeMeshes[m.member_code] = mesh;
-          });
-        });
-
-        allMembers.forEach(m => {
-          if (m.parent_code && nodeMeshes[m.parent_code] && nodeMeshes[m.member_code]) {
-            const geo = new THREE.BufferGeometry().setFromPoints([
-              nodeMeshes[m.parent_code].position,
-              nodeMeshes[m.member_code].position,
-            ]);
-            const mat = new THREE.LineBasicMaterial({ color: 0x3b82f6, transparent: true, opacity: 0.35 });
-            const ln = new THREE.Line(geo, mat);
-            ln.userData = { from: m.parent_code, to: m.member_code };
-            scene.add(ln);
-            edgeLines.push(ln);
-          }
-        });
-
-        const raycaster = new THREE.Raycaster();
-        const pointer = new THREE.Vector2();
-        ren.domElement.addEventListener('pointerdown', (ev) => {
-          const rect = ren.domElement.getBoundingClientRect();
-          pointer.x = ((ev.clientX - rect.left) / rect.width) * 2 - 1;
-          pointer.y = -((ev.clientY - rect.top) / rect.height) * 2 + 1;
-          raycaster.setFromCamera(pointer, cam);
-          const hits = raycaster.intersectObjects(Object.values(nodeMeshes));
-          if (hits.length) selectMemberEverywhere(hits[0].object.userData.member_code);
-        });
-
-        window.highlightGalaxyMember = (code) => {
-          Object.entries(nodeMeshes).forEach(([c, mesh]) => {
-            mesh.scale.setScalar(c === code ? 1.45 : 1.0);
-          });
-          edgeLines.forEach(ln => {
-            const linked = ln.userData.from === code || ln.userData.to === code;
-            ln.material.color.setHex(linked ? 0xf59e0b : 0x3b82f6);
-            ln.material.opacity = linked ? 1.0 : 0.22;
-          });
-        };
-        window.resetGalaxyCamera = () => { cam.position.set(0, 14, 26); ctrl.target.set(0, 0, 0); };
-        window.resizeGalaxy = () => {
-          if (!gxBox.clientWidth) return;
-          cam.aspect = gxBox.clientWidth / gxBox.clientHeight;
-          cam.updateProjectionMatrix();
-          ren.setSize(gxBox.clientWidth, gxBox.clientHeight);
-        };
-        (function anim() {
-          requestAnimationFrame(anim);
-          ctrl.update();
-          ren.render(scene, cam);
-        })();
-      }
-
-      // 2) 360° 3D MAGICAL BANYAN TREE
-      const bnBox = document.getElementById('banyan-canvas-box');
-      if (!threeInitialized) {
-        const scene = new THREE.Scene();
-        const cam = new THREE.PerspectiveCamera(48, bnBox.clientWidth / bnBox.clientHeight, 0.1, 200);
-        cam.position.set(0, 6, 17);
-        const ren = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-        ren.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-        ren.setSize(bnBox.clientWidth, bnBox.clientHeight);
-        bnBox.appendChild(ren.domElement);
-        const ctrl = new OrbitControls(cam, ren.domElement);
-        ctrl.enableDamping = true;
-        ctrl.autoRotate = true;
-        ctrl.autoRotateSpeed = 0.6;
-
-        scene.add(new THREE.AmbientLight(0xffffff, 0.8));
-        const sun = new THREE.PointLight(0xfbbf24, 3.5, 60);
-        sun.position.set(4, 10, 6);
-        scene.add(sun);
-
-        // Banyan trunk & roots
-        const barkMat = new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.9 });
-        const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 1.35, 6, 14), barkMat);
-        trunk.position.y = 0;
-        scene.add(trunk);
-        for (let r = 0; r < 6; r++) {
-          const ang = (r / 6) * Math.PI * 2;
-          const root = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.14, 5.2, 8), barkMat);
-          root.position.set(Math.cos(ang) * 2.9, 0.2, Math.sin(ang) * 2.9);
-          scene.add(root);
-        }
-        // Canopy glow
-        const canopy = new THREE.Mesh(
-          new THREE.SphereGeometry(4.6, 20, 16),
-          new THREE.MeshStandardMaterial({ color: 0x065f46, transparent: true, opacity: 0.42 })
-        );
-        canopy.scale.set(1.3, 0.65, 1.3);
-        canopy.position.y = 4.2;
-        scene.add(canopy);
-
-        const leaves = [];
-        allMembers.forEach((m, idx) => {
-          const phi = Math.acos(1 - 2 * ((idx + 0.5) / allMembers.length));
-          const theta = Math.PI * (1 + Math.sqrt(5)) * idx;
-          const r = 4.6 + (m.generation * 0.35);
-          const x = r * Math.sin(phi) * Math.cos(theta) * 1.15;
-          const y = 3.2 + Math.abs(r * Math.cos(phi)) * 0.72;
-          const z = r * Math.sin(phi) * Math.sin(theta) * 1.15;
-          const leaf = new THREE.Mesh(
-            new THREE.OctahedronGeometry(0.5, 0),
-            new THREE.MeshStandardMaterial({ color: 0xfbbf24, emissive: 0xd97706, emissiveIntensity: 0.75 })
-          );
-          leaf.position.set(x, y, z);
-          leaf.userData = { member_code: m.member_code };
-          scene.add(leaf);
-          leaves.push(leaf);
-          const sp = makeTextSprite(THREE, m.member_name, '#fde68a');
-          sp.position.set(x, y + 0.85, z);
-          sp.scale.set(2.3, 0.58, 1);
-          scene.add(sp);
-        });
-
-        // Particle burst system
-        let particles = null;
-        window.triggerBanyanBurst = (origin = new THREE.Vector3(0, 4, 0)) => {
-          if (particles) scene.remove(particles);
-          const pGeo = new THREE.BufferGeometry();
-          const pts = [];
-          const vels = [];
-          for (let i = 0; i < 120; i++) {
-            pts.push(origin.x, origin.y, origin.z);
-            vels.push((Math.random() - 0.5) * 0.25, Math.random() * 0.25, (Math.random() - 0.5) * 0.25);
-          }
-          pGeo.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
-          particles = new THREE.Points(pGeo, new THREE.PointsMaterial({ color: 0xfde047, size: 0.28, transparent: true, opacity: 1 }));
-          particles.userData = { vels, life: 60 };
-          scene.add(particles);
-        };
-
-        const ray = new THREE.Raycaster();
-        const ptr = new THREE.Vector2();
+        const ray = new THREE.Raycaster(), ptr = new THREE.Vector2();
         ren.domElement.addEventListener('pointerdown', (ev) => {
           const rect = ren.domElement.getBoundingClientRect();
           ptr.x = ((ev.clientX - rect.left) / rect.width) * 2 - 1;
           ptr.y = -((ev.clientY - rect.top) / rect.height) * 2 + 1;
-          ray.setFromCamera(ptr, cam);
-          const hits = ray.intersectObjects(leaves);
-          if (hits.length) {
-            window.triggerBanyanBurst(hits[0].object.position);
-            selectMemberEverywhere(hits[0].object.userData.member_code);
-          }
+          ray.setFromCamera(ptr, gxCam);
+          const hits = ray.intersectObjects(Object.values(gxNodes));
+          if (hits.length) selectMemberEverywhere(hits[0].object.userData.member_code, true);
         });
-        window.resizeBanyan = () => {
-          if (!bnBox.clientWidth) return;
-          cam.aspect = bnBox.clientWidth / bnBox.clientHeight;
-          cam.updateProjectionMatrix();
-          ren.setSize(bnBox.clientWidth, bnBox.clientHeight);
+
+        window.focusGalaxyMember = (code) => {
+          Object.entries(gxNodes).forEach(([c, mesh]) => {
+            const hot = (popularityMap[c] || 0) > 0;
+            mesh.scale.setScalar(c === code ? 1.55 : (hot ? 1.2 : 1.0));
+          });
+          gxEdges.forEach(ln => {
+            const linked = ln.userData.from === code || ln.userData.to === code;
+            ln.material.color.setHex(linked ? 0xf59e0b : 0x3b82f6);
+            ln.material.opacity = linked ? 1.0 : 0.22;
+          });
+          if (gxNodes[code]) gxCtrl.target.lerp(gxNodes[code].position, 0.65);
         };
-        (function anim() {
-          requestAnimationFrame(anim);
-          leaves.forEach((l, i) => { l.rotation.y += 0.015; l.position.y += Math.sin(Date.now() * 0.002 + i) * 0.002; });
-          if (particles) {
-            const pos = particles.geometry.attributes.position;
-            const vels = particles.userData.vels;
-            for (let i = 0; i < pos.count; i++) {
-              pos.setXYZ(i, pos.getX(i) + vels[i * 3], pos.getY(i) + vels[i * 3 + 1], pos.getZ(i) + vels[i * 3 + 2]);
-            }
-            pos.needsUpdate = true;
-            particles.material.opacity *= 0.96;
-            if (--particles.userData.life <= 0) { scene.remove(particles); particles = null; }
-          }
-          ctrl.update();
-          ren.render(scene, cam);
-        })();
-      }
-
-      // 3) 3D PIXAR-STYLE TALKING MINI-CHARACTER
-      const avBox = document.getElementById('avatar-canvas-box');
-      if (!threeInitialized) {
-        const scene = new THREE.Scene();
-        const cam = new THREE.PerspectiveCamera(42, avBox.clientWidth / avBox.clientHeight, 0.1, 100);
-        cam.position.set(0, 1.8, 6.2);
-        const ren = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-        ren.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-        ren.setSize(avBox.clientWidth, avBox.clientHeight);
-        avBox.appendChild(ren.domElement);
-
-        scene.add(new THREE.AmbientLight(0xffffff, 1.0));
-        const keyLight = new THREE.DirectionalLight(0xfffbeb, 1.8);
-        keyLight.position.set(3, 6, 5);
-        scene.add(keyLight);
-
-        const charGroup = new THREE.Group();
-        scene.add(charGroup);
-
-        const skinMat = new THREE.MeshStandardMaterial({ color: 0xf1c27d, roughness: 0.45 });
-        const bodyMat = new THREE.MeshStandardMaterial({ color: 0x2563eb, roughness: 0.4 });
-        const turbanMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.4 });
-
-        const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.62, 0.85, 8, 16), bodyMat);
-        body.position.y = 0.6;
-        charGroup.add(body);
-
-        const head = new THREE.Mesh(new THREE.SphereGeometry(0.68, 28, 28), skinMat);
-        head.position.y = 1.85;
-        charGroup.add(head);
-
-        const eyeL = new THREE.Mesh(new THREE.SphereGeometry(0.11, 12, 12), new THREE.MeshBasicMaterial({ color: 0x111827 }));
-        eyeL.position.set(-0.24, 1.92, 0.58);
-        const eyeR = eyeL.clone(); eyeR.position.x = 0.24;
-        charGroup.add(eyeL, eyeR);
-
-        const mouth = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.04, 8, 16, Math.PI), new THREE.MeshBasicMaterial({ color: 0x991b1b }));
-        mouth.position.set(0, 1.66, 0.61);
-        mouth.rotation.z = Math.PI;
-        charGroup.add(mouth);
-
-        const turban = new THREE.Mesh(new THREE.TorusGeometry(0.56, 0.2, 12, 24), turbanMat);
-        turban.rotation.x = Math.PI / 2;
-        turban.position.y = 2.38;
-        charGroup.add(turban);
-
-        const armL = new THREE.Mesh(new THREE.CapsuleGeometry(0.16, 0.6, 6, 12), bodyMat);
-        armL.position.set(-0.82, 0.85, 0);
-        armL.rotation.z = 0.35;
-        const armR = new THREE.Mesh(new THREE.CapsuleGeometry(0.16, 0.6, 6, 12), bodyMat);
-        armR.position.set(0.82, 0.85, 0);
-        armR.rotation.z = -0.35;
-        charGroup.add(armL, armR);
-
-        let waveUntil = 0;
-        window.triggerAvatarWave = (ms = 4000) => { waveUntil = Date.now() + ms; };
-        window.updateAvatarAppearance = (m) => {
-          const colors = [0xd97706, 0x2563eb, 0x059669, 0x7c3aed, 0xdb2777, 0x0284c7];
-          bodyMat.color.setHex(colors[m.generation % colors.length]);
-          turban.visible = m.generation <= 2;
+        window.filterGalaxyNodes = (allowedSet) => {
+          Object.entries(gxNodes).forEach(([c, mesh]) => {
+            const ok = allowedSet.has(c);
+            mesh.material.opacity = ok ? 1.0 : 0.15;
+            if (gxSprites[c]) gxSprites[c].material.opacity = ok ? 1.0 : 0.2;
+          });
         };
-        ren.domElement.addEventListener('pointerdown', () => avatarWaveAndSpeak());
-        window.resizeAvatar = () => {
-          if (!avBox.clientWidth) return;
-          cam.aspect = avBox.clientWidth / avBox.clientHeight;
-          cam.updateProjectionMatrix();
-          ren.setSize(avBox.clientWidth, avBox.clientHeight);
-        };
-        (function anim() {
-          requestAnimationFrame(anim);
-          const now = Date.now();
-          const waving = now < waveUntil;
-          charGroup.position.y = Math.sin(now * 0.003) * 0.07 + (waving ? Math.abs(Math.sin(now * 0.012)) * 0.14 : 0);
-          charGroup.rotation.y = Math.sin(now * 0.0015) * 0.22;
-          if (waving) {
-            armR.position.y = 1.35;
-            armR.rotation.z = -2.3 + Math.sin(now * 0.018) * 0.55;
-            mouth.scale.y = 1 + Math.abs(Math.sin(now * 0.025)) * 1.4;
-          } else {
-            armR.position.y = 0.85;
-            armR.rotation.z = -0.35;
-            mouth.scale.y = 1;
-          }
-          ren.render(scene, cam);
-        })();
-      }
-
-      // 4) WEBAR TRANSPARENT 3D HOLOGRAM TREE
-      const arWrap = document.getElementById('ar-canvas-wrap');
-      if (!threeInitialized) {
-        const scene = new THREE.Scene();
-        const cam = new THREE.PerspectiveCamera(48, arWrap.clientWidth / arWrap.clientHeight, 0.1, 100);
-        cam.position.set(0, 2.5, 11);
-        const ren = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
-        ren.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-        ren.setSize(arWrap.clientWidth || 720, arWrap.clientHeight || 460);
-        arWrap.appendChild(ren.domElement);
-        const ctrl = new OrbitControls(cam, ren.domElement);
-        ctrl.enableDamping = true;
-
-        const holoGroup = new THREE.Group();
-        scene.add(holoGroup);
-        const holoRing = new THREE.Mesh(
-          new THREE.TorusGeometry(3.2, 0.05, 8, 64),
-          new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.7 })
-        );
-        holoRing.rotation.x = Math.PI / 2;
-        holoRing.position.y = -2.2;
-        holoGroup.add(holoRing);
-
-        const holoNodes = {};
-        allMembers.forEach((m, idx) => {
-          const g = m.generation;
-          const angle = (idx / Math.max(allMembers.length, 1)) * Math.PI * 2;
-          const rad = g === 0 ? 0 : 1.0 + g * 0.72;
-          const pos = new THREE.Vector3(Math.cos(angle) * rad, 2.2 - g * 0.85, Math.sin(angle) * rad);
-          const orb = new THREE.Mesh(
-            new THREE.SphereGeometry(g === 0 ? 0.34 : 0.22, 16, 16),
-            new THREE.MeshBasicMaterial({ color: g === 0 ? 0xfbbf24 : 0x38bdf8, transparent: true, opacity: 0.9 })
+        window.animateGoldenThread = (pathCodes) => {
+          while (gxThreadGroup.children.length) gxThreadGroup.remove(gxThreadGroup.children[0]);
+          gxThreadPts = pathCodes.map(c => gxNodes[c]?.position.clone()).filter(Boolean);
+          if (gxThreadPts.length < 2) return;
+          const curve = new THREE.CatmullRomCurve3(gxThreadPts);
+          const tube = new THREE.Mesh(
+            new THREE.TubeGeometry(curve, 64, 0.12, 8, false),
+            new THREE.MeshBasicMaterial({ color: 0xfbbf24 })
           );
-          orb.position.copy(pos);
-          holoGroup.add(orb);
-          holoNodes[m.member_code] = pos;
+          gxThreadGroup.add(tube);
+          gxPulseOrb = new THREE.Mesh(
+            new THREE.SphereGeometry(0.36, 16, 16),
+            new THREE.MeshBasicMaterial({ color: 0xffffff })
+          );
+          gxThreadGroup.add(gxPulseOrb);
+          gxThreadProg = 0;
+        };
+        window.resetGalaxyCamera = () => { gxCam.position.set(0, 14, 27); gxCtrl.target.set(0, 0, 0); };
+        window.resizeGalaxy = () => {
+          if (!gxBox.clientWidth) return;
+          gxCam.aspect = gxBox.clientWidth / gxBox.clientHeight;
+          gxCam.updateProjectionMatrix();
+          ren.setSize(gxBox.clientWidth, gxBox.clientHeight);
+        };
+        (function anim() {
+          requestAnimationFrame(anim);
+          if (gxPulseOrb && gxThreadPts.length >= 2) {
+            gxThreadProg = (gxThreadProg + 0.008) % 1;
+            const curve = new THREE.CatmullRomCurve3(gxThreadPts);
+            gxPulseOrb.position.copy(curve.getPointAt(gxThreadProg));
+          }
+          gxCtrl.update();
+          ren.render(gxScene, gxCam);
+        })();
+      }
+
+      if (rebuildGalaxy || !Object.keys(gxNodes).length) {
+        Object.values(gxNodes).forEach(m => gxScene.remove(m));
+        Object.values(gxSprites).forEach(s => gxScene.remove(s));
+        gxEdges.forEach(e => gxScene.remove(e));
+        gxNodes = {}; gxSprites = {}; gxEdges = [];
+
+        const byGen = {};
+        allMembers.forEach(m => (byGen[m.generation] = byGen[m.generation] || []).push(m));
+        Object.entries(byGen).forEach(([gStr, list]) => {
+          const g = Number(gStr), rad = g === 0 ? 0 : 4.2 + g * 3.5;
+          list.forEach((m, idx) => {
+            const ang = (idx / Math.max(list.length, 1)) * Math.PI * 2 + g * 0.5;
+            const x = Math.cos(ang) * rad, z = Math.sin(ang) * rad, y = (g === 0 ? 1.5 : 0) + Math.sin(idx * 1.4) * 1.1;
+            const heat = popularityMap[m.member_code] || 0;
+            const mesh = new THREE.Mesh(
+              new THREE.SphereGeometry(g === 0 ? 1.25 : 0.72, 24, 24),
+              new THREE.MeshStandardMaterial({
+                color: GEN_COLORS[g % GEN_COLORS.length],
+                emissive: heat > 0 ? 0xf59e0b : GEN_COLORS[g % GEN_COLORS.length],
+                emissiveIntensity: heat > 0 ? 0.95 : 0.55,
+                transparent: true, opacity: 1,
+              })
+            );
+            mesh.position.set(x, y, z); mesh.userData = { member_code: m.member_code };
+            gxScene.add(mesh); gxNodes[m.member_code] = mesh;
+            const sp = makeTextSprite(THREE, `${m.member_name}${heat > 0 ? ' 🔥' : ''}`, g === 0 ? '#fcd34d' : '#e2e8f0');
+            sp.position.set(x, y + 1.25, z); gxScene.add(sp); gxSprites[m.member_code] = sp;
+          });
         });
         allMembers.forEach(m => {
-          if (m.parent_code && holoNodes[m.parent_code] && holoNodes[m.member_code]) {
-            const lGeo = new THREE.BufferGeometry().setFromPoints([holoNodes[m.parent_code], holoNodes[m.member_code]]);
-            holoGroup.add(new THREE.Line(lGeo, new THREE.LineBasicMaterial({ color: 0x67e8f9, transparent: true, opacity: 0.75 })));
+          if (m.parent_code && gxNodes[m.parent_code] && gxNodes[m.member_code]) {
+            const ln = new THREE.Line(
+              new THREE.BufferGeometry().setFromPoints([gxNodes[m.parent_code].position, gxNodes[m.member_code].position]),
+              new THREE.LineBasicMaterial({ color: 0x3b82f6, transparent: true, opacity: 0.35 })
+            );
+            ln.userData = { from: m.parent_code, to: m.member_code };
+            gxScene.add(ln); gxEdges.push(ln);
           }
         });
-
-        window.setHologramScale = (v) => holoGroup.scale.setScalar(Number(v));
-        window.setHologramY = (v) => { holoGroup.position.y = Number(v); };
-        window.renderWebARSnapshot = () => ren.render(scene, cam);
-        window.resizeWebAR = () => {
-          if (!arWrap.clientWidth) return;
-          cam.aspect = arWrap.clientWidth / arWrap.clientHeight;
-          cam.updateProjectionMatrix();
-          ren.setSize(arWrap.clientWidth, arWrap.clientHeight);
-        };
-        (function anim() {
-          requestAnimationFrame(anim);
-          holoGroup.rotation.y += 0.008;
-          ctrl.update();
-          ren.render(scene, cam);
-        })();
       }
 
-      threeInitialized = true;
+      // 2) BANYAN, 3) AVATAR, 4) WEBAR (boot once)
+      if (!scenesBooted) {
+        // Banyan
+        const bnBox = document.getElementById('banyan-canvas-box');
+        const bnScene = new THREE.Scene(), bnCam = new THREE.PerspectiveCamera(48, 1.5, 0.1, 200);
+        bnCam.position.set(0, 6, 17);
+        const bnRen = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+        bnRen.setSize(bnBox.clientWidth || 640, bnBox.clientHeight || 420);
+        bnBox.appendChild(bnRen.domElement);
+        const bnCtrl = new OrbitControls(bnCam, bnRen.domElement); bnCtrl.enableDamping = true; bnCtrl.autoRotate = true; bnCtrl.autoRotateSpeed = 0.6;
+        bnScene.add(new THREE.AmbientLight(0xffffff, 0.85), new THREE.PointLight(0xfbbf24, 3.5, 60));
+        const bark = new THREE.MeshStandardMaterial({ color: 0x78350f });
+        bnScene.add(new THREE.Mesh(new THREE.CylinderGeometry(0.75, 1.35, 6, 14), bark));
+        const canopy = new THREE.Mesh(new THREE.SphereGeometry(4.6, 18, 14), new THREE.MeshStandardMaterial({ color: 0x065f46, transparent: true, opacity: 0.42 }));
+        canopy.scale.set(1.3, 0.65, 1.3); canopy.position.y = 4.2; bnScene.add(canopy);
+        const leaves = [];
+        allMembers.forEach((m, idx) => {
+          const phi = Math.acos(1 - 2 * ((idx + 0.5) / allMembers.length)), theta = Math.PI * (1 + Math.sqrt(5)) * idx, r = 4.6 + m.generation * 0.35;
+          const x = r * Math.sin(phi) * Math.cos(theta) * 1.15, y = 3.2 + Math.abs(r * Math.cos(phi)) * 0.72, z = r * Math.sin(phi) * Math.sin(theta) * 1.15;
+          const leaf = new THREE.Mesh(new THREE.OctahedronGeometry(0.5, 0), new THREE.MeshStandardMaterial({ color: 0xfbbf24, emissive: 0xd97706, emissiveIntensity: 0.75 }));
+          leaf.position.set(x, y, z); leaf.userData = { member_code: m.member_code }; bnScene.add(leaf); leaves.push(leaf);
+        });
+        let particles = null;
+        window.triggerBanyanBurst = (origin = new THREE.Vector3(0, 4, 0)) => {
+          if (particles) bnScene.remove(particles);
+          const pGeo = new THREE.BufferGeometry(), pts = [], vels = [];
+          for (let i = 0; i < 110; i++) { pts.push(origin.x, origin.y, origin.z); vels.push((Math.random() - 0.5) * 0.25, Math.random() * 0.25, (Math.random() - 0.5) * 0.25); }
+          pGeo.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
+          particles = new THREE.Points(pGeo, new THREE.PointsMaterial({ color: 0xfde047, size: 0.28, transparent: true, opacity: 1 }));
+          particles.userData = { vels, life: 55 }; bnScene.add(particles);
+        };
+        const bRay = new THREE.Raycaster(), bPtr = new THREE.Vector2();
+        bnRen.domElement.addEventListener('pointerdown', (ev) => {
+          const rect = bnRen.domElement.getBoundingClientRect();
+          bPtr.x = ((ev.clientX - rect.left) / rect.width) * 2 - 1; bPtr.y = -((ev.clientY - rect.top) / rect.height) * 2 + 1;
+          bRay.setFromCamera(bPtr, bnCam);
+          const hits = bRay.intersectObjects(leaves);
+          if (hits.length) { window.triggerBanyanBurst(hits[0].object.position); selectMemberEverywhere(hits[0].object.userData.member_code, true); }
+        });
+        window.resizeBanyan = () => { if (bnBox.clientWidth) { bnCam.aspect = bnBox.clientWidth / bnBox.clientHeight; bnCam.updateProjectionMatrix(); bnRen.setSize(bnBox.clientWidth, bnBox.clientHeight); } };
+        (function animB() {
+          requestAnimationFrame(animB);
+          leaves.forEach(l => l.rotation.y += 0.015);
+          if (particles) {
+            const p = particles.geometry.attributes.position, v = particles.userData.vels;
+            for (let i = 0; i < p.count; i++) p.setXYZ(i, p.getX(i) + v[i * 3], p.getY(i) + v[i * 3 + 1], p.getZ(i) + v[i * 3 + 2]);
+            p.needsUpdate = true; particles.material.opacity *= 0.96;
+            if (--particles.userData.life <= 0) { bnScene.remove(particles); particles = null; }
+          }
+          bnCtrl.update(); bnRen.render(bnScene, bnCam);
+        })();
+
+        // Avatar
+        const avBox = document.getElementById('avatar-canvas-box');
+        const avScene = new THREE.Scene(), avCam = new THREE.PerspectiveCamera(42, 1.5, 0.1, 100);
+        avCam.position.set(0, 1.8, 6.2);
+        const avRen = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+        avRen.setSize(avBox.clientWidth || 640, avBox.clientHeight || 420);
+        avBox.appendChild(avRen.domElement);
+        avScene.add(new THREE.AmbientLight(0xffffff, 1));
+        const kl = new THREE.DirectionalLight(0xfffbeb, 1.8); kl.position.set(3, 6, 5); avScene.add(kl);
+        const cg = new THREE.Group(); avScene.add(cg);
+        const skin = new THREE.MeshStandardMaterial({ color: 0xf1c27d }), bm = new THREE.MeshStandardMaterial({ color: 0x2563eb });
+        const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.62, 0.85, 8, 16), bm); body.position.y = 0.6; cg.add(body);
+        const head = new THREE.Mesh(new THREE.SphereGeometry(0.68, 24, 24), skin); head.position.y = 1.85; cg.add(head);
+        const eyeL = new THREE.Mesh(new THREE.SphereGeometry(0.11, 12, 12), new THREE.MeshBasicMaterial({ color: 0x111827 })); eyeL.position.set(-0.24, 1.92, 0.58);
+        const eyeR = eyeL.clone(); eyeR.position.x = 0.24; cg.add(eyeL, eyeR);
+        const mouth = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.04, 8, 16, Math.PI), new THREE.MeshBasicMaterial({ color: 0x991b1b }));
+        mouth.position.set(0, 1.66, 0.61); mouth.rotation.z = Math.PI; cg.add(mouth);
+        const turban = new THREE.Mesh(new THREE.TorusGeometry(0.56, 0.2, 12, 24), new THREE.MeshStandardMaterial({ color: 0xf59e0b }));
+        turban.rotation.x = Math.PI / 2; turban.position.y = 2.38; cg.add(turban);
+        const armR = new THREE.Mesh(new THREE.CapsuleGeometry(0.16, 0.6, 6, 12), bm); armR.position.set(0.82, 0.85, 0); armR.rotation.z = -0.35; cg.add(armR);
+        const armL = new THREE.Mesh(new THREE.CapsuleGeometry(0.16, 0.6, 6, 12), bm); armL.position.set(-0.82, 0.85, 0); armL.rotation.z = 0.35; cg.add(armL);
+        let waveUntil = 0;
+        window.triggerAvatarWave = (ms = 4000) => { waveUntil = Date.now() + ms; };
+        window.updateAvatarAppearance = (m) => { bm.color.setHex(GEN_COLORS[m.generation % GEN_COLORS.length]); turban.visible = m.generation <= 2; };
+        avRen.domElement.addEventListener('pointerdown', () => avatarWaveAndSpeak());
+        window.resizeAvatar = () => { if (avBox.clientWidth) { avCam.aspect = avBox.clientWidth / avBox.clientHeight; avCam.updateProjectionMatrix(); avRen.setSize(avBox.clientWidth, avBox.clientHeight); } };
+        (function animA() {
+          requestAnimationFrame(animA);
+          const now = Date.now(), wv = now < waveUntil;
+          cg.position.y = Math.sin(now * 0.003) * 0.07;
+          cg.rotation.y = Math.sin(now * 0.0015) * 0.22;
+          if (wv) { armR.position.y = 1.35; armR.rotation.z = -2.3 + Math.sin(now * 0.018) * 0.55; mouth.scale.y = 1 + Math.abs(Math.sin(now * 0.025)) * 1.4; }
+          else { armR.position.y = 0.85; armR.rotation.z = -0.35; mouth.scale.y = 1; }
+          avRen.render(avScene, avCam);
+        })();
+
+        // WebAR
+        const arW = document.getElementById('ar-canvas-wrap');
+        const arScene = new THREE.Scene(), arCam = new THREE.PerspectiveCamera(48, 1.5, 0.1, 100); arCam.position.set(0, 2.5, 11);
+        const arRen = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+        arRen.setSize(arW.clientWidth || 640, arW.clientHeight || 420); arW.appendChild(arRen.domElement);
+        const arCtrl = new OrbitControls(arCam, arRen.domElement); arCtrl.enableDamping = true;
+        const hg = new THREE.Group(); arScene.add(hg);
+        const hRing = new THREE.Mesh(new THREE.TorusGeometry(3.2, 0.05, 8, 64), new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.7 }));
+        hRing.rotation.x = Math.PI / 2; hRing.position.y = -2.2; hg.add(hRing);
+        allMembers.forEach((m, idx) => {
+          const g = m.generation, ang = (idx / allMembers.length) * Math.PI * 2, rad = g === 0 ? 0 : 1 + g * 0.72;
+          const orb = new THREE.Mesh(new THREE.SphereGeometry(g === 0 ? 0.34 : 0.22, 14, 14), new THREE.MeshBasicMaterial({ color: g === 0 ? 0xfbbf24 : 0x38bdf8 }));
+          orb.position.set(Math.cos(ang) * rad, 2.2 - g * 0.85, Math.sin(ang) * rad); hg.add(orb);
+        });
+        window.setHologramScale = (v) => hg.scale.setScalar(Number(v));
+        window.setHologramY = (v) => { hg.position.y = Number(v); };
+        window.renderWebARSnapshot = () => arRen.render(arScene, arCam);
+        window.resizeWebAR = () => { if (arW.clientWidth) { arCam.aspect = arW.clientWidth / arW.clientHeight; arCam.updateProjectionMatrix(); arRen.setSize(arW.clientWidth, arW.clientHeight); } };
+        (function animAR() { requestAnimationFrame(animAR); hg.rotation.y += 0.008; arCtrl.update(); arRen.render(arScene, arCam); })();
+      }
+
+      scenesBooted = true;
     };
 
-    window.addEventListener('three-ready', () => { if (allMembers.length) window.initThreeScenes(); });
+    window.addEventListener('three-ready', () => { if (allMembers.length) window.initThreeScenes(true); });
     window.addEventListener('resize', () => {
       if (window.resizeGalaxy) window.resizeGalaxy();
       if (window.resizeBanyan) window.resizeBanyan();

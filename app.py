@@ -118,7 +118,10 @@ def run_async_tts(text: str, lang: str, voice_gender: str, rate: str = "+0%") ->
 
 
 def t(key: str) -> str:
-    return TEXT["hi" if st.session_state["lang"] == "hi" else "en"][key]
+    lang = st.session_state["lang"]
+    if lang == "hi":
+        return TEXT["hi"][key]
+    return TEXT["en"][key]
 
 
 # ---------------------------------------------------------------------------
@@ -129,9 +132,9 @@ with st.sidebar:
     st.markdown("### :material/translate: Language / भाषा")
     selected_lang = st.segmented_control(
         "Interface & AI Language",
-        options=["en", "hi"],
-        format_func=lambda x: "English" if x == "en" else "हिंदी",
-        default=st.session_state["lang"],
+        options=["en", "hi", "hinglish"],
+        format_func=lambda x: "English" if x == "en" else ("हिंदी" if x == "hi" else "Hinglish"),
+        default=st.session_state["lang"] if st.session_state["lang"] in ("en", "hi", "hinglish") else "hinglish",
         key="sidebar_lang_ctrl",
     )
     if selected_lang and selected_lang != st.session_state["lang"]:
@@ -507,10 +510,10 @@ with tab_admin:
                     index=available_models.index(cur_model),
                 )
                 s_def_lang = sc5.selectbox(
-                    "Default Language (Hindi / English Only)",
-                    options=["en", "hi"],
-                    format_func=lambda x: "English (en)" if x == "en" else "Hindi / हिंदी (hi)",
-                    index=0 if settings.get("default_language", "en") == "en" else 1,
+                    "Default Language (English / Hindi / Hinglish)",
+                    options=["en", "hi", "hinglish"],
+                    format_func=lambda x: "English (en)" if x == "en" else ("Hindi / हिंदी (hi)" if x == "hi" else "Hinglish"),
+                    index=["en", "hi", "hinglish"].index(settings.get("default_language", "en") if settings.get("default_language", "en") in ("en", "hi", "hinglish") else "en"),
                 )
                 s_voice_gender = sc6.selectbox(
                     "Default Indian Voice Gender",

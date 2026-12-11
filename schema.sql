@@ -62,3 +62,82 @@ CREATE TABLE IF NOT EXISTS app_settings (
     setting_value TEXT NOT NULL,
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+CREATE TABLE IF NOT EXISTS activity_logs (
+    id SERIAL PRIMARY KEY,
+    actor_code VARCHAR(20) DEFAULT 'GUEST',
+    actor_name VARCHAR(150) NOT NULL DEFAULT 'Family Visitor',
+    action_type VARCHAR(60) NOT NULL,
+    target_member_code VARCHAR(20) DEFAULT '',
+    target_member_name VARCHAR(150) DEFAULT '',
+    details_json TEXT DEFAULT '{}',
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_activity_logs_created_at ON activity_logs(created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_activity_logs_actor ON activity_logs(actor_name, created_at DESC);
+
+CREATE TABLE IF NOT EXISTS ai_conversations (
+    id SERIAL PRIMARY KEY,
+    actor_code VARCHAR(20) DEFAULT 'GUEST',
+    actor_name VARCHAR(150) NOT NULL DEFAULT 'Family Visitor',
+    input_mode VARCHAR(20) NOT NULL DEFAULT 'text',
+    user_message TEXT NOT NULL,
+    ai_reply TEXT NOT NULL,
+    matched_codes TEXT DEFAULT '',
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_ai_conv_actor ON ai_conversations(actor_name, created_at DESC);
+
+CREATE TABLE IF NOT EXISTS user_activity (
+    id SERIAL PRIMARY KEY,
+    user_id VARCHAR(60) NOT NULL DEFAULT 'guest',
+    user_name VARCHAR(120) NOT NULL DEFAULT 'Family Guest',
+    action_type VARCHAR(60) NOT NULL,
+    target_member_id VARCHAR(20) DEFAULT '',
+    ai_transcript TEXT DEFAULT '',
+    metadata_json TEXT DEFAULT '{}',
+    device VARCHAR(120) DEFAULT 'web',
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_user_activity_user ON user_activity(user_id, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_user_activity_target ON user_activity(target_member_id, created_at DESC);
+
+CREATE TABLE IF NOT EXISTS relative_suggestions (
+    id SERIAL PRIMARY KEY,
+    submitted_by_user_id VARCHAR(60) NOT NULL DEFAULT 'guest',
+    submitted_by_name VARCHAR(120) NOT NULL DEFAULT 'Family Member',
+    parent_code VARCHAR(20),
+    suggested_name VARCHAR(150) NOT NULL,
+    relationship VARCHAR(100) DEFAULT 'Relative',
+    mobile_number VARCHAR(20) DEFAULT '',
+    spouse_name VARCHAR(150) DEFAULT '',
+    spouse_father_name VARCHAR(150) DEFAULT '',
+    spouse_mother_name VARCHAR(150) DEFAULT '',
+    current_city VARCHAR(100) DEFAULT '',
+    notes TEXT DEFAULT '',
+    status VARCHAR(30) NOT NULL DEFAULT 'pending',
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS quiz_scores (
+    id SERIAL PRIMARY KEY,
+    user_id VARCHAR(60) NOT NULL,
+    user_name VARCHAR(120) NOT NULL,
+    score INTEGER NOT NULL DEFAULT 0,
+    total_questions INTEGER NOT NULL DEFAULT 0,
+    streak INTEGER NOT NULL DEFAULT 0,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS namaste_nudges (
+    id SERIAL PRIMARY KEY,
+    from_user_id VARCHAR(60) NOT NULL,
+    from_name VARCHAR(120) NOT NULL,
+    to_member_code VARCHAR(20) NOT NULL,
+    to_name VARCHAR(150) NOT NULL,
+    message TEXT DEFAULT '🙏 सादर नमस्ते!',
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);

@@ -128,7 +128,7 @@ class SettingsUpdateRequest(BaseModel):
     admin_pin: str | None = None
     ollama_base_url: str | None = None
     ollama_model: str | None = None
-    default_language: Literal["en", "hi"] | None = None
+    default_language: Literal["en", "hi", "hinglish"] | None = None
     voice_gender: Literal["male", "female"] | None = None
     voice_rate: str | None = None
     github_repo: str | None = None
@@ -137,20 +137,77 @@ class SettingsUpdateRequest(BaseModel):
 
 class AiChatRequest(BaseModel):
     question: str = Field(..., min_length=1)
-    language: Literal["en", "hi"] = "en"
+    language: Literal["en", "hi", "hinglish"] = "hinglish"
     model: str | None = None
+    user_id: str = "guest"
+    user_name: str = "Family Guest"
+    action_type: str = "ai_chat"
 
 
 class ShayariRequest(BaseModel):
     member_code: str
-    language: Literal["en", "hi"] = "hi"
+    language: Literal["en", "hi", "hinglish"] = "hinglish"
 
 
 class TtsRequest(BaseModel):
     text: str = Field(..., min_length=1)
-    language: Literal["en", "hi"] = "en"
+    language: Literal["en", "hi", "hinglish"] = "hinglish"
     voice_gender: Literal["male", "female"] = "female"
     rate: str = "+0%"
+
+
+class ActivityLogRequest(BaseModel):
+    user_id: str = "guest"
+    user_name: str = "Family Guest"
+    action_type: str
+    target_member_id: str = ""
+    ai_transcript: str = ""
+    metadata_json: str = "{}"
+    device: str = "web"
+
+
+class TalkToUpdateRequest(BaseModel):
+    command: str = Field(..., min_length=2)
+    user_id: str = "guest"
+    user_name: str = "Family Member"
+    language: Literal["en", "hi", "hinglish"] = "hinglish"
+    is_admin: bool = False
+
+
+class SuggestionRequest(BaseModel):
+    submitted_by_user_id: str = "guest"
+    submitted_by_name: str = "Family Member"
+    parent_code: str | None = None
+    suggested_name: str = Field(..., min_length=1)
+    relationship: str = "Relative"
+    mobile_number: str = ""
+    spouse_name: str = ""
+    spouse_father_name: str = ""
+    spouse_mother_name: str = ""
+    current_city: str = ""
+    notes: str = ""
+
+
+class QuizScoreRequest(BaseModel):
+    user_id: str = "guest"
+    user_name: str = "Family Star"
+    score: int
+    total_questions: int
+    streak: int = 0
+
+
+class NamasteRequest(BaseModel):
+    from_user_id: str = "guest"
+    from_name: str = "Family Member"
+    to_member_code: str
+    message: str = "🙏 सादर नमस्ते!"
+
+
+class CsvImportRequest(BaseModel):
+    csv_text: str = Field(..., min_length=2)
+    default_parent_code: str = "CHB-01"
+    user_id: str = "guest"
+    user_name: str = "Family Admin"
 
 
 class GitHubPushRequest(BaseModel):
@@ -228,6 +285,53 @@ def upsert_member(payload: MemberUpsertRequest) -> dict[str, Any]:
         return {"member": saved}
     except Exception as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@app.post("/api/members/import-csv")
+def import_members_csv(payload: CsvImportRequest) -> dict[str, Any]:
+    """Import simple 3-column 'Name, Relation, Mobile' lines into the tree."""
+    import csv
+    import io
+
+    reader = csv.reader(io.StringIO(payload.csv_text.strip()))
+    added: list[dict[str, Any]] = []
+    skipped: list[str] = []
+    parent_code = (payload.default_parent_code or "CHB-01").strip().upper()
+    if not db.get_member_by_code(parent_code):
+        parent_code = "CHB-01"
+
+    for row in reader:
+        cols = [c.strip() for c in row if c is not None]
+        if not cols or not cols[0]:
+            continue
+        if cols[0].lower() in ("name", "member_name", "नाम"):
+            continue
+        name = cols[0]
+        relation = cols[1] if len(cols) > 1 and cols[1] else "Relative"
+        mobile = cols[2] if len(cols) > 2 and cols[2] else None
+        try:
+            saved = db.upsert_member(
+                {
+                    "member_name": name,
+                    "relationship": relation,
+                    "mobile_number": mobile,
+                    "parent_code": parent_code,
+                    "bio_notes": f"Imported ({relation})",
+                }
+            )
+            added.append(saved)
+        except Exception as exc:
+            skipped.append(f"{name}: {exc}")
+
+    if added:
+        db.log_activity(
+            user_id=payload.user_id,
+            user_name=payload.user_name,
+            action_type="csv_import",
+            target_member_id=added[0]["member_code"],
+            ai_transcript=f"Imported {len(added)} members via Name,Relation,Mobile list",
+        )
+    return {"imported_count": len(added), "members": added, "skipped": skipped}
 
 
 @app.put("/api/admin/members/{member_code}")
@@ -329,7 +433,153 @@ def ai_chat(payload: AiChatRequest) -> dict[str, Any]:
         question=payload.question,
         language=payload.language,
         model_override=payload.model,
+        user_id=payload.user_id,
+        user_name=payload.user_name,
+        action_type=payload.action_type,
     )
+
+
+@app.post("/api/ai/sutradhar")
+def ai_sutradhar(payload: AiChatRequest) -> dict[str, Any]:
+    return services.ask_ollama_family_assistant(
+        question=payload.question,
+        language=payload.language,
+        model_override=payload.model,
+        user_id=payload.user_id,
+        user_name=payload.user_name,
+        action_type="ai_voice",
+    )
+
+
+@app.post("/api/ai/talk-to-update")
+def ai_talk_to_update(payload: TalkToUpdateRequest) -> dict[str, Any]:
+    return services.talk_to_update_receptionist(
+        command=payload.command,
+        user_id=payload.user_id,
+        user_name=payload.user_name,
+        language=payload.language,
+        is_admin=payload.is_admin,
+    )
+
+
+@app.get("/api/ai/context/{user_id}")
+def ai_user_context(
+    user_id: str,
+    language: Literal["en", "hi", "hinglish"] = Query(default="hinglish"),
+) -> dict[str, Any]:
+    return db.get_user_memory_context(user_id=user_id, language=language)
+
+
+@app.post("/api/activity")
+def post_activity(payload: ActivityLogRequest) -> dict[str, Any]:
+    return {"activity": db.log_activity(**payload.model_dump())}
+
+
+@app.get("/api/activity")
+def get_activity(
+    user_id: str | None = Query(default=None),
+    limit: int = Query(default=40, le=200),
+) -> dict[str, Any]:
+    items = db.list_activity(user_id=user_id, limit=limit)
+    return {"count": len(items), "activities": items}
+
+
+@app.get("/api/analytics/popularity")
+def get_popularity(days: int = Query(default=7)) -> dict[str, Any]:
+    return {"popularity": db.get_popularity_map(days=days)}
+
+
+@app.get("/api/tree/relation-path")
+def get_relation_path(
+    from_code: str = Query(...),
+    to_code: str = Query(...),
+    language: Literal["en", "hi", "hinglish"] = Query(default="hinglish"),
+) -> dict[str, Any]:
+    try:
+        return db.compute_relation_path(from_code=from_code, to_code=to_code, language=language)
+    except ValueError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+
+@app.get("/api/quiz/questions")
+def quiz_questions(
+    count: int = Query(default=5, ge=1, le=15),
+    language: Literal["en", "hi", "hinglish"] = Query(default="hinglish"),
+) -> dict[str, Any]:
+    return {"questions": services.generate_rishta_quiz(count=count, language=language)}
+
+
+@app.post("/api/quiz/score")
+def quiz_score(payload: QuizScoreRequest) -> dict[str, Any]:
+    saved = db.save_quiz_score(**payload.model_dump())
+    db.log_activity(
+        user_id=payload.user_id,
+        user_name=payload.user_name,
+        action_type="quiz_answer",
+        ai_transcript=f"Scored {payload.score}/{payload.total_questions} (streak {payload.streak})",
+    )
+    return {"saved": saved}
+
+
+@app.get("/api/quiz/leaderboard")
+def quiz_leaderboard(limit: int = Query(default=10, le=50)) -> dict[str, Any]:
+    return {"leaderboard": db.get_quiz_leaderboard(limit=limit)}
+
+
+@app.post("/api/suggestions")
+def post_suggestion(payload: SuggestionRequest) -> dict[str, Any]:
+    row = db.create_suggestion(payload.model_dump())
+    db.log_activity(
+        user_id=payload.submitted_by_user_id,
+        user_name=payload.submitted_by_name,
+        action_type="suggest_relative",
+        target_member_id=payload.parent_code or "",
+        ai_transcript=f"Suggested {payload.suggested_name} ({payload.relationship})",
+    )
+    return {"suggestion": row}
+
+
+@app.get("/api/suggestions")
+def get_suggestions(status: str | None = Query(default=None)) -> dict[str, Any]:
+    rows = db.list_suggestions(status=status)
+    return {"count": len(rows), "suggestions": rows}
+
+
+@app.post("/api/suggestions/{suggestion_id}/approve")
+def approve_suggestion(suggestion_id: int) -> dict[str, Any]:
+    try:
+        return db.review_suggestion(suggestion_id, approve=True)
+    except ValueError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+
+@app.post("/api/suggestions/{suggestion_id}/reject")
+def reject_suggestion(suggestion_id: int) -> dict[str, Any]:
+    try:
+        return db.review_suggestion(suggestion_id, approve=False)
+    except ValueError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+
+@app.post("/api/namaste")
+def post_namaste(payload: NamasteRequest) -> dict[str, Any]:
+    try:
+        nudge = db.send_namaste_nudge(**payload.model_dump())
+        db.log_activity(
+            user_id=payload.from_user_id,
+            user_name=payload.from_name,
+            action_type="namaste_nudge",
+            target_member_id=payload.to_member_code,
+            ai_transcript=payload.message,
+        )
+        return {"nudge": nudge}
+    except ValueError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+
+@app.get("/api/namaste")
+def get_namaste(limit: int = Query(default=15, le=50)) -> dict[str, Any]:
+    return {"nudges": db.list_namaste_nudges(limit=limit)}
 
 
 @app.post("/api/ai/shayari")
