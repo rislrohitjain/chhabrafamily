@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+*.pyc
+*.log
+app.py
+dnd_tree_component.py
+.streamlit/
+.env
+README.md
