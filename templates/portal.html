@@ -254,13 +254,13 @@
   <div class="eng-banner" id="eng-supervision-banner">🛠️ Site Under Supervision of Engineers</div>
 
   <header>
-    <div class="brand">
+    <a class="brand" href="/" style="text-decoration:none;color:inherit;" title="मुख्य पोर्टल पर जाएँ">
       <div class="brand-badge">छ</div>
       <div>
         <h1>छाबड़ा जैन परिवार</h1>
         <p>🙏 जय जिनेन्द्र • महावीर भगवान की जय हो • 🛕 ओरल माता कुलदेवी • मूल ग्राम हरसोली (राजस्थान)</p>
       </div>
-    </div>
+    </a>
     <div class="header-controls">
       <div class="pill-group" title="भाषा चुनें">
         <button class="pill-btn active" id="lang-hi" onclick="setLanguage('hi')">हिंदी</button>
@@ -362,22 +362,7 @@
       <div class="stage-wrap">
         <div class="canvas-box" id="bhat-canvas-box">
           <div class="bhat-fallback-svg" id="bhat-fallback-svg">
-            <svg width="220" height="260" viewBox="0 0 220 260" xmlns="http://www.w3.org/2000/svg">
-              <defs>
-                <radialGradient id="bgG" cx="50%" cy="45%" r="50%"><stop offset="0%" stop-color="#38bdf8" stop-opacity="0.35"/><stop offset="100%" stop-color="#050811" stop-opacity="0"/></radialGradient>
-                <linearGradient id="robeG" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#2563eb"/><stop offset="100%" stop-color="#1e3a8a"/></linearGradient>
-                <linearGradient id="pagdiG" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#f59e0b"/><stop offset="50%" stop-color="#fcd34d"/><stop offset="100%" stop-color="#d97706"/></linearGradient>
-              </defs>
-              <circle cx="110" cy="130" r="102" fill="url(#bgG)"/>
-              <ellipse cx="110" cy="238" rx="68" ry="11" fill="none" stroke="#38bdf8" stroke-width="2.5" stroke-opacity="0.55"/>
-              <rect x="64" y="132" width="92" height="92" rx="42" fill="url(#robeG)" stroke="#60a5fa" stroke-width="2"/>
-              <circle cx="110" cy="88" r="40" fill="#e2e8f0" stroke="#f59e0b" stroke-width="2.5"/>
-              <rect x="78" y="76" width="64" height="22" rx="10" fill="#0f172a"/>
-              <circle cx="95" cy="87" r="5" fill="#38bdf8"/><circle cx="125" cy="87" r="5" fill="#38bdf8"/>
-              <rect x="108" y="61" width="4" height="10" rx="2" fill="#f59e0b"/>
-              <rect x="97" y="106" width="26" height="5" rx="2.5" fill="#fbbf24"/>
-              <ellipse cx="110" cy="52" rx="42" ry="14" fill="url(#pagdiG)"/>
-            </svg>
+            <img src="/static/bhatji-safa.png" alt="BhatJi Safa AI" style="height:min(280px,78%);width:auto;object-fit:contain;filter:drop-shadow(0 0 26px rgba(245,158,11,0.55));" />
           </div>
           <div class="canvas-hud">
             <span class="hud-chip" id="bhat-avatar-status">✨ भाटजी Live • बात करने को तैयार</span>
@@ -919,7 +904,11 @@
         if (audio._lastUrl) URL.revokeObjectURL(audio._lastUrl);
         audio._lastUrl = URL.createObjectURL(blob);
         audio.src = audio._lastUrl;
-        audio.onended = () => { if (window.setBhatTalking) window.setBhatTalking(false); setBhatStatus('✨ भाटजी Live • आपकी बारी'); };
+        audio.onended = () => {
+          if (window.setBhatTalking) window.setBhatTalking(false);
+          setBhatStatus('✨ भाटजी Live • आपकी बारी');
+          if (typeof portalAutoLive !== 'undefined' && portalAutoLive && !portalListening) setTimeout(startPortalLiveListen, 260);
+        };
         audio.onpause = () => { if (audio.ended || audio.paused) { if (window.setBhatTalking) window.setBhatTalking(false); setBhatStatus('✨ भाटजी Live • बात करने को तैयार'); } };
         await audio.play();
       } catch (_) {
@@ -1015,6 +1004,20 @@
         selectMemberEverywhere(selectedCode, false);
         if (window.initThreeScenes) window.initThreeScenes(true);
         if (isAdminUnlocked) loadAdminData();
+        if (!window._portalAutoGreetStarted) {
+          window._portalAutoGreetStarted = true;
+          const autoGreeting = 'जय जिनेन्द्र! महावीर भगवान की जय हो! मैं भाटजी बोल रहा हूँ, कहिए परिवार के किस सदस्य या रिश्ते के बारे में बात करें?';
+          playIndianVoice(autoGreeting, true).catch(() => {});
+          const unlockPortalVoice = () => {
+            if (!window._portalFirstSpoke) {
+              window._portalFirstSpoke = true;
+              ensureAudioAnalyzer(document.getElementById('tts-audio'));
+              playIndianVoice(autoGreeting, true);
+            }
+          };
+          document.addEventListener('pointerdown', unlockPortalVoice, { once: true });
+          document.addEventListener('keydown', unlockPortalVoice, { once: true });
+        }
       } catch (e) { showToast(e.message); }
     }
 
@@ -1066,13 +1069,34 @@
 
     // ---- BhatJi 3D Avatar + Streaming Text + Voice ----
     function escHtml(s) { return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+    let portalAutoLive = true, portalListening = false, portalRec = null;
+    function startPortalLiveListen() {
+      const bhatTab = document.getElementById('tab-bhat');
+      if (!portalAutoLive || !bhatTab || !bhatTab.classList.contains('active') || portalListening) return;
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) return;
+      try {
+        portalRec = new SR();
+        portalRec.lang = currentLang === 'en' ? 'en-IN' : 'hi-IN';
+        portalRec.onstart = () => { portalListening = true; setBhatStatus('🎙️ ध्यान से सुन रहा हूँ...'); const m = document.getElementById('bhat-mic-btn'); if (m) m.textContent = '⏹️'; };
+        portalRec.onend = () => { portalListening = false; const m = document.getElementById('bhat-mic-btn'); if (m) m.textContent = '🎤'; };
+        portalRec.onerror = () => { portalListening = false; portalAutoLive = false; };
+        portalRec.onresult = (e) => {
+          const txt = (e.results[0][0].transcript || '').trim();
+          if (txt) { document.getElementById('bhat-input').value = txt; sendBhatQuery(); }
+        };
+        portalRec.start();
+      } catch (_) { portalListening = false; }
+    }
     function voiceDictateTo(inputId, cb) {
       const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (!SR) return showToast('Browser voice unavailable — type your message.');
+      if (portalListening && portalRec) { try { portalRec.abort(); } catch (_) {} return; }
       const rec = new SR(); rec.lang = currentLang === 'en' ? 'en-IN' : 'hi-IN';
+      portalRec = rec; portalAutoLive = true;
       const mic = document.getElementById('bhat-mic-btn');
-      rec.onstart = () => { setBhatStatus('🎙️ सुन रहे हैं...'); if (mic) mic.textContent = '⏹️'; };
-      rec.onend = () => { setBhatStatus('● तैयार'); if (mic) mic.textContent = '🎤'; };
+      rec.onstart = () => { portalListening = true; setBhatStatus('🎙️ ध्यान से सुन रहा हूँ...'); if (mic) mic.textContent = '⏹️'; };
+      rec.onend = () => { portalListening = false; setBhatStatus('✨ भाटजी Live • बात करने को तैयार'); if (mic) mic.textContent = '🎤'; };
       rec.onresult = (e) => { document.getElementById(inputId).value = e.results[0][0].transcript; if (cb) cb(); };
       rec.start();
     }
@@ -1645,43 +1669,41 @@
         bhRen.domElement.style.zIndex = '2';
         bhBox.appendChild(bhRen.domElement);
         const fbSvg = document.getElementById('bhat-fallback-svg'); if (fbSvg) fbSvg.style.display = 'none';
-        bhScene.add(new THREE.AmbientLight(0xffffff, 1.1)); const kl = new THREE.DirectionalLight(0xfef3c7, 2.0); kl.position.set(3, 6, 5); bhScene.add(kl);
+        bhScene.add(new THREE.AmbientLight(0xffffff, 1.3)); const kl = new THREE.DirectionalLight(0xfef3c7, 1.8); kl.position.set(3, 6, 5); bhScene.add(kl);
         const rg = new THREE.Group(); bhScene.add(rg);
-        const robBody = new THREE.MeshStandardMaterial({ color: 0x1e3a8a, metalness: 0.45, roughness: 0.25 }), goldM = new THREE.MeshStandardMaterial({ color: 0xf59e0b, metalness: 0.5, roughness: 0.25 });
-        const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.68, 0.92, 10, 20), robBody); torso.position.set(0, 0.65, 0); rg.add(torso);
-        const head = new THREE.Mesh(new THREE.SphereGeometry(0.66, 24, 24), new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.35, roughness: 0.3 })); head.position.y = 1.95; rg.add(head);
-        const visor = new THREE.Mesh(new THREE.BoxGeometry(0.86, 0.28, 0.35), new THREE.MeshStandardMaterial({ color: 0x0f172a })); visor.position.set(0, 1.98, 0.46); rg.add(visor);
-        const eyeL = new THREE.Mesh(new THREE.SphereGeometry(0.08, 12, 12), new THREE.MeshBasicMaterial({ color: 0x38bdf8 })); eyeL.position.set(-0.22, 1.98, 0.63);
-        const eyeR = eyeL.clone(); eyeR.position.x = 0.22; rg.add(eyeL, eyeR);
-        const tilak = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.14, 0.06), new THREE.MeshBasicMaterial({ color: 0xf59e0b })); tilak.position.set(0, 2.24, 0.61); rg.add(tilak);
-        const mouthBar = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.06, 0.1), new THREE.MeshBasicMaterial({ color: 0xfbbf24 })); mouthBar.position.set(0, 1.72, 0.6); rg.add(mouthBar);
-        const pagdi = new THREE.Mesh(new THREE.TorusGeometry(0.56, 0.21, 14, 28), goldM); pagdi.rotation.x = Math.PI / 2; pagdi.position.y = 2.46; rg.add(pagdi);
-        const auraRing = new THREE.Mesh(new THREE.RingGeometry(1.15, 1.32, 48), new THREE.MeshBasicMaterial({ color: 0x38bdf8, side: THREE.DoubleSide, transparent: true, opacity: 0.45 }));
-        auraRing.rotation.x = Math.PI / 2; auraRing.position.y = -0.25; rg.add(auraRing);
-        const armR = new THREE.Mesh(new THREE.CapsuleGeometry(0.16, 0.62, 6, 12), robBody); armR.position.set(0.88, 0.85, 0); armR.rotation.z = -0.35; rg.add(armR);
-        const armL = new THREE.Mesh(new THREE.CapsuleGeometry(0.16, 0.62, 6, 12), robBody); armL.position.set(-0.88, 0.85, 0); armL.rotation.z = 0.35; rg.add(armL);
-        const aiCore = new THREE.Mesh(new THREE.OctahedronGeometry(0.22, 0), new THREE.MeshBasicMaterial({ color: 0x38bdf8, wireframe: true }));
-        aiCore.position.set(0, 0.78, 0.72); rg.add(aiCore);
+        const safaTex = new THREE.TextureLoader().load('/static/bhatji-safa.png', () => { const f = document.getElementById('bhat-fallback-svg'); if (f) f.style.display = 'none'; });
+        safaTex.colorSpace = THREE.SRGBColorSpace;
+        const holoPlane = new THREE.Mesh(
+          new THREE.PlaneGeometry(2.15, 3.22),
+          new THREE.MeshBasicMaterial({ map: safaTex, transparent: true, alphaTest: 0.08, side: THREE.DoubleSide })
+        );
+        holoPlane.position.set(0, 1.38, 0.15); rg.add(holoPlane);
+        const outerHalo = new THREE.Mesh(new THREE.TorusGeometry(1.52, 0.032, 16, 64), new THREE.MeshBasicMaterial({ color: 0xf59e0b, transparent: true, opacity: 0.72 }));
+        outerHalo.position.set(0, 1.4, -0.2); rg.add(outerHalo);
+        const innerHalo = new THREE.Mesh(new THREE.TorusGeometry(1.3, 0.02, 14, 56), new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.65 }));
+        innerHalo.position.set(0, 1.4, -0.25); rg.add(innerHalo);
+        const auraRing = new THREE.Mesh(new THREE.RingGeometry(1.18, 1.42, 48), new THREE.MeshBasicMaterial({ color: 0x38bdf8, side: THREE.DoubleSide, transparent: true, opacity: 0.55 }));
+        auraRing.rotation.x = Math.PI / 2; auraRing.position.y = -0.28; rg.add(auraRing);
+        const aiCore = new THREE.Mesh(new THREE.OctahedronGeometry(0.18, 0), new THREE.MeshBasicMaterial({ color: 0x38bdf8, wireframe: true }));
+        aiCore.position.set(1.38, 2.25, 0.1); rg.add(aiCore);
         let bhatWaveUntil = 0, bhatTalking = false;
         window.updateBhatHoloMember = () => {};
         window.triggerBhatWave = (ms = 3500) => { bhatWaveUntil = performance.now() + ms; };
-        window.setBhatTalking = (flag) => { bhatTalking = flag; };
+        window.setBhatTalking = (flag) => { bhatTalking = flag; if (flag) window._portalFirstSpoke = true; };
         window.resizeBhat = () => { if (bhBox.clientWidth && bhBox.clientHeight) { bhCam.aspect = bhBox.clientWidth / bhBox.clientHeight; bhCam.updateProjectionMatrix(); bhRen.setSize(bhBox.clientWidth, bhBox.clientHeight); } };
         (function animBh() {
           requestAnimationFrame(animBh); const now = performance.now();
           const energy = bhatTalking && window.getAudioEnergy ? window.getAudioEnergy() : 0;
-          rg.rotation.y = Math.sin(now * 0.0011) * 0.28; rg.position.y = Math.sin(now * 0.0022) * 0.08;
-          head.rotation.x = bhatTalking ? Math.sin(now * 0.008) * 0.06 : 0;
-          const active = bhatTalking || now < bhatWaveUntil;
-          const mouthAmp = bhatTalking ? (energy > 0.05 ? (1 + energy * 4.2) : (1 + Math.abs(Math.sin(now * 0.025)) * 2.6)) : 1;
-          mouthBar.scale.y = mouthAmp;
-          mouthBar.material.color.setHex(bhatTalking ? 0x34d399 : 0xfbbf24);
-          aiCore.rotation.y = now * 0.0025;
+          rg.rotation.y = Math.sin(now * 0.001) * 0.16; rg.position.y = Math.sin(now * 0.0021) * 0.07 + (bhatTalking ? energy * 0.06 : 0);
+          const talkScale = bhatTalking ? (1 + (energy > 0.04 ? energy * 0.06 : Math.abs(Math.sin(now * 0.018)) * 0.025)) : 1;
+          holoPlane.scale.set(talkScale, talkScale, 1);
+          outerHalo.rotation.z = now * 0.0008; innerHalo.rotation.z = -now * 0.0012;
+          outerHalo.material.color.setHex(bhatTalking ? 0x34d399 : 0xf59e0b);
+          aiCore.rotation.y = now * 0.003;
           aiCore.material.color.setHex(bhatTalking ? 0x34d399 : 0x38bdf8);
-          auraRing.scale.setScalar(bhatTalking ? (1.05 + energy * 0.35 + Math.sin(now * 0.01) * 0.05) : 1.0);
-          auraRing.material.opacity = bhatTalking ? 0.85 : 0.35;
-          armR.rotation.z = active ? (-1.2 + Math.sin(now * 0.012) * 0.45) : -0.35;
-          armL.rotation.z = bhatTalking ? (0.45 + Math.sin(now * 0.009) * 0.2) : 0.35;
+          auraRing.scale.setScalar(bhatTalking ? (1.06 + energy * 0.35 + Math.sin(now * 0.01) * 0.05) : 1.0);
+          auraRing.material.opacity = bhatTalking ? 0.88 : 0.42;
+          auraRing.material.color.setHex(bhatTalking ? 0x34d399 : 0x38bdf8);
           bhRen.render(bhScene, bhCam);
         })();
         scenesBooted = true;

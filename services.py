@@ -1040,8 +1040,27 @@ def _run_n_level_agentic_query(
                 if len(attr_res["items"]) == 1:
                     it0 = attr_res["items"][0]
                     val0 = it0.get(fld) or ("दर्ज नहीं" if is_hi else "N/A")
-                    fld_lbl = {"spouse": "पत्नी" if it0.get("gender", "Male") == "Male" else "पति", "mobile": "मोबाइल नंबर", "dob": "जन्म तिथि", "city": "शहर", "occupation": "व्यवसाय", "generation": "पीढ़ी", "inlaws": "ससुराल"}.get(fld, fld)
-                    parts.append(f"{it0['name']} के {fld_lbl} {val0} हैं।" if is_hi else f"{it0['name']} {fld}: {val0}.")
+                    if fld == "dob" and val0 and re.match(r"^\d{4}-\d{2}-\d{2}$", str(val0)):
+                        _y, _m, _d = str(val0).split("-")
+                        val0 = f"{_d}-{_m}-{_y}"
+                    if is_hi:
+                        if fld == "spouse":
+                            rel_t = "पत्नी" if it0.get("gender", "Male") == "Male" else "पति"
+                            parts.append(f"जी हाँ, {it0['name']} जी की {rel_t} {val0} हैं।" if fld == "spouse" and it0.get("gender", "Male") == "Male" else f"जी हाँ, {it0['name']} जी के पति {val0} हैं।")
+                        elif fld == "dob":
+                            parts.append(f"{it0['name']} जी की जन्मतिथि {val0} है।")
+                        elif fld == "mobile":
+                            parts.append(f"{it0['name']} जी का मोबाइल नंबर {val0} है।")
+                        elif fld == "city":
+                            parts.append(f"{it0['name']} जी वर्तमान में {val0} से संबंधित हैं।")
+                        elif fld == "occupation":
+                            parts.append(f"{it0['name']} जी का व्यवसाय {val0} है।")
+                        elif fld == "generation":
+                            parts.append(f"{it0['name']} जी {val0} में हैं।")
+                        else:
+                            parts.append(f"{it0['name']} जी की ससुराल: {val0}।")
+                    else:
+                        parts.append(f"{it0['name']}'s {fld} is {val0}.")
                 else:
                     fld_lbl = {"spouse": "जीवनसाथी", "mobile": "मोबाइल नंबर", "dob": "जन्म तिथि", "city": "शहर", "occupation": "व्यवसाय", "generation": "पीढ़ी", "inlaws": "ससुराल"}.get(fld, fld)
                     if fld == "spouse":
@@ -1644,7 +1663,11 @@ def _sanitize_llm_output(text: str, settings: dict[str, str]) -> str:
     for secret_key in ("admin_pin", "gemini_api_key", "openai_api_key"):
         val = (settings.get(secret_key) or "").strip()
         if len(val) >= 4 and val in out:
-            out = out.replace(val, "[REDACTED]")
+            if secret_key == "admin_pin":
+                # Do not corrupt 10-digit family mobile numbers (e.g. 8946919241) that contain admin_pin digits
+                out = re.sub(rf"(?<!\d){re.escape(val)}(?!\d)", "[REDACTED]", out)
+            else:
+                out = out.replace(val, "[REDACTED]")
     out = re.sub(r"postgresql://[^\s]+", "[REDACTED_DB_URI]", out, flags=re.IGNORECASE)
     return out
 
