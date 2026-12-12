@@ -22,6 +22,7 @@ load_dotenv()
 
 PORTAL_HTML_PATH = Path(__file__).resolve().parent / "templates" / "portal.html"
 BHAT_HTML_PATH = Path(__file__).resolve().parent / "templates" / "bhat.html"
+TREE_HTML_PATH = Path(__file__).resolve().parent / "templates" / "tree.html"
 STATIC_DIR = Path(__file__).resolve().parent / "static"
 try:
     STATIC_DIR.mkdir(exist_ok=True)
@@ -333,6 +334,18 @@ def serve_bhat_standalone() -> HTMLResponse:
         return HTMLResponse("<h1>BhatJi 3D Avatar UI missing.</h1>", status_code=404)
     return HTMLResponse(
         BHAT_HTML_PATH.read_text(encoding="utf-8"),
+        headers={"Cache-Control": "no-store, no-cache, must-revalidate", "Pragma": "no-cache"},
+    )
+
+
+@app.get("/tree", response_class=HTMLResponse)
+@app.get("/family-tree", response_class=HTMLResponse)
+def serve_interactive_tree() -> HTMLResponse:
+    """Serve the interactive collapsible family hierarchy tree viewer in a dedicated tab."""
+    if not TREE_HTML_PATH.exists():
+        return HTMLResponse("<h1>Tree viewer missing.</h1>", status_code=404)
+    return HTMLResponse(
+        TREE_HTML_PATH.read_text(encoding="utf-8"),
         headers={"Cache-Control": "no-store, no-cache, must-revalidate", "Pragma": "no-cache"},
     )
 

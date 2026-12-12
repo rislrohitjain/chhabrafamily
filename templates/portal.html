@@ -259,6 +259,7 @@
       <button class="tab-btn" onclick="switchTab('birthday', this)">🎂 जन्मदिन व शायरी</button>
       <button class="tab-btn" onclick="switchTab('member', this)">👤 लॉगिन / रजिस्टर</button>
       <button class="tab-btn" onclick="switchTab('admin', this)">🛡️ सुपरएडमिन</button>
+      <a class="tab-btn" href="/tree" target="_blank" rel="noopener" style="text-decoration:none;border-color:rgba(16,185,129,0.5);color:#6ee7b7;">🌳 Interactive Tree ↗</a>
     </div>
 
     <!-- 1. 3D FAMILY GALAXY -->
@@ -415,7 +416,10 @@
         </div>
       </div>
       <div class="card">
-        <h3>📜 वंशावली क्रम (Bilingual Directory)</h3>
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+          <h3 style="margin:0;">📜 वंशावली क्रम (Bilingual Directory)</h3>
+          <a class="btn btn-sm btn-emerald" href="/tree" target="_blank" rel="noopener">🌳 Interactive Family Tree (New Tab) ↗</a>
+        </div>
         <input id="dir-search" oninput="renderDirectory()" placeholder="🔍 Search English / हिंदी नाम, Father, Spouse, City..." style="margin-bottom:9px;max-width:340px;" />
         <div class="table-wrap">
           <table>
