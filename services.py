@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import io
 import os
+import re
 import subprocess
 import tempfile
 from pathlib import Path
@@ -20,11 +21,72 @@ PROJECT_ROOT = Path(__file__).resolve().parent
 
 # Indian neural voices (Hindi & Indian English, Male & Female)
 INDIAN_VOICES = {
-    ("en", "female"): "en-IN-NeerjaNeural",
+    ("en", "female"): "en-IN-NeerjaExpressiveNeural",
     ("en", "male"): "en-IN-PrabhatNeural",
     ("hi", "female"): "hi-IN-SwaraNeural",
     ("hi", "male"): "hi-IN-MadhurNeural",
 }
+
+
+def _humanize_spoken_text(text: str, language: str = "hi") -> str:
+    """Rewrite symbolic/bracketed family tree outputs into warm, natural human speech with breathing pauses."""
+    s = (text or "").strip()
+    if not s:
+        return s
+
+    # Remove decorative symbols/emojis & internal CHB codes so neural voice stays completely human
+    s = re.sub(r"\(CHB-\d+\)", "", s, flags=re.IGNORECASE)
+    s = re.sub(r"[🙏🎂🤖🔥📍🛕✨🌟🌌🌳🧬🛡️👤📊🔊🎤🎙️⚡📜💍📲🖼️📷❤️🎉•★*]", "", s)
+
+    is_hi = language in ("hi", "raj", "mwr") or _has_devanagari(s)
+
+    # Convert structured "A ↔ B: Role (Chain)" into natural spoken explanation
+    rel_m = re.match(r"^\s*(.+?)\s*↔\s*(.+?)\s*:\s*([^()]+?)\s*(?:\((.+)\))?\s*$", s)
+    if rel_m:
+        a, b, role, chain = rel_m.group(1).strip(), rel_m.group(2).strip(), rel_m.group(3).strip(), (rel_m.group(4) or "").strip()
+        role_sp = role.replace("/", " या " if is_hi else " or ").replace("—", ", ")
+        if is_hi:
+            s = f"{a} और {b} के बीच {role_sp} का रिश्ता है।"
+            if chain:
+                s += f" दरअसल, {chain}।"
+        else:
+            s = f"Between {a} and {b}, the relationship is {role_sp}."
+            if chain:
+                s += f" Specifically, {chain}."
+
+    # Add natural conversational pauses in long Hindi kinship chains ("... उनके पिता ..., और उनके पुत्र ...")
+    link_pat = re.compile(r"\s+(के पिता|की माता|के पुत्र|की पुत्री|के भाई|की बहन)\s+")
+    parts = link_pat.split(s)
+    if len(parts) >= 5:
+        rebuilt = [parts[0], f" {parts[1]} {parts[2]}"]
+        pair_count = (len(parts) - 3) // 2
+        for idx in range(pair_count):
+            rel_w = parts[3 + idx * 2].replace("के ", "उनके ").replace("की ", "उनकी ")
+            target = parts[4 + idx * 2]
+            if idx == pair_count - 1:
+                rebuilt.append(f", और {rel_w} {target}")
+            else:
+                rebuilt.append(f", {rel_w} {target}")
+        s = "".join(rebuilt)
+        if not s.endswith(("।", ".")):
+            s += "।"
+
+    # Smooth remaining punctuation for natural breath pauses
+    s = s.replace("↔", " और " if is_hi else " and ")
+    s = s.replace("→", ", फिर " if is_hi else ", then ")
+    s = s.replace("/", " या " if is_hi else " or ")
+    s = s.replace("—", ", ")
+    s = s.replace("(", ", ").replace(")", "")
+    s = s.replace(":", ", ")
+
+    # Space 10-digit mobile numbers (90000 00049) -> digit-by-digit pairs so voice doesn't read 'nine billion...'
+    s = re.sub(
+        r"\b(\d{10})\b",
+        lambda m: " ".join(m.group(1)[:5]) + ", " + " ".join(m.group(1)[5:]),
+        s,
+    )
+    s = re.sub(r"\s+", " ", s).strip()
+    return s
 
 
 def _has_devanagari(text: str) -> bool:
@@ -32,8 +94,8 @@ def _has_devanagari(text: str) -> bool:
 
 
 def resolve_indian_voice(language: str, voice_gender: str, text: str = "") -> str:
-    """Return Microsoft Edge neural Indian voice ID for 'en'|'hi'|'hinglish' and gender."""
-    if language == "hi" or (language == "hinglish" and _has_devanagari(text)):
+    """Return Microsoft Edge neural Indian voice ID for 'en'|'hi'|'raj'|'mwr'|'hinglish' and gender."""
+    if language in ("hi", "raj", "mwr") or (language == "hinglish" and _has_devanagari(text)):
         lang = "hi"
     else:
         lang = "en"
@@ -42,8 +104,8 @@ def resolve_indian_voice(language: str, voice_gender: str, text: str = "") -> st
 
 
 def _gtts_indian_bytes(text: str, language: str) -> bytes:
-    """Generate Indian-accented MP3 audio via gTTS (co.in for English/Hinglish, hi for Hindi)."""
-    lang = "hi" if (language == "hi" or _has_devanagari(text)) else "en"
+    """Generate Indian-accented MP3 audio via gTTS (co.in for English/Hinglish, hi for Hindi/Rajasthani/Marwadi)."""
+    lang = "hi" if (language in ("hi", "raj", "mwr") or _has_devanagari(text)) else "en"
     tld = "co.in"
     tts = gTTS(text=text, lang=lang, tld=tld)
     buf = io.BytesIO()
@@ -82,23 +144,31 @@ def _windows_sapi_wav_bytes(text: str, voice_gender: str) -> bytes:
 async def synthesize_indian_speech(
     text: str,
     language: str = "en",
-    voice_gender: str = "female",
+    voice_gender: str = "male",
     rate: str = "+0%",
 ) -> tuple[bytes, str]:
-    """Generate audio in an Indian Male/Female voice with multi-tier fallback.
-
-    Returns (audio_bytes, media_type).
-    """
-    clean_text = (text or "").strip()
-    if not clean_text:
+    """Generate natural conversational Gemini-style Indian Male/Female audio with multi-tier fallback."""
+    raw_text = (text or "").strip()
+    if not raw_text:
         raise ValueError("Text is required for speech synthesis.")
 
+    clean_text = _humanize_spoken_text(raw_text, language) or raw_text
     voice = resolve_indian_voice(language, voice_gender, clean_text)
+    effective_rate = rate
+    if rate == "+0%":
+        try:
+            cfg_rate = (db.get_settings().get("voice_rate") or "").strip()
+            effective_rate = cfg_rate if (cfg_rate and cfg_rate != "+0%") else ("+2%" if voice_gender == "male" else "+4%")
+        except Exception:
+            effective_rate = "+2%" if voice_gender == "male" else "+4%"
 
-    # Tier 1: edge-tts neural Indian Male/Female voices (6s timeout)
+    # Natural conversational pitch: warm baritone (-2Hz) for male Madhur/Prabhat, bright (+2Hz) for female Swara/Neerja
+    effective_pitch = "-2Hz" if voice_gender == "male" else "+2Hz"
+
+    # Tier 1: edge-tts neural Indian Male/Female voices with natural conversational prosody (6s timeout)
     try:
         async def _edge_stream() -> bytes:
-            communicate = edge_tts.Communicate(clean_text, voice=voice, rate=rate)
+            communicate = edge_tts.Communicate(clean_text, voice=voice, rate=effective_rate, pitch=effective_pitch)
             buffer = io.BytesIO()
             async for chunk in communicate.stream():
                 if chunk["type"] == "audio":
@@ -138,45 +208,1145 @@ def list_ollama_models(base_url: str | None = None) -> list[str]:
 
 
 def _build_family_context(members: list[dict[str, Any]]) -> str:
-    """Build a compact factual context block of all family members from PostgreSQL."""
+    """Build a compact bilingual factual context block of all family members from PostgreSQL."""
     lines = []
     for m in members:
+        hi_name = f" ({m['member_name_hi']})" if m.get("member_name_hi") else ""
         spouse_part = ""
         if m.get("spouse_name"):
-            spouse_part = f" | Spouse: {m['spouse_name']}"
+            sp_hi = f" / {m['spouse_name_hi']}" if m.get("spouse_name_hi") else ""
+            spouse_part = f" | Spouse: {m['spouse_name']}{sp_hi}"
             if m.get("spouse_father_name"):
                 spouse_part += f" (D/o {m['spouse_father_name']}"
                 if m.get("spouse_mother_name"):
                     spouse_part += f" & {m['spouse_mother_name']}"
                 spouse_part += ")"
         city_part = f" | City: {m['current_city']}" if m.get("current_city") else ""
-        occ_part = f" | Occupation: {m['occupation']}" if m.get("occupation") else ""
+        dob_part = f" | DOB: {m['date_of_birth']}" if m.get("date_of_birth") else ""
         lines.append(
-            f"{m['member_code']} | {m['member_name']} | Gen {m['generation']} ({m['generation_title']}) | "
-            f"Father: {m['father_name']} (Parent: {m['parent_code']}) | Branch: {m['primary_branch']} / {m['sub_branch']} | "
-            f"Mobile: {m.get('mobile_number') or 'N/A'} | Path: {m['lineage_path']}{spouse_part}{city_part}{occ_part}"
+            f"{m['member_code']} | {m['member_name']}{hi_name} | Gen {m['generation']} ({m['generation_title']}) | "
+            f"Father: {m['father_name']} (Parent: {m['parent_code']}) | Branch: {m['primary_branch']} | "
+            f"Mobile: {m.get('mobile_number') or 'N/A'} | Path: {m['lineage_path']}{spouse_part}{city_part}{dob_part}"
         )
     return "\n".join(lines)
 
 
+def _normalize_fuzzy(text: str) -> str:
+    """Normalize common Hindi-English spelling variations for reliable member matching."""
+    import re
+
+    t = (text or "").lower()
+    for a, b in (
+        ("ss", "s"),
+        ("kh", "k"),
+        ("gh", "g"),
+        ("dh", "d"),
+        ("bh", "b"),
+        ("ph", "f"),
+        ("th", "t"),
+        ("ee", "i"),
+        ("oo", "u"),
+        ("aa", "a"),
+    ):
+        t = t.replace(a, b)
+    t = re.sub(r"\b(ji|jain|devi|shri)\b", " ", t)
+    t = re.sub(r"\s+", " ", t).strip()
+    return t
+
+
 def _detect_mentioned_members(text: str, members: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    """Find all family members mentioned in a query or answer, ordered by appearance."""
-    q = (text or "").lower()
-    hits: list[tuple[int, dict[str, Any]]] = []
+    """Find all family members mentioned in a query or answer (English, Hinglish, or Hindi), ordered by appearance."""
+    import re
+
+    raw_q = (text or "").lower()
+    norm_q = _normalize_fuzzy(raw_q)
+    hits: list[tuple[int, int, dict[str, Any]]] = []
     seen: set[str] = set()
+
     for m in members:
         code = m["member_code"].lower()
-        short = m["member_name"].lower().replace(" ji", "").strip()
+        base_en = m["member_name"].lower().split("(")[0].strip()
+        short_en = re.sub(r"\b(ji|jain|devi)\b", "", base_en).strip()
+        first_en = short_en.split()[0] if short_en else ""
+        base_hi = (m.get("member_name_hi") or "").lower().split("(")[0].strip()
+        short_hi = base_hi.replace(" जी", "").replace(" जैन", "").replace(" देवी", "").strip()
+        norm_short = _normalize_fuzzy(base_en)
+
+        sp_en = (m.get("spouse_name") or "").lower().split("(")[0].strip()
+        sp_short_en = re.sub(r"\b(ji|jain|devi)\b", "", sp_en).strip()
+        sp_hi = (m.get("spouse_name_hi") or "").lower().split("(")[0].strip()
+        sp_short_hi = sp_hi.replace(" जी", "").replace(" जैन", "").replace(" देवी", "").strip()
+        sp_norm = _normalize_fuzzy(sp_en)
+
         pos = -1
-        if code in q:
-            pos = q.find(code)
-        elif short and short in q:
-            pos = q.find(short)
+        specificity = 0
+        via_spouse = False
+        if re.search(rf"\b{re.escape(code)}\b", raw_q):
+            pos = raw_q.find(code)
+            specificity = 100
+        elif base_en and len(base_en) >= 3 and re.search(rf"\b{re.escape(base_en)}\b", raw_q):
+            pos = raw_q.find(base_en)
+            specificity = 90 + len(base_en)
+        elif short_en and len(short_en) >= 3 and re.search(rf"\b{re.escape(short_en)}\b", raw_q):
+            pos = raw_q.find(short_en)
+            specificity = 80 + len(short_en)
+        elif base_hi and len(base_hi) >= 2 and base_hi in raw_q:
+            pos = raw_q.find(base_hi)
+            specificity = 85 + len(base_hi)
+        elif short_hi and len(short_hi) >= 2 and short_hi in raw_q:
+            pos = raw_q.find(short_hi)
+            specificity = 75 + len(short_hi)
+        elif norm_short and len(norm_short) >= 3 and re.search(rf"\b{re.escape(norm_short)}\b", norm_q):
+            pos = norm_q.find(norm_short)
+            specificity = 70 + len(norm_short)
+        elif first_en and len(first_en) >= 4 and re.search(rf"\b{re.escape(first_en)}\b", raw_q):
+            pos = raw_q.find(first_en)
+            specificity = 40 + len(first_en)
+        elif sp_en and len(sp_en) >= 3 and re.search(rf"\b{re.escape(sp_en)}\b", raw_q):
+            pos = raw_q.find(sp_en)
+            specificity = 68 + len(sp_en)
+            via_spouse = True
+        elif sp_hi and len(sp_hi) >= 2 and sp_hi in raw_q:
+            pos = raw_q.find(sp_hi)
+            specificity = 68 + len(sp_hi)
+            via_spouse = True
+        elif sp_short_en and len(sp_short_en) >= 4 and re.search(rf"\b{re.escape(sp_short_en)}\b", raw_q):
+            pos = raw_q.find(sp_short_en)
+            specificity = 55 + len(sp_short_en)
+            via_spouse = True
+        elif sp_short_hi and len(sp_short_hi) >= 3 and sp_short_hi in raw_q:
+            pos = raw_q.find(sp_short_hi)
+            specificity = 55 + len(sp_short_hi)
+            via_spouse = True
+        elif sp_norm and len(sp_norm) >= 4 and re.search(rf"\b{re.escape(sp_norm)}\b", norm_q):
+            pos = norm_q.find(sp_norm)
+            specificity = 50 + len(sp_norm)
+            via_spouse = True
+
         if pos != -1 and m["member_code"] not in seen:
             seen.add(m["member_code"])
-            hits.append((pos, m))
-    hits.sort(key=lambda x: x[0])
-    return [m for _, m in hits]
+            node = dict(m, _matched_via_spouse=True) if via_spouse else m
+            hits.append((pos, -specificity, node))
+
+    # Prefer earlier appearance and higher specificity when multiple members match overlapping text
+    hits.sort(key=lambda x: (x[0], x[1]))
+    return [m for _, _, m in hits]
+
+
+def _clean_name(m: dict[str, Any], language: str) -> str:
+    """Return member name (or matched spouse name) cleanly without internal CHB codes."""
+    if m.get("_matched_via_spouse"):
+        sp_en = (m.get("spouse_name") or "").split("(")[0].strip()
+        sp_hi = (m.get("spouse_name_hi") or "").split("(")[0].strip()
+        if language in ("hi", "raj", "mwr") and sp_hi:
+            return sp_hi
+        if sp_en:
+            return sp_en
+    name_en = m["member_name"].split("(")[0].strip()
+    name_hi = (m.get("member_name_hi") or "").split("(")[0].strip()
+    if language in ("hi", "raj", "mwr") and name_hi:
+        return name_hi
+    return name_en
+
+
+def _fmt_member(m: dict[str, Any], language: str) -> str:
+    return _clean_name(m, language)
+
+
+def _compute_kinship_map(target: dict[str, Any], members: list[dict[str, Any]]) -> dict[str, Any]:
+    """Compute exact multi-hop Indian kinship sets (dada, nana, pote, naati, bhanja, bhanji, bhatija, chacha, bua, etc.)."""
+    by_code = {m["member_code"]: m for m in members}
+    children_of: dict[str, list[dict[str, Any]]] = {}
+    for m in members:
+        p = m.get("parent_code")
+        if p:
+            children_of.setdefault(p, []).append(m)
+
+    code = target["member_code"]
+    parent = by_code.get(target.get("parent_code") or "")
+    grandparent = by_code.get(parent.get("parent_code") or "") if parent else None
+    great_grandparent = by_code.get(grandparent.get("parent_code") or "") if grandparent else None
+
+    kids = children_of.get(code, [])
+    sons = [c for c in kids if (c.get("gender") or "Male") == "Male"]
+    daughters = [c for c in kids if c.get("gender") == "Female"]
+
+    pote: list[dict[str, Any]] = []
+    poti: list[dict[str, Any]] = []
+    for s in sons:
+        for gc in children_of.get(s["member_code"], []):
+            (poti if gc.get("gender") == "Female" else pote).append(gc)
+
+    dhevta: list[dict[str, Any]] = []
+    dhevti: list[dict[str, Any]] = []
+    for d in daughters:
+        for gc in children_of.get(d["member_code"], []):
+            (dhevti if gc.get("gender") == "Female" else dhevta).append(gc)
+
+    siblings = [s for s in children_of.get(parent["member_code"], []) if s["member_code"] != code] if parent else []
+    brothers = [s for s in siblings if (s.get("gender") or "Male") == "Male"]
+    sisters = [s for s in siblings if s.get("gender") == "Female"]
+
+    bhanja: list[dict[str, Any]] = []
+    bhanji: list[dict[str, Any]] = []
+    for sis in sisters:
+        for ch in children_of.get(sis["member_code"], []):
+            (bhanji if ch.get("gender") == "Female" else bhanja).append(ch)
+
+    bhatija: list[dict[str, Any]] = []
+    bhatiji: list[dict[str, Any]] = []
+    for br in brothers:
+        for ch in children_of.get(br["member_code"], []):
+            (bhatiji if ch.get("gender") == "Female" else bhatija).append(ch)
+
+    parent_siblings = (
+        [s for s in children_of.get(grandparent["member_code"], []) if s["member_code"] != parent["member_code"]]
+        if (parent and grandparent)
+        else []
+    )
+    uncles = [u for u in parent_siblings if (u.get("gender") or "Male") == "Male"]
+    aunts = [a for a in parent_siblings if a.get("gender") == "Female"]
+
+    return {
+        "parent": parent,
+        "grandparent": grandparent,
+        "great_grandparent": great_grandparent,
+        "sons": sons,
+        "daughters": daughters,
+        "kids": kids,
+        "pote": pote,
+        "poti": poti,
+        "dhevta": dhevta,
+        "dhevti": dhevti,
+        "all_grandchildren": pote + poti + dhevta + dhevti,
+        "brothers": brothers,
+        "sisters": sisters,
+        "bhanja": bhanja,
+        "bhanji": bhanji,
+        "bhatija": bhatija,
+        "bhatiji": bhatiji,
+        "uncles": uncles,
+        "aunts": aunts,
+    }
+
+
+_KIN_STEP_MAP: dict[str, str] = {
+    "pita": "father", "pitaji": "father", "father": "father", "baap": "father", "papa": "father",
+    "पिता": "father", "पिताजी": "father", "पापा": "father",
+    "maa": "mother", "mata": "mother", "mataji": "mother", "mother": "mother", "mummy": "mother",
+    "माता": "mother", "माताजी": "mother", "माँ": "mother",
+    "dada": "dada", "dadaji": "dada", "grandfather": "dada", "दादा": "dada", "दादाजी": "dada",
+    "nana": "nana", "nanaji": "nana", "नाना": "nana", "नानाजी": "nana",
+    "pardada": "pardada", "परदादा": "pardada",
+    "bhai": "brother", "bhaiya": "brother", "brother": "brother", "brothers": "brother", "भाई": "brother", "भैया": "brother",
+    "behen": "sister", "behan": "sister", "sister": "sister", "sisters": "sister", "didi": "sister", "बहन": "sister", "दीदी": "sister",
+    "chacha": "paternal_uncle", "chachaji": "paternal_uncle", "tau": "paternal_uncle", "tauji": "paternal_uncle", "चाचा": "paternal_uncle", "चाचाजी": "paternal_uncle", "ताऊ": "paternal_uncle",
+    "bua": "paternal_aunt", "buaji": "paternal_aunt", "fufi": "paternal_aunt", "बुआ": "paternal_aunt", "बुआजी": "paternal_aunt",
+    "mama": "mama", "mamaji": "mama", "मामा": "mama", "मामाजी": "mama",
+    "mausi": "mausi", "masi": "mausi", "मौसी": "mausi", "मौसीजी": "mausi",
+    "beta": "son", "bete": "son", "beto": "son", "son": "son", "sons": "son", "putra": "son", "ladka": "son", "ladke": "son",
+    "बेटा": "son", "बेटे": "son", "पुत्र": "son", "लड़का": "son", "लड़के": "son",
+    "beti": "daughter", "betiyan": "daughter", "daughter": "daughter", "daughters": "daughter", "putri": "daughter", "ladki": "daughter",
+    "बेटी": "daughter", "बेटियाँ": "daughter", "पुत्री": "daughter", "लड़की": "daughter",
+    "bachche": "kids", "bache": "kids", "santaan": "kids", "santan": "kids", "children": "kids", "kids": "kids", "बच्चे": "kids", "संतान": "kids",
+    "pota": "pota", "pote": "pota", "potte": "pota", "पोता": "pota", "पोते": "pota",
+    "poti": "poti", "पोती": "poti",
+    "bhanja": "bhanja", "bhanje": "bhanja", "भांजा": "bhanja", "भांजे": "bhanja",
+    "bhanji": "bhanji", "भांजी": "bhanji",
+    "bhatija": "bhatija", "bhatije": "bhatija", "भतीजा": "bhatija", "भतीजे": "bhatija",
+    "bhatiji": "bhatiji", "भतीजी": "bhatiji",
+    "wife": "spouse", "patni": "spouse", "biwi": "spouse", "पत्नी": "spouse", "husband": "spouse", "pati": "spouse", "पति": "spouse",
+}
+
+_KIN_STEP_RE = re.compile(
+    r"(?<!\w)(" + "|".join(sorted((re.escape(k) for k in _KIN_STEP_MAP), key=len, reverse=True)) + r")(?!\w)",
+    re.IGNORECASE,
+)
+
+
+def _step_kin_once(current: list[dict[str, Any]], step: str, members: list[dict[str, Any]]) -> tuple[list[dict[str, Any]], list[str]]:
+    """Advance a set of members by one Indian kinship hop."""
+    by_code = {m["member_code"]: m for m in members}
+    children_of: dict[str, list[dict[str, Any]]] = {}
+    for mm in members:
+        if mm.get("parent_code"):
+            children_of.setdefault(mm["parent_code"], []).append(mm)
+
+    out: list[dict[str, Any]] = []
+    seen: set[str] = set()
+    str_vals: list[str] = []
+
+    def _add(node: dict[str, Any] | None) -> None:
+        if node and node["member_code"] not in seen:
+            seen.add(node["member_code"])
+            out.append(node)
+
+    for m in current:
+        p = by_code.get(m.get("parent_code") or "")
+        gp = by_code.get(p.get("parent_code") or "") if p else None
+        kids = children_of.get(m["member_code"], [])
+        sibs = [s for s in children_of.get(p["member_code"], []) if s["member_code"] != m["member_code"]] if p else []
+        p_sibs = [s for s in children_of.get(gp["member_code"], []) if s["member_code"] != p["member_code"]] if (p and gp) else []
+
+        if step == "father":
+            if p and (p.get("gender") or "Male") == "Male":
+                _add(p)
+        elif step == "mother":
+            if p and p.get("gender") == "Female":
+                _add(p)
+            elif p and (p.get("spouse_name_hi") or p.get("spouse_name")):
+                str_vals.append(p.get("spouse_name_hi") or p["spouse_name"])
+            elif m.get("mother_name"):
+                str_vals.append(m["mother_name"])
+        elif step == "dada":
+            if gp and not (p and p.get("gender") == "Female"):
+                _add(gp)
+        elif step == "nana":
+            if gp and p and p.get("gender") == "Female":
+                _add(gp)
+        elif step == "pardada":
+            ggp = by_code.get(gp.get("parent_code") or "") if gp else None
+            _add(ggp)
+        elif step == "brother":
+            for s in sibs:
+                if (s.get("gender") or "Male") == "Male":
+                    _add(s)
+        elif step == "sister":
+            for s in sibs:
+                if s.get("gender") == "Female":
+                    _add(s)
+        elif step == "paternal_uncle":
+            if p and (p.get("gender") or "Male") == "Male":
+                for s in p_sibs:
+                    if (s.get("gender") or "Male") == "Male":
+                        _add(s)
+        elif step == "paternal_aunt":
+            if p and (p.get("gender") or "Male") == "Male":
+                for s in p_sibs:
+                    if s.get("gender") == "Female":
+                        _add(s)
+        elif step == "mama":
+            if p and p.get("gender") == "Female":
+                for s in p_sibs:
+                    if (s.get("gender") or "Male") == "Male":
+                        _add(s)
+        elif step == "mausi":
+            if p and p.get("gender") == "Female":
+                for s in p_sibs:
+                    if s.get("gender") == "Female":
+                        _add(s)
+        elif step == "son":
+            for c in kids:
+                if (c.get("gender") or "Male") == "Male":
+                    _add(c)
+        elif step == "daughter":
+            for c in kids:
+                if c.get("gender") == "Female":
+                    _add(c)
+        elif step == "kids":
+            for c in kids:
+                _add(c)
+        elif step == "pota":
+            for s in kids:
+                if (s.get("gender") or "Male") == "Male":
+                    for gc in children_of.get(s["member_code"], []):
+                        if (gc.get("gender") or "Male") == "Male":
+                            _add(gc)
+        elif step == "poti":
+            for s in kids:
+                if (s.get("gender") or "Male") == "Male":
+                    for gc in children_of.get(s["member_code"], []):
+                        if gc.get("gender") == "Female":
+                            _add(gc)
+        elif step == "bhanja":
+            for sis in sibs:
+                if sis.get("gender") == "Female":
+                    for ch in children_of.get(sis["member_code"], []):
+                        if (ch.get("gender") or "Male") == "Male":
+                            _add(ch)
+        elif step == "bhanji":
+            for sis in sibs:
+                if sis.get("gender") == "Female":
+                    for ch in children_of.get(sis["member_code"], []):
+                        if ch.get("gender") == "Female":
+                            _add(ch)
+        elif step == "bhatija":
+            for br in sibs:
+                if (br.get("gender") or "Male") == "Male":
+                    for ch in children_of.get(br["member_code"], []):
+                        if (ch.get("gender") or "Male") == "Male":
+                            _add(ch)
+        elif step == "bhatiji":
+            for br in sibs:
+                if (br.get("gender") or "Male") == "Male":
+                    for ch in children_of.get(br["member_code"], []):
+                        if ch.get("gender") == "Female":
+                            _add(ch)
+        elif step == "spouse":
+            sp = m.get("spouse_name_hi") or m.get("spouse_name") or ""
+            if sp:
+                str_vals.append(sp)
+    return out, str_vals
+
+
+def _resolve_kinship_chain(
+    question: str,
+    target: dict[str, Any],
+    members: list[dict[str, Any]],
+    language: str,
+) -> tuple[str, list[str]] | None:
+    """Resolve multi-hop Hindi/Hinglish possessive chains like 'arpit ke dada ke bhai ke bete'."""
+    q_low = (question or "").lower()
+    raw_tokens = [m.group(1).lower() for m in _KIN_STEP_RE.finditer(q_low)]
+    steps: list[str] = []
+    for t in raw_tokens:
+        mapped = _KIN_STEP_MAP.get(t)
+        if mapped:
+            steps.append(mapped)
+    # Require >= 2 hops and a possessive/chain connector so 1-hop questions use tailored single-intent phrasing
+    if len(steps) < 2 or not re.search(r"\b(ke|ki|ka|of|s)\b|(के|की|का)", q_low):
+        return None
+
+    cur_nodes = [target]
+    str_results: list[str] = []
+    for idx, st in enumerate(steps):
+        cur_nodes, strs = _step_kin_once(cur_nodes, st, members)
+        if idx == len(steps) - 1 and strs:
+            str_results.extend(strs)
+        elif not cur_nodes and not strs:
+            break
+
+    is_hi = language in ("hi", "raj", "mwr")
+    name = _clean_name(target, language)
+    if str_results:
+        uniq = list(dict.fromkeys(str_results))
+        ans = f"{', '.join(uniq)}।" if is_hi else f"{', '.join(uniq)}."
+        return ans, [target["member_code"]]
+    if cur_nodes:
+        names = ", ".join(_clean_name(x, language) for x in cur_nodes)
+        ans = f"{name} के पूछे गए रिश्ते में {len(cur_nodes)} सदस्य हैं: {names}।" if is_hi else f"Result for {name}: {names}."
+        return ans, [target["member_code"]] + [x["member_code"] for x in cur_nodes[:6]]
+    ans = f"बही में {name} के लिए यह अगला पारिवारिक संबंध दर्ज नहीं मिला।" if is_hi else f"No matching family member is recorded for this chain from {name}."
+    return ans, [target["member_code"]]
+
+
+def _answer_general_hindi_kinship_rule(question: str, language: str) -> str | None:
+    """Answer general Hindi kinship chain questions without a specific member name (e.g. 'mama ke bhai ka beta')."""
+    q = (question or "").lower()
+    has_mama = bool(re.search(r"\bmama\b|मामा", q))
+    has_bua = bool(re.search(r"\bbua\b|\bfufi\b|बुआ", q))
+    has_chacha = bool(re.search(r"\b(chacha|tau|kaka)\b|चाचा|ताऊ", q))
+    has_mausi = bool(re.search(r"\b(mausi|masi)\b|मौसी", q))
+    has_beta = bool(re.search(r"\b(beta|bete|son|ladka)\b|बेटा|बेटे|पुत्र", q))
+    has_beti = bool(re.search(r"\b(beti|daughter|ladki)\b|बेटी|पुत्री", q))
+    if not (has_mama or has_bua or has_chacha or has_mausi):
+        return None
+    if has_mama and (has_beta or has_beti):
+        return "मामा (या मामा के भाई) की संतान आपकी ममेरी बहन / ममेरा भाई लगते हैं।" if not has_beta or has_beti else "मामा (या मामा के भाई) का बेटा आपका ममेरा भाई लगता है।"
+    if has_bua and has_beta:
+        return "बुआ का बेटा आपका फुफेरा भाई लगता है।"
+    if has_bua and has_beti:
+        return "बुआ की बेटी आपकी फुफेरी बहन लगती है।"
+    if has_chacha and has_beta:
+        return "चाचा या ताऊ का बेटा आपका चचेरा भाई लगता है।"
+    if has_chacha and has_beti:
+        return "चाचा या ताऊ की बेटी आपकी चचेरी बहन लगती है।"
+    if has_mausi and has_beta:
+        return "मौसी का बेटा आपका मौसेरा भाई लगता है।"
+    return None
+
+
+def _normalize_hinglish_typos(q: str) -> str:
+    """Normalize common Hinglish chat spellings ('bhi'->'bhai', 'kon'->'kaun', 'btao'->'batao', 'say'->'se')."""
+    t = (q or "").lower().strip()
+    t = re.sub(r"\b(ke|ka|ki|mere|hamare|unke|inke)\s+bhi\b", r"\1 bhai", t)
+    t = re.sub(r"\bbhi\s+(ke|ka|ki|kon|kaun|btao|btayo|batao|naam|hai|hain|kitne)\b", r"bhai \1", t)
+    t = re.sub(r"\bkon\b", "kaun", t)
+    t = re.sub(r"\b(?:btao|btayo)\b", "batao", t)
+    t = re.sub(r"\b(?:say|sye)\b", "se", t)
+    return t
+
+
+def _resolve_session_member(
+    question: str,
+    members: list[dict[str, Any]],
+    last_member_code: str | None = None,
+    history: list[dict[str, str]] | None = None,
+    user_id: str = "guest",
+) -> list[dict[str, Any]]:
+    """Detect mentioned members, falling back to interactive session pronouns ('inke', 'unka', 'his', 'her')."""
+    direct = _detect_mentioned_members(question, members)
+    if direct:
+        return direct
+
+    q = _normalize_hinglish_typos(question)
+    has_pronoun = bool(
+        re.search(
+            r"\b(?:inke|inake|inka|inki|inhe|unke|unka|unki|unhe|iska|iski|his|her|their|in)\b|इनके|इनका|इनकी|इणां|उनके|उनका|उनकी|उसका|उसकी|माता|mother|father|wife|patni|bhai|behen|dob|mobile|son|daughter|pita",
+            q,
+        )
+    )
+    if not has_pronoun:
+        return []
+
+    by_code = {m["member_code"]: m for m in members}
+    if last_member_code and last_member_code.strip().upper() in by_code:
+        return [by_code[last_member_code.strip().upper()]]
+
+    for turn in reversed(history or []):
+        hits = _detect_mentioned_members(turn.get("content") or turn.get("text") or "", members)
+        if hits:
+            return [hits[0]]
+
+    if user_id and user_id != "guest":
+        try:
+            for act in db.list_activity(user_id=user_id, limit=5):
+                tc = (act.get("target_member_id") or "").strip().upper()
+                if tc in by_code:
+                    return [by_code[tc]]
+        except Exception:
+            pass
+    return []
+
+
+_TRAVERSAL_STEPS: set[str] = {
+    "father", "mother", "dada", "nana", "pardada",
+    "brother", "sister", "paternal_uncle", "paternal_aunt", "mama", "mausi",
+    "son", "daughter", "kids", "pota", "poti", "bhanja", "bhanji", "bhatija", "bhatiji",
+}
+
+MCP_TOOL_REGISTRY: list[dict[str, Any]] = [
+    {"name": "resolve_person", "description": "Find family member or spouse record by Hindi/English name, code, or session context.", "parameters": ["query", "last_member_code"]},
+    {"name": "traverse_kinship", "description": "Traverse 1 kinship hop (son, daughter, kids, brother, sister, dada, nana, mama, chacha, bua, pote, bhanja, bhatija, etc.) from member codes.", "parameters": ["member_codes", "relation_step", "language"]},
+    {"name": "extract_member_attributes", "description": "Extract exact attributes (spouse, mobile, dob, city, occupation, generation, father, mother, inlaws) for member codes.", "parameters": ["member_codes", "fields", "language"]},
+    {"name": "compute_relation", "description": "Compute exact multi-hop Indian relationship between two members.", "parameters": ["from_code", "to_code", "language"]},
+    {"name": "run_n_level_agentic_query", "description": "Decompose and execute multi-level compound Hindi/Hinglish/English family questions.", "parameters": ["question", "language", "last_member_code"]},
+]
+
+
+def mcp_resolve_person(query: str, last_member_code: str | None = None, language: str = "hi") -> dict[str, Any]:
+    """MCP Tool: Resolve member(s) or spouse from text or session pronoun."""
+    members = db.list_members()
+    hits = _resolve_session_member(query, members, last_member_code=last_member_code)
+    return {
+        "matches": [
+            {
+                "member_code": m["member_code"],
+                "display_name": _clean_name(m, language),
+                "member_name": m["member_name"],
+                "member_name_hi": m.get("member_name_hi") or "",
+                "matched_via_spouse": bool(m.get("_matched_via_spouse")),
+            }
+            for m in hits
+        ]
+    }
+
+
+def mcp_traverse_kinship(member_codes: list[str], relation_step: str, language: str = "hi") -> dict[str, Any]:
+    """MCP Tool: Traverse 1 kinship relation step across a batch of member codes."""
+    members = db.list_members()
+    by_code = {m["member_code"]: m for m in members}
+    step = _KIN_STEP_MAP.get(relation_step.lower().strip(), relation_step.lower().strip())
+    cur = [by_code[c.strip().upper()] for c in member_codes if c.strip().upper() in by_code]
+    grouped: list[dict[str, Any]] = []
+    all_nodes: list[dict[str, Any]] = []
+    seen: set[str] = set()
+    for node in cur:
+        nxt, strs = _step_kin_once([node], step, members)
+        for x in nxt:
+            if x["member_code"] not in seen:
+                seen.add(x["member_code"])
+                all_nodes.append(x)
+        grouped.append(
+            {
+                "from_code": node["member_code"],
+                "from_name": _clean_name(node, language),
+                "targets": [{"member_code": x["member_code"], "name": _clean_name(x, language), "gender": x.get("gender", "Male")} for x in nxt],
+                "text_values": strs,
+            }
+        )
+    return {
+        "step": step,
+        "count": len(all_nodes),
+        "member_codes": [x["member_code"] for x in all_nodes],
+        "names": [_clean_name(x, language) for x in all_nodes],
+        "grouped": grouped,
+    }
+
+
+def mcp_extract_attributes(member_codes: list[str], fields: list[str], language: str = "hi") -> dict[str, Any]:
+    """MCP Tool: Extract structured family attributes for any list of member codes."""
+    members = db.list_members()
+    by_code = {m["member_code"]: m for m in members}
+    is_hi = language in ("hi", "raj", "mwr")
+    rows: list[dict[str, Any]] = []
+    for c in member_codes:
+        m = by_code.get(c.strip().upper())
+        if not m:
+            continue
+        p = by_code.get(m.get("parent_code") or "")
+        parent_spouse = ((p.get("spouse_name_hi") if is_hi else p.get("spouse_name")) or p.get("spouse_name") or "") if (p and (p.get("gender") or "Male") == "Male") else ""
+        mother = (_clean_name(p, language) if (p and p.get("gender") == "Female") else "") or parent_spouse or m.get("mother_name") or ""
+        item: dict[str, Any] = {"member_code": m["member_code"], "name": _clean_name(m, language), "gender": m.get("gender", "Male")}
+        for f in fields:
+            fl = f.lower().strip()
+            if fl in ("spouse", "wife", "husband", "patni", "pati"):
+                item["spouse"] = ((m.get("spouse_name_hi") if is_hi else m.get("spouse_name")) or m.get("spouse_name") or "")
+            elif fl in ("mobile", "phone", "number"):
+                item["mobile"] = m.get("mobile_number") or ""
+            elif fl in ("dob", "birth", "birthday"):
+                item["dob"] = m.get("date_of_birth") or ""
+            elif fl in ("city", "place"):
+                item["city"] = m.get("current_city") or m.get("map_place_name") or ""
+            elif fl in ("occupation", "job", "business"):
+                item["occupation"] = m.get("occupation") or ""
+            elif fl in ("generation", "gen"):
+                item["generation"] = m.get("generation_title") or f"Gen {m.get('generation', '')}"
+            elif fl in ("father", "pita"):
+                item["father"] = (m.get("father_name_hi") if is_hi else m.get("father_name")) or m.get("father_name") or ""
+            elif fl in ("mother", "mata"):
+                item["mother"] = mother
+            elif fl in ("inlaws", "sasur", "saas"):
+                sf = m.get("spouse_father_name") or ""
+                sm = m.get("spouse_mother_name") or ""
+                item["inlaws"] = f"ससुर: {sf or '-'}, सास: {sm or '-'}" if is_hi else f"Father-in-law: {sf or '-'}, Mother-in-law: {sm or '-'}"
+        rows.append(item)
+    return {"fields": fields, "items": rows}
+
+
+def dispatch_mcp_tool(name: str, arguments: dict[str, Any] | None = None) -> dict[str, Any]:
+    """Unified MCP tool dispatcher shared by mcp_server.py and FastAPI /mcp endpoints."""
+    args = arguments or {}
+    if name == "resolve_person":
+        return mcp_resolve_person(
+            query=str(args.get("query", "")),
+            last_member_code=args.get("last_member_code"),
+            language=str(args.get("language", "hi")),
+        )
+    if name == "traverse_kinship":
+        codes = args.get("member_codes") or []
+        if isinstance(codes, str):
+            codes = [c.strip() for c in codes.split(",") if c.strip()]
+        return mcp_traverse_kinship(
+            member_codes=codes,
+            relation_step=str(args.get("relation_step", "son")),
+            language=str(args.get("language", "hi")),
+        )
+    if name == "extract_member_attributes":
+        codes = args.get("member_codes") or []
+        if isinstance(codes, str):
+            codes = [c.strip() for c in codes.split(",") if c.strip()]
+        fields = args.get("fields") or ["spouse"]
+        if isinstance(fields, str):
+            fields = [f.strip() for f in fields.split(",") if f.strip()]
+        return mcp_extract_attributes(
+            member_codes=codes,
+            fields=fields,
+            language=str(args.get("language", "hi")),
+        )
+    if name == "compute_relation":
+        return mcp_compute_relation(
+            from_code=str(args.get("from_code", "")),
+            to_code=str(args.get("to_code", "")),
+            language=str(args.get("language", "hi")),
+        )
+    if name == "run_n_level_agentic_query":
+        res = ask_bhat_assistant(
+            question=str(args.get("question", "")),
+            language=str(args.get("language", "hi")),
+            last_member_code=args.get("last_member_code"),
+        )
+        return {
+            "answer": res["answer"],
+            "source": res["source"],
+            "focus_member_code": res.get("focus_member_code", ""),
+            "highlight_path": res.get("highlight_path", []),
+            "agent_trace": res.get("agent_trace", []),
+        }
+    raise ValueError(f"Unknown MCP tool: {name}")
+
+
+def _step_label_hi(step: str) -> str:
+    return {
+        "son": "पुत्र",
+        "daughter": "पुत्री",
+        "kids": "संतान",
+        "brother": "भाई",
+        "sister": "बहन",
+        "dada": "दादाजी",
+        "nana": "नानाजी",
+        "pardada": "परदादाजी",
+        "father": "पिताजी",
+        "mother": "माताजी",
+        "paternal_uncle": "चाचा/ताऊजी",
+        "paternal_aunt": "बुआजी",
+        "mama": "मामाजी",
+        "mausi": "मौसीजी",
+        "pota": "पोते",
+        "poti": "पोती",
+        "bhanja": "भांजे",
+        "bhanji": "भांजी",
+        "bhatija": "भतीजे",
+        "bhatiji": "भतीजी",
+    }.get(step, step)
+
+
+def _split_n_level_clauses(q_norm: str) -> list[str]:
+    """Split a compound N-level question into sequential sub-clauses while keeping sibling pairs intact."""
+    raw = [c.strip() for c in re.split(r"\s*(?:[,;।?]|\b(?:aur|and|tatha|phir)\b|और|तथा|एवं|फिर)\s*", q_norm) if c.strip()]
+    if len(raw) <= 1:
+        return raw
+    merged: list[str] = [raw[0]]
+    for seg in raw[1:]:
+        words = [w for w in re.findall(r"[\w\u0900-\u097f]+", seg) if w]
+        has_pronoun_or_attr = bool(
+            re.search(
+                r"\b(?:unke|unka|unki|unhe|inke|inka|inki|inhe|their|naam|name|wife|patni|husband|pati|mobile|phone|number|dob|city|kitne|kitni|batao|bachche|kids|pote|poti|father|mother)\b|उनके|उनका|उनकी|इनके|इनका|इनकी|नाम|पत्नी|पति|मोबाइल|नंबर|जन्म|कितने|कितनी|बताओ|बच्चे|संतान|पोते|पोती",
+                seg,
+            )
+        )
+        # Keep simple sibling noun phrases together (e.g. 'bete aur betiyan hai')
+        if len(words) <= 2 and not has_pronoun_or_attr and not any(k in merged[-1] for k in ("hai", "hain", "है", "हैं", "batao", "बताओ", "kitne", "कितने")):
+            merged[-1] = f"{merged[-1]} {seg}".strip()
+        else:
+            merged.append(seg)
+    return merged
+
+
+def _run_n_level_agentic_query(
+    question: str,
+    language: str,
+    members: list[dict[str, Any]],
+    last_member_code: str | None = None,
+    history: list[dict[str, str]] | None = None,
+    user_id: str = "guest",
+) -> tuple[str, list[str], list[dict[str, Any]]] | None:
+    """Decompose and execute N-level compound kinship/attribute queries using MCP graph tools."""
+    q_norm = _normalize_hinglish_typos(question)
+    clauses = _split_n_level_clauses(q_norm)
+    if len(clauses) < 2:
+        return None
+
+    mentioned = _resolve_session_member(
+        question, members, last_member_code=last_member_code, history=history, user_id=user_id
+    )
+    if not mentioned:
+        return None
+
+    is_hi = language in ("hi", "raj", "mwr")
+    root = mentioned[0]
+    by_code = {m["member_code"]: m for m in members}
+    cursor: list[dict[str, Any]] = [root]
+    highlight_codes: list[str] = [root["member_code"]]
+    trace: list[dict[str, Any]] = [{"tool": "resolve_person", "args": {"query": question[:60]}, "codes": [root["member_code"]]}]
+    parts: list[str] = []
+    last_listed_names = False
+    made_tool_progress = False
+
+    for c_idx, clause in enumerate(clauses):
+        # 1) Extract traversal steps in clause (ignore 'spouse' here because spouse is an attribute)
+        raw_steps = [_KIN_STEP_MAP[m.group(1).lower()] for m in _KIN_STEP_RE.finditer(clause) if m.group(1).lower() in _KIN_STEP_MAP]
+        trav_steps = [s for s in raw_steps if s in _TRAVERSAL_STEPS]
+        # Combine 'son' + 'daughter' in same clause into 'kids'
+        if "son" in trav_steps and "daughter" in trav_steps:
+            trav_steps = ["kids"] + [s for s in trav_steps if s not in ("son", "daughter")]
+        # Collapse duplicate consecutive steps
+        dedup_steps: list[str] = []
+        for s in trav_steps:
+            if not dedup_steps or dedup_steps[-1] != s:
+                dedup_steps.append(s)
+
+        # 2) Detect attribute requests in clause (supports Hindi singular + plural forms like पत्नियों)
+        attr_fields: list[str] = []
+        if re.search(r"\b(?:wife|wives|patni|patniyon|patniya|biwi|husband|husbands|pati|spouse)\b|पत्नी|पत्नि|पति|जीवनसाथी", clause):
+            attr_fields.append("spouse")
+        if re.search(r"\b(?:sasur|saas|inlaws?)\b|ससुर|सास", clause):
+            attr_fields.append("inlaws")
+        if re.search(r"\b(?:mobile|phone|number|contact)\b|मोबाइल|नंबर|फोन", clause):
+            attr_fields.append("mobile")
+        if re.search(r"\b(?:dob|birth|birthday|janam|janamdin)\b|जन्म|जन्मदिन", clause):
+            attr_fields.append("dob")
+        if re.search(r"\b(?:city|village|place)\b|शहर|गांव", clause):
+            attr_fields.append("city")
+        if re.search(r"\b(?:occupation|job|business|work|vyavsay)\b|व्यवसाय|काम", clause):
+            attr_fields.append("occupation")
+        if re.search(r"\b(?:generation|peedhi|pidhi)\b|पीढ़ी", clause):
+            attr_fields.append("generation")
+        asks_name_only = bool(re.search(r"\b(?:naam|name|names|kaun|kon)\b|नाम|कौन", clause)) and not dedup_steps and not attr_fields
+
+        if not dedup_steps and not attr_fields and not asks_name_only:
+            continue
+
+        # Execute traversal hops across active cursor
+        if dedup_steps:
+            prev_len = len(cursor)
+            for st_idx, st in enumerate(dedup_steps):
+                res = mcp_traverse_kinship([x["member_code"] for x in cursor], st, language=language)
+                trace.append({"tool": "traverse_kinship", "args": {"step": st, "from_count": len(cursor)}, "out_count": res["count"], "codes": res["member_codes"]})
+                new_cursor = [by_code[c] for c in res["member_codes"] if c in by_code]
+                is_final_hop = st_idx == len(dedup_steps) - 1
+                if is_final_hop:
+                    subj_name = _clean_name(cursor[0], language) if len(cursor) == 1 else ""
+                    lbl_hi = _step_label_hi(st)
+                    if res["count"] == 0:
+                        txt = f"{subj_name + ' के ' if subj_name else ''}कोई {lbl_hi} नहीं है (0)।" if is_hi else f"0 {st} found."
+                    elif prev_len > 1 and any(len(g["targets"]) > 0 for g in res["grouped"]):
+                        grp_txts = [
+                            f"{g['from_name']} ({', '.join(t['name'] for t in g['targets'])})"
+                            for g in res["grouped"]
+                            if g["targets"]
+                        ]
+                        txt = f"{lbl_hi} ({res['count']}): " + ", ".join(grp_txts) + "।"
+                    else:
+                        names_str = ", ".join(res["names"])
+                        if is_hi:
+                            txt = f"{subj_name + ' के ' if subj_name else ''}{res['count']} {lbl_hi} हैं: {names_str}।"
+                        else:
+                            txt = f"{subj_name + ': ' if subj_name else ''}{res['count']} {st}: {names_str}."
+                    parts.append(txt)
+                    last_listed_names = res["count"] > 0
+                cursor = new_cursor
+                highlight_codes.extend(res["member_codes"][:8])
+                made_tool_progress = True
+                if not cursor:
+                    break
+
+        elif asks_name_only and cursor:
+            if not last_listed_names:
+                parts.append(", ".join(_clean_name(x, language) for x in cursor) + ("।" if is_hi else "."))
+                last_listed_names = True
+            made_tool_progress = True
+
+        # Extract requested attributes for every member in active cursor
+        if attr_fields and cursor:
+            attr_res = mcp_extract_attributes([x["member_code"] for x in cursor], attr_fields, language=language)
+            trace.append({"tool": "extract_member_attributes", "args": {"fields": attr_fields, "count": len(cursor)}, "items": attr_res["items"]})
+            for fld in attr_fields:
+                pairs = []
+                for it in attr_res["items"]:
+                    val = it.get(fld) or ("दर्ज नहीं" if is_hi else "N/A")
+                    pairs.append(f"{it['name']} ({val})")
+                if len(attr_res["items"]) == 1:
+                    it0 = attr_res["items"][0]
+                    val0 = it0.get(fld) or ("दर्ज नहीं" if is_hi else "N/A")
+                    fld_lbl = {"spouse": "पत्नी" if it0.get("gender", "Male") == "Male" else "पति", "mobile": "मोबाइल नंबर", "dob": "जन्म तिथि", "city": "शहर", "occupation": "व्यवसाय", "generation": "पीढ़ी", "inlaws": "ससुराल"}.get(fld, fld)
+                    parts.append(f"{it0['name']} के {fld_lbl} {val0} हैं।" if is_hi else f"{it0['name']} {fld}: {val0}.")
+                else:
+                    fld_lbl = {"spouse": "जीवनसाथी", "mobile": "मोबाइल नंबर", "dob": "जन्म तिथि", "city": "शहर", "occupation": "व्यवसाय", "generation": "पीढ़ी", "inlaws": "ससुराल"}.get(fld, fld)
+                    if fld == "spouse":
+                        genders = {it.get("gender", "Male") for it in attr_res["items"]}
+                        if genders == {"Male"}:
+                            fld_lbl = "पत्नी" if is_hi else "Wife"
+                        elif genders == {"Female"}:
+                            fld_lbl = "पति" if is_hi else "Husband"
+                    parts.append(f"{fld_lbl}: " + ", ".join(pairs) + ("।" if is_hi else "."))
+            last_listed_names = False
+            made_tool_progress = True
+
+    if not made_tool_progress or not parts or len(trace) <= 1:
+        return None
+    uniq_hl = list(dict.fromkeys(highlight_codes))
+    return " ".join(parts).strip(), uniq_hl, trace
+
+
+def _answer_indian_kinship_question(
+    question: str,
+    language: str,
+    members: list[dict[str, Any]],
+    last_member_code: str | None = None,
+    history: list[dict[str, str]] | None = None,
+    user_id: str = "guest",
+) -> tuple[str, list[str]] | None:
+    """Deterministically answer Indian kinship, 2-member rishta, multi-hop chains, & attribute queries."""
+    q = _normalize_hinglish_typos(question)
+    mentioned = _resolve_session_member(
+        question, members, last_member_code=last_member_code, history=history, user_id=user_id
+    )
+    if not mentioned:
+        rule_ans = _answer_general_hindi_kinship_rule(q, language)
+        if rule_ans:
+            return rule_ans, []
+        return None
+
+    # 0) Two-member relationship question in Hindi / Hinglish / English
+    if len(mentioned) >= 2 and (
+        any(k in q for k in ("rishta", "relation", "related", "connect", "path", "kadi", "lagta", "lagti", "lagte", "लगता", "लगती", "लगते", "रिश्ता", "रिश्ते", "संबंध", "कौन", "क्या"))
+        or re.search(r"\b(aur|and|to|se)\b|और|से|↔", q)
+    ):
+        a, b = mentioned[0], mentioned[1]
+        try:
+            rel = db.compute_relation_path(a["member_code"], b["member_code"], language=language)
+            return rel["summary"], rel.get("path_codes", [])
+        except Exception:
+            pass
+
+    m = mentioned[0]
+    chain_ans = _resolve_kinship_chain(q, m, members, language)
+    if chain_ans:
+        return chain_ans
+    kin = _compute_kinship_map(m, members)
+    name = _clean_name(m, language)
+    is_hi = language in ("hi", "raj", "mwr")
+
+    def _join(lst: list[dict[str, Any]]) -> str:
+        return ", ".join(_clean_name(x, language) for x in lst)
+
+    def _has(en_words: tuple[str, ...], hi_words: tuple[str, ...] = ()) -> bool:
+        if en_words and re.search(rf"\b(?:{'|'.join(re.escape(w) for w in en_words)})\b", q):
+            return True
+        return bool(hi_words and any(w in q for w in hi_words))
+
+    def _count_reply(count_hi: str, count_hg: str, count_en: str, lst: list[dict[str, Any]], label_hi: str, label_hg: str, label_en: str) -> str:
+        names = _join(lst)
+        n = len(lst)
+        if is_hi:
+            return f"{name} के {n} {label_hi} हैं: {names}।" if n else f"{name} के कोई {label_hi} नहीं है (0)।"
+        if language == "hinglish":
+            return f"{name} ke {n} {label_hg} hain: {names}." if n else f"{name} ke abhi koi {label_hg} nahi hain (0)."
+        return f"{name} has {n} {label_en}: {names}." if n else f"{name} has 0 {label_en}."
+
+    # 1) Great-grandfather (Pardada)
+    if _has(("pardada", "pardadaji", "great grandfather"), ("परदादा",)):
+        ggp = kin["great_grandparent"]
+        if ggp:
+            gn = _clean_name(ggp, language)
+            ans = f"{name} के परदादाजी {gn} हैं।" if is_hi else (f"{name} ke Pardada Ji {gn} hain." if language == "hinglish" else f"{name}'s great-grandfather is {gn}.")
+            return ans, [m["member_code"], ggp["member_code"]]
+        ans = f"{name} के परदादाजी बही में दर्ज नहीं हैं।" if is_hi else f"No great-grandfather is recorded above {name}."
+        return ans, [m["member_code"]]
+
+    # 2) Grandfather / Grandmother (Dada, Dadi, Nana, Nani)
+    wants_dada = _has(("dada", "dadaji", "grandfather"), ("दादा", "दादाजी"))
+    wants_dadi = _has(("dadi", "dadiji", "grandmother"), ("दादी", "दादीजी"))
+    wants_nana = _has(("nana", "nanaji"), ("नाना", "नानाजी"))
+    wants_nani = _has(("nani", "naniji"), ("नानी", "नानीजी"))
+    if wants_dada or wants_dadi or wants_nana or wants_nani:
+        gp = kin["grandparent"]
+        p = kin["parent"]
+        if not gp:
+            ans = f"{name} प्रारंभिक पीढ़ी में हैं, इसलिए दादाजी/नानाजी दर्ज नहीं हैं।" if is_hi else f"{name} is at the top generation, so no grandfather is recorded."
+            return ans, [m["member_code"]]
+        gp_name = _clean_name(gp, language)
+        p_name = _clean_name(p, language) if p else ""
+        is_maternal = p and p.get("gender") == "Female"
+        if is_maternal or wants_nana or wants_nani:
+            ans = (
+                f"{name} के नानाजी (माता {p_name} की तरफ से) {gp_name} हैं।"
+                if is_hi
+                else (f"{name} ke Nanaji (maternal side) {gp_name} hain." if language == "hinglish" else f"{name}'s maternal grandfather side connects to {gp_name}.")
+            )
+            return ans, [m["member_code"]] + ([p["member_code"]] if p else []) + [gp["member_code"]]
+
+        dadi = (gp.get("spouse_name_hi") if is_hi else gp.get("spouse_name")) or gp.get("spouse_name") or ""
+        if wants_dadi and not wants_dada:
+            ans = (
+                f"{name} की दादीजी {dadi} हैं।"
+                if (is_hi and dadi)
+                else (f"{name} ki Dadi Ji {dadi} hain." if (language == "hinglish" and dadi) else (f"{name}'s grandmother is {dadi}." if dadi else f"{name} की दादीजी का नाम अलग से दर्ज नहीं है (दादाजी: {gp_name})।"))
+            )
+        elif wants_dada and not wants_dadi:
+            ans = f"{name} के दादाजी {gp_name} हैं।" if is_hi else (f"{name} ke Dada Ji {gp_name} hain." if language == "hinglish" else f"{name}'s grandfather (Dada Ji) is {gp_name}.")
+        else:
+            dadi_part = (f" और दादीजी {dadi}" if is_hi else f" / Dadi Ji: {dadi}") if dadi else ""
+            ans = f"{name} के दादाजी {gp_name}{dadi_part} हैं।" if is_hi else f"{name}'s Dada Ji is {gp_name}{dadi_part}."
+        return ans, [m["member_code"]] + ([p["member_code"]] if p else []) + [gp["member_code"]]
+
+    # 3) Grandchildren (Pote vs Poti vs Naati/Dhevta vs General)
+    wants_pote = _has(("pote", "potte", "pota", "poton", "potto", "grandson", "grandsons"), ("पोते", "पोता", "पोतों"))
+    wants_poti = _has(("poti", "potiyan", "potiyo", "granddaughter", "granddaughters"), ("पोती", "पोतियाँ"))
+    wants_naati = _has(("naati", "nati", "naatin", "natin", "dhevta", "dhevti", "dohta", "dohti"), ("नाती", "नातिन", "धेवता", "धेवती", "दोहिता", "दोहिती"))
+    wants_all_gc = _has(("grandchildren", "grandkids"), ())
+    if wants_pote or wants_poti or wants_naati or wants_all_gc:
+        pote, poti, dh, dht = kin["pote"], kin["poti"], kin["dhevta"], kin["dhevti"]
+        if wants_pote and not (wants_poti or wants_naati or wants_all_gc):
+            return _count_reply("", "", "", pote, "पोते", "pote", "grandsons"), [m["member_code"]] + [x["member_code"] for x in pote[:6]]
+        if wants_poti and not (wants_pote or wants_naati or wants_all_gc):
+            return _count_reply("", "", "", poti, "पोती", "poti", "granddaughters"), [m["member_code"]] + [x["member_code"] for x in poti[:6]]
+        if wants_naati and not (wants_pote or wants_poti or wants_all_gc):
+            all_dh = dh + dht
+            return _count_reply("", "", "", all_dh, "नाती/धेवते", "naati/dhevte", "maternal grandchildren"), [m["member_code"]] + [x["member_code"] for x in all_dh[:6]]
+        all_gc = kin["all_grandchildren"]
+        ans = f"{name} के कुल {len(all_gc)} पोते-पोती/नाती हैं: {_join(all_gc) or 'कोई नहीं'}।" if is_hi else f"{name} has {len(all_gc)} grandchildren: {_join(all_gc) or 'none'}."
+        return ans, [m["member_code"]] + [x["member_code"] for x in all_gc[:6]]
+
+    # 4) Sister's kids (Bhanji vs Bhanja) & Brother's kids (Bhatija vs Bhatiji)
+    wants_bhanji = _has(("bhanji", "bhanjiya", "bhanjiyan"), ("भांजी", "भांजियाँ"))
+    wants_bhanja = _has(("bhanja", "bhanje"), ("भांजा", "भांजे"))
+    wants_bhatija = _has(("bhatija", "bhatije"), ("भतीजा", "भतीजे"))
+    wants_bhatiji = _has(("bhatiji", "bhatijiya"), ("भतीजी",))
+    wants_niece_nephew = _has(("niece", "nieces", "nephew", "nephews"), ())
+    if wants_bhanji or wants_bhanja or wants_bhatija or wants_bhatiji or wants_niece_nephew:
+        bj, bji = kin["bhanja"], kin["bhanji"]
+        bt, bti = kin["bhatija"], kin["bhatiji"]
+        if wants_bhanji and not (wants_bhanja or wants_bhatija or wants_bhatiji):
+            return _count_reply("", "", "", bji, "भांजी", "bhanji", "bhanji (sister's daughters)"), [m["member_code"]] + [x["member_code"] for x in bji[:6]]
+        if wants_bhanja and not (wants_bhanji or wants_bhatija or wants_bhatiji):
+            return _count_reply("", "", "", bj, "भांजे", "bhanje", "bhanja (sister's sons)"), [m["member_code"]] + [x["member_code"] for x in bj[:6]]
+        if wants_bhatija and not (wants_bhatiji or wants_bhanja or wants_bhanji):
+            return _count_reply("", "", "", bt, "भतीजे", "bhatije", "bhatija (brother's sons)"), [m["member_code"]] + [x["member_code"] for x in bt[:6]]
+        if wants_bhatiji and not (wants_bhatija or wants_bhanja or wants_bhanji):
+            return _count_reply("", "", "", bti, "भतीजी", "bhatiji", "bhatiji (brother's daughters)"), [m["member_code"]] + [x["member_code"] for x in bti[:6]]
+        if wants_bhanji and wants_bhanja:
+            comb = bji + bj
+            ans = f"{name} के {len(bj)} भांजे ({_join(bj) or '0'}) और {len(bji)} भांजी ({_join(bji) or '0'}) हैं।" if is_hi else f"{name} has {len(bj)} bhanja and {len(bji)} bhanji."
+            return ans, [m["member_code"]] + [x["member_code"] for x in comb[:6]]
+        comb = bt + bti + bj + bji
+        ans = f"{name} के {len(bt)} भतीजे, {len(bti)} भतीजी, {len(bj)} भांजे व {len(bji)} भांजी हैं: {_join(comb) or 'कोई नहीं'}।" if is_hi else f"{name}: {len(bt)} bhatija, {len(bti)} bhatiji, {len(bj)} bhanja, {len(bji)} bhanji."
+        return ans, [m["member_code"]] + [x["member_code"] for x in comb[:6]]
+
+    # 5) Children (Son vs Daughter vs All Kids)
+    wants_son = _has(("son", "sons", "beta", "bete", "beto", "putra", "ladka", "ladke"), ("बेटा", "बेटे", "पुत्र", "लड़का"))
+    wants_daughter = _has(("daughter", "daughters", "beti", "betiyan", "betiyo", "putri", "ladki"), ("बेटी", "बेटियाँ", "बेटियां", "पुत्री", "लड़की"))
+    wants_all_kids = _has(("children", "kids", "bachche", "bache", "santaan", "santan", "aulad"), ("बच्चे", "संतान", "औलाद"))
+    if wants_son or wants_daughter or wants_all_kids:
+        sons, daughters = kin["sons"], kin["daughters"]
+        if wants_son and not (wants_daughter or wants_all_kids):
+            return _count_reply("", "", "", sons, "पुत्र", "bete (son)", "son(s)"), [m["member_code"]] + [x["member_code"] for x in sons[:6]]
+        if wants_daughter and not (wants_son or wants_all_kids):
+            return _count_reply("", "", "", daughters, "पुत्री", "beti (daughter)", "daughter(s)"), [m["member_code"]] + [x["member_code"] for x in daughters[:6]]
+        kids = kin["kids"]
+        if not kids:
+            ans = f"{name} की कोई संतान बही में दर्ज नहीं है (0)।" if is_hi else f"{name} has 0 children recorded."
+            return ans, [m["member_code"]]
+        ans = (
+            f"{name} के {len(sons)} पुत्र ({_join(sons) or '0'}) और {len(daughters)} पुत्री ({_join(daughters) or '0'}) हैं।"
+            if is_hi
+            else (f"{name} ke {len(sons)} bete ({_join(sons) or '0'}) aur {len(daughters)} beti ({_join(daughters) or '0'}) hain." if language == "hinglish" else f"{name} has {len(sons)} son(s) ({_join(sons) or '0'}) and {len(daughters)} daughter(s) ({_join(daughters) or '0'}).")
+        )
+        return ans, [m["member_code"]] + [x["member_code"] for x in kids[:6]]
+
+    # 6) Siblings (Bhai vs Behen) & Uncles / Aunts (Chacha/Tau vs Bua vs Mama/Mausi)
+    wants_bro = _has(("bhai", "bhaiya", "bhayia", "bhaia", "brother", "brothers", "bro"), ("भाई", "भैया"))
+    wants_sis = _has(("behen", "behan", "sister", "sisters", "didi"), ("बहन", "बहनें", "दीदी"))
+    wants_sib = _has(("siblings",), ())
+    if wants_bro or wants_sis or wants_sib:
+        br, sis = kin["brothers"], kin["sisters"]
+        if wants_bro and not (wants_sis or wants_sib):
+            return _count_reply("", "", "", br, "भाई", "bhai", "brother(s)"), [m["member_code"]] + [x["member_code"] for x in br[:6]]
+        if wants_sis and not (wants_bro or wants_sib):
+            return _count_reply("", "", "", sis, "बहन", "behen", "sister(s)"), [m["member_code"]] + [x["member_code"] for x in sis[:6]]
+        ans = f"{name} के {len(br)} भाई ({_join(br) or '0'}) और {len(sis)} बहन ({_join(sis) or '0'}) हैं।" if is_hi else f"{name} has {len(br)} brother(s) ({_join(br) or '0'}) and {len(sis)} sister(s) ({_join(sis) or '0'})."
+        return ans, [m["member_code"]] + [x["member_code"] for x in (br + sis)[:6]]
+
+    if _has(("chacha", "tau", "bua", "uncle", "aunt", "mama", "mausi", "masi"), ("चाचा", "ताऊ", "बुआ", "मामा", "मौसी")):
+        wants_mama = _has(("mama", "mamaji"), ("मामा",))
+        wants_mausi = _has(("mausi", "masi"), ("मौसी",))
+        if wants_mama or wants_mausi:
+            p = kin["parent"]
+            if p and p.get("gender") == "Female":
+                mamas, mausis = kin["uncles"], kin["aunts"]
+                if wants_mama and not wants_mausi:
+                    return _count_reply("", "", "", mamas, "मामाजी", "mamaji", "maternal uncles (Mama)"), [m["member_code"]] + [x["member_code"] for x in mamas[:6]]
+                if wants_mausi and not wants_mama:
+                    return _count_reply("", "", "", mausis, "मौसीजी", "mausiji", "maternal aunts (Mausi)"), [m["member_code"]] + [x["member_code"] for x in mausis[:6]]
+            ans = f"बही में {name} के मामा/मौसी पक्ष का अलग विवरण दर्ज नहीं है।" if is_hi else f"Maternal uncle/aunt details are not recorded for {name} in the lineage ledger."
+            return ans, [m["member_code"]]
+        unc, aunt = kin["uncles"], kin["aunts"]
+        wants_bua = _has(("bua", "aunt"), ("बुआ",))
+        wants_chacha = _has(("chacha", "tau", "uncle"), ("चाचा", "ताऊ"))
+        if wants_chacha and not wants_bua:
+            return _count_reply("", "", "", unc, "चाचा/ताऊ", "chacha/tau", "uncles"), [m["member_code"]] + [x["member_code"] for x in unc[:6]]
+        if wants_bua and not wants_chacha:
+            return _count_reply("", "", "", aunt, "बुआ", "bua", "aunts"), [m["member_code"]] + [x["member_code"] for x in aunt[:6]]
+        ans = f"{name} के चाचा/ताऊ: {_join(unc) or 'कोई नहीं'} व बुआ: {_join(aunt) or 'कोई नहीं'}।" if is_hi else f"{name}'s uncles: {_join(unc) or 'none'}, aunts: {_join(aunt) or 'none'}."
+        return ans, [m["member_code"]] + [x["member_code"] for x in (unc + aunt)[:6]]
+
+    # 7) Spouse & In-Laws (handles both direct members and queries asked about a spouse like 'सिंड्रेला के ससुर जी')
+    wants_sasur = _has(("sasur", "sasurji", "father in law"), ("ससुर",))
+    wants_saas = _has(("saas", "saasji", "mother in law"), ("सास",))
+    wants_inlaws = wants_sasur or wants_saas or _has(("inlaw", "inlaws"), ())
+    wants_spouse = _has(("wife", "patni", "biwi", "dharmpatni", "gharwali", "ardhangini", "shohar", "husband", "pati", "spouse", "mrs"), ("पत्नी", "धर्मपत्नी", "पति", "जीवनसाथी"))
+    if wants_inlaws or wants_spouse:
+        p = kin["parent"]
+        if wants_inlaws:
+            if m.get("_matched_via_spouse"):
+                sf = ((m.get("father_name_hi") if is_hi else m.get("father_name")) or m.get("father_name") or "")
+                p_sp = ((p.get("spouse_name_hi") if is_hi else p.get("spouse_name")) or p.get("spouse_name") or "") if (p and (p.get("gender") or "Male") == "Male") else ""
+                sm = (_clean_name(p, language) if (p and p.get("gender") == "Female") else "") or p_sp or m.get("mother_name") or ""
+            else:
+                sf = m.get("spouse_father_name") or ""
+                sm = m.get("spouse_mother_name") or ""
+
+            if wants_sasur and not wants_saas:
+                ans = (f"{name} के ससुर जी {sf} हैं।" if sf else f"{name} के ससुर जी का नाम बही में दर्ज नहीं है।") if is_hi else (f"{name}'s father-in-law (Sasur Ji) is {sf}." if sf else f"Father-in-law is not recorded for {name}.")
+            elif wants_saas and not wants_sasur:
+                ans = (f"{name} की सास जी {sm} हैं।" if sm else f"{name} की सास जी का नाम बही में दर्ज नहीं है।") if is_hi else (f"{name}'s mother-in-law (Saas Ji) is {sm}." if sm else f"Mother-in-law is not recorded for {name}.")
+            elif not (sf or sm):
+                ans = f"{name} के ससुर/सास का विवरण बही में दर्ज नहीं है।" if is_hi else f"No in-law names are recorded for {name}."
+            else:
+                parts = ([f"ससुर जी: {sf}"] if sf else []) + ([f"सास जी: {sm}"] if sm else [])
+                ans = f"{name} के {', '.join(parts)} हैं।" if is_hi else f"{name}'s spouse parents — Father: {sf or '-'}, Mother: {sm or '-'}."
+            return ans, [m["member_code"]] + ([p["member_code"]] if (p and m.get("_matched_via_spouse")) else [])
+
+        if m.get("_matched_via_spouse"):
+            sp = ((m.get("member_name_hi") if is_hi else m.get("member_name")) or m["member_name"]).split("(")[0].strip()
+            sp_en = m["member_name"].split("(")[0].strip()
+            role_hi = "पति" if (m.get("gender") or "Male") == "Male" else "पत्नी"
+            role_en = "husband" if (m.get("gender") or "Male") == "Male" else "wife"
+        else:
+            sp = (m.get("spouse_name_hi") if is_hi else m.get("spouse_name")) or m.get("spouse_name") or ""
+            sp_en = m.get("spouse_name") or sp
+            role_hi = "पति" if (m.get("gender") == "Female" or _has(("husband", "pati", "shohar"), ("पति",))) else "पत्नी"
+            role_en = "husband" if m.get("gender") == "Female" else "wife"
+        if sp:
+            if is_hi:
+                ans = f"{name} की {role_hi} {sp} हैं।" if role_hi == "पत्नी" else f"{name} के {role_hi} {sp} हैं।"
+            elif language == "hinglish":
+                ans = f"{name} ke {role_en} ka naam {sp_en} hai." if role_en == "husband" else f"{name} ki {role_en} ka naam {sp_en} hai."
+            else:
+                ans = f"{name}'s {role_en} is {sp_en}."
+        else:
+            ans = f"{name} के जीवनसाथी का विवरण बही में दर्ज नहीं है।" if is_hi else f"No spouse is recorded for {name}."
+        return ans, [m["member_code"]]
+
+    # 8) Father / Mother (resolve female parent -> mother_name -> male parent's spouse)
+    wants_father = _has(("pita", "pitaji", "father", "baap", "papa"), ("पिता", "पिताजी"))
+    wants_mother = _has(("mother", "mata", "maa", "mummy"), ("माता", "माँ"))
+    if wants_father or wants_mother:
+        p = kin["parent"]
+        f_txt = (m.get("father_name_hi") if is_hi else m.get("father_name")) or m.get("father_name") or "मूल पुरुष"
+        parent_spouse = ((p.get("spouse_name_hi") if is_hi else p.get("spouse_name")) or p.get("spouse_name") or "") if (p and (p.get("gender") or "Male") == "Male") else ""
+        m_txt = (_clean_name(p, language) if (p and p.get("gender") == "Female") else "") or parent_spouse or m.get("mother_name") or ""
+        if wants_mother and not wants_father:
+            ans = (f"{name} की माता {m_txt} हैं।" if m_txt else f"{name} की माता का नाम बही में दर्ज नहीं है (पिता: {f_txt})।") if is_hi else (f"{name}'s mother is {m_txt}." if m_txt else f"Mother's name is not recorded for {name} (Father: {f_txt}).")
+        elif wants_father and not wants_mother:
+            ans = f"{name} के पिता {f_txt} हैं।" if is_hi else (f"{name} ke pitaji {m.get('father_name') or f_txt} hain." if language == "hinglish" else f"{name}'s father is {m.get('father_name') or f_txt}.")
+        else:
+            ans = f"{name} के पिता {f_txt}" + (f" व माता {m_txt}" if m_txt else "") + " हैं।" if is_hi else f"{name}'s father is {m.get('father_name') or f_txt}" + (f" and mother is {m_txt}" if m_txt else "") + "."
+        return ans, [m["member_code"]] + ([p["member_code"]] if p else [])
+
+    # 9) Single-field attributes (DOB, Mobile, City, Occupation, Generation, Lineage)
+    if _has(("dob", "birth", "birthday", "janam", "janamdin"), ("जन्म", "जन्मदिन", "जन्मतिथि", "बर्थडे")):
+        dob = m.get("date_of_birth") or ""
+        ans = (f"{name} की जन्म तिथि (DOB) {dob} है।" if dob else f"{name} की जन्म तिथि दर्ज नहीं है।") if is_hi else (f"{name}'s Date of Birth is {dob}." if dob else f"DOB is not recorded for {name}.")
+        return ans, [m["member_code"]]
+
+    if _has(("mobile", "phone", "number", "contact", "call", "whatsapp"), ("मोबाइल", "नंबर", "फोन")):
+        mob = m.get("mobile_number") or ""
+        ans = (f"{name} का मोबाइल नंबर {mob} है।" if mob else f"{name} का मोबाइल नंबर दर्ज नहीं है।") if is_hi else (f"{name} ka mobile number {mob} hai." if language == "hinglish" else f"{name}'s mobile number is {mob}.")
+        return ans, [m["member_code"]]
+
+    if _has(("city", "kahan", "kaha", "address", "rehte", "place", "village", "location"), ("शहर", "कहाँ", "कहां", "निवास", "गांव")):
+        city = m.get("current_city") or m.get("map_place_name") or ""
+        ans = (f"{name} वर्तमान में {city} से संबंधित हैं।" if city else f"{name} का शहर बही में दर्ज नहीं है।") if is_hi else f"{name}'s city/place is {city or 'not recorded'}."
+        return ans, [m["member_code"]]
+
+    if _has(("occupation", "job", "business", "work", "kaam", "vyavsay"), ("व्यवसाय", "काम")):
+        occ = m.get("occupation") or ""
+        ans = (f"{name} का व्यवसाय/कार्य: {occ}।" if occ else f"{name} का व्यवसाय दर्ज नहीं है।") if is_hi else f"{name}'s occupation is {occ or 'not recorded'}."
+        return ans, [m["member_code"]]
+
+    if _has(("generation", "peedhi", "pidhi"), ("पीढ़ी",)):
+        gt = m.get("generation_title") or f"Gen {m.get('generation', '')}"
+        ans = f"{name} छाबड़ा परिवार की {gt} में हैं।" if is_hi else f"{name} belongs to {gt}."
+        return ans, [m["member_code"]]
+
+    if _has(("lineage", "vanshavali", "vanshawali"), ("वंशावली",)):
+        lp = (m.get("lineage_path_hi") if is_hi else m.get("lineage_path")) or m.get("lineage_path") or ""
+        ans = f"{name} का वंशावली क्रम: {lp}।" if is_hi else f"{name}'s lineage path: {lp}."
+        return ans, [m["member_code"]]
+
+    return None
 
 
 def _detect_focus_member(text: str, members: list[dict[str, Any]]) -> dict[str, Any] | None:
@@ -190,14 +1360,68 @@ def _deterministic_fallback_answer(
     language: str,
     members: list[dict[str, Any]],
     mem_ctx: dict[str, Any] | None = None,
+    last_member_code: str | None = None,
+    history: list[dict[str, str]] | None = None,
+    user_id: str = "guest",
 ) -> tuple[str, list[str]]:
-    """Provide a smart, conversational, database-backed answer in Hindi, English, or Hinglish."""
-    q = (question or "").lower().strip()
-    mentioned = _detect_mentioned_members(question, members)
+    """Provide a smart, conversational Rao Bhat (BhatJi) answer in Hindi, Rajasthani, Marwadi, Hinglish, or English."""
+    q = _normalize_hinglish_typos(question)
+    mentioned = _resolve_session_member(
+        question, members, last_member_code=last_member_code, history=history, user_id=user_id
+    )
     highlight_path: list[str] = []
 
+    # 0) Kuldevi / Oral Mata / Harsoli village / family cities / Bhat tradition questions
+    if any(k in q for k in ("harsoli", "hometown", "home town", "village", "gaav", "gaon", "gaam", "kahan", "rehte", "rehta", "city", "cities", "settled", "kishangarh", "bhilwara", "baran", "silwasa", "silvassa", "pali", "sahledipura", "pachewar", "हरसोली", "गांव", "गाँव", "कहाँ", "कहां", "निवास", "शहर")) and not mentioned:
+        if language in ("hi", "raj", "mwr"):
+            return (
+                "छाबड़ा जैन परिवार का मूल ग्राम (Home Town) हरसोली (Harsoli, राजस्थान) है। "
+                "आगे चलकर परिवार के सदस्य किशनगढ़, जयपुर, भीलवाड़ा, बारां, सिलवासा (Silwasa), पाली, सहलेदीपुरा व पचेवर आदि शहरों में बस गए हैं।",
+                ["CHB-01"],
+            )
+        if language == "hinglish":
+            return (
+                "Chhabra family ka home town village Harsoli (Rajasthan) hai! Baad mein family members Kishangarh, Jaipur, Bhilwara, Baran, Silwasa (Silvassa), Pali, Sahledipura, aur Pachewar jaise cities mein settle hue hain.",
+                ["CHB-01"],
+            )
+        return (
+            "The Chhabra family's hometown village is Harsoli (Rajasthan), from where later generations moved to Kishangarh, Jaipur, Bhilwara, Baran, Silvassa (Silwasa), Pali, Sahledipura, Pachewar, and other cities.",
+            ["CHB-01"],
+        )
+
+    if any(k in q for k in ("oral", "oril", "kuldevi", "ओरल", "ओरिल", "कुलदेवी", "mahaveer", "mahbeer", "महावीर", "bhat", "भाट", "bahi", "बही")):
+        if language == "raj":
+            return (
+                "महावीर भगवान की जय हो! खम्मा घणी सा! ओरल माता (ओरिल देवी) खंडेलवाल दिगंबर जैन समाज के छाबड़ा गोत्र री कुलदेवी हैं। "
+                "हरसोली म्हारो मूल गांव है अर परिवार किशनगढ़, जयपुर, भीलवाड़ा, बारां, सिलवासा, पाली, सहलेदीपुरा, पचेवर में फैल्यो है।",
+                ["CHB-01"],
+            )
+        if language == "mwr":
+            return (
+                "खम्मा घणी सा, महावीर भगवान की जय हो! ओरल माता (ओरिल देवी) खंडेलवाल दिगंबर जैन समाज रा छाबड़ा गोत्र री कुलदेवी छै। "
+                "हरसोली आपरो मूल गांव छै, अर पछे परिवार किशनगढ़, जयपुर, भीलवाड़ा, बारां, सिलवासा, पाली, सहलेदीपुरा, पचेवर शहर में बसियो छै।",
+                ["CHB-01"],
+            )
+        if language == "hi":
+            return (
+                "🙏 महावीर भगवान की जय हो! ओरल माता (ओरिल देवी) खंडेलवाल दिगंबर जैन समाज के छाबड़ा गोत्र की कुलदेवी हैं। "
+                "हमारा मूल ग्राम हरसोली (राजस्थान) है और वर्तमान में परिवार किशनगढ़, जयपुर, भीलवाड़ा, बारां, सिलवासा, पाली, सहलेदीपुरा, पचेवर आदि शहरों में निवास करता है।",
+                ["CHB-01"],
+            )
+        if language == "hinglish":
+            return (
+                "Mahaveer Bhagwan ki Jai Ho! Oral Mata (Oril Devi) Khandelwal Digambar Jain Samaj ke Chhabra Gotra ki Kuldevi hain. "
+                "Hamara hometown village Harsoli (Rajasthan) hai, aur family Kishangarh, Jaipur, Bhilwara, Baran, Silwasa, Pali, Sahledipura, Pachewar cities mein settled hai!",
+                ["CHB-01"],
+            )
+        return (
+            "Mahaveer Bhagwan Ki Jai Ho! Oral Mata (Oril Devi) is the Kuldevi of the Chhabra Gotra (Khandelwal Digambar Jain Samaj). "
+            "The family hails from Harsoli village (Rajasthan) and has branches in Kishangarh, Jaipur, Bhilwara, Baran, Silvassa, Pali, Sahledipura, and Pachewar.",
+            ["CHB-01"],
+        )
+
     # 1) Relationship question between two members
-    if len(mentioned) >= 2 and any(k in q for k in ("rishta", "relation", "related", "connect", "path", "kadi", "लगते", "रिश्ता")):
+    if len(mentioned) >= 2 and any(k in q for k in ("rishta", "relation", "related", "connect", "path", "kadi", "लगते", "रिश्ता", "संबंध")):
         a, b = mentioned[0], mentioned[1]
         try:
             rel = db.compute_relation_path(a["member_code"], b["member_code"], language=language)
@@ -206,82 +1430,99 @@ def _deterministic_fallback_answer(
         except Exception:
             pass
 
-    # 2) Single member lookup (mobile, spouse, father, branch, city)
+    # 1.5) Exact Indian Kinship & Count Engine (Dada, Pote, Bhanji, Bhatija, Children, Chacha, Spouse...)
+    kinship_res = _answer_indian_kinship_question(
+        question, language, members, last_member_code=last_member_code, history=history, user_id=user_id
+    )
+    if kinship_res:
+        return kinship_res
+
+    # 2) Single member summary (only when asked generally about a member, no codes unless needed)
     if mentioned:
         m = mentioned[0]
-        mob = m.get("mobile_number") or "Not saved"
-        wants_phone = any(k in q for k in ("number", "mobile", "phone", "call", "whatsapp", "नंबर", "मोबाइल", "कॉल"))
-        spouse_info = f" (Spouse: {m['spouse_name']})" if m.get("spouse_name") else ""
-        if wants_phone:
-            if language == "hi":
-                return f"{m['member_name']} ({m['member_code']}) का मोबाइल नंबर {mob} है। आप नीचे दिए बटन से सीधे कॉल या WhatsApp कर सकते हैं।", [m["member_code"]]
-            if language == "hinglish":
-                return f"{m['member_name']} ({m['member_code']}) ka mobile number {mob} hai! Aap directly Call ya WhatsApp kar sakte hain.", [m["member_code"]]
-            return f"{m['member_name']}'s ({m['member_code']}) mobile number is {mob}. You can call or message them directly from their card.", [m["member_code"]]
-
-        if language == "hi":
-            spouse_txt = f" जीवनसाथी: {m['spouse_name']}।" if m.get("spouse_name") else ""
+        clean = _clean_name(m, language)
+        spouse_info = f", जीवनसाथी: {m.get('spouse_name_hi') or m['spouse_name']}" if m.get("spouse_name") else ""
+        if language in ("hi", "raj", "mwr"):
+            father_hi = m.get("father_name_hi") or m["father_name"]
             return (
-                f"{m['member_name']} ({m['member_code']}) छाबड़ा परिवार की {m['generation_title']} में हैं। "
-                f"इनके पिता {m['father_name']} हैं, शाखा {m['primary_branch']} है और मोबाइल नंबर {mob} है। "
-                f"वंश क्रम: {m['lineage_path']}।{spouse_txt}"
-            ), [m["member_code"]]
+                f"{clean} छाबड़ा जैन परिवार की {m['generation_title']} में हैं (पिता: {father_hi}{spouse_info})।",
+                [m["member_code"]],
+            )
         if language == "hinglish":
             return (
-                f"{m['member_name']} ({m['member_code']}) Chhabra family ki {m['generation_title']} se hain! "
-                f"Inke pitaji {m['father_name']} hain, branch {m['primary_branch']} hai aur mobile {mob} hai. "
-                f"Lineage: {m['lineage_path']}{spouse_info}."
-            ), [m["member_code"]]
+                f"{m['member_name']} Chhabra Jain family ki {m['generation_title']} mein hain (Father: {m['father_name']}{spouse_info}).",
+                [m["member_code"]],
+            )
         return (
-            f"{m['member_name']} ({m['member_code']}) belongs to {m['generation_title']} in {m['primary_branch']}. "
-            f"Father: {m['father_name']}, Mobile: {mob}. Lineage path: {m['lineage_path']}{spouse_info}."
-        ), [m["member_code"]]
+            f"{m['member_name']} belongs to {m['generation_title']} (Father: {m['father_name']}{spouse_info}).",
+            [m["member_code"]],
+        )
 
-    # 3) Greetings & memory-aware recall
-    if any(k in q for k in ("namaste", "hello", "hi ", "hey", "नमस्ते", "kaise ho", "memory", "history", "activity")):
+    # 3) Greetings
+    if any(k in q for k in ("jinendra", "जिनेन्द्र", "namaste", "hello", "hi ", "hey", "नमस्ते", "khamma", "खम्मा", "kaise ho", "memory", "history")):
+        if language == "raj":
+            return "🙏 जय जिनेन्द्र सा! महावीर भगवान की जय हो! मैं छाबड़ा जैन परिवार रो भाटजी हूँ — किसी भी पूर्वज, रिश्ता, या जन्मदिन शायरी के बारे में पूछो सा!", []
+        if language == "mwr":
+            return "🙏 जय जिनेन्द्र सा, खम्मा घणी! मैं छाबड़ा जैन गोत्र रो बही भाट (भाटजी) हूँ — बही पोथी स्यूं किसो भी सदस्य या रिश्तो पूछ सको छो!", []
         if mem_ctx and mem_ctx.get("greeting"):
             return f"{mem_ctx['greeting']} {mem_ctx.get('icebreaker', '')}".strip(), []
 
-    # 4) Elders / Gen 0-1 / Total count
-    if any(k in q for k in ("elder", "buzurg", "बुजुर्ग", "dadaji", "root", "gen 0", "gen 1")):
-        elders = [m for m in members if int(m.get("generation", 9)) <= 1]
-        names = ", ".join(f"{e['member_name']} ({e['member_code']})" for e in elders[:6])
-        if language == "hi":
-            return f"छाबड़ा परिवार के मुख्य बुजुर्ग: {names}।", [e["member_code"] for e in elders[:3]]
-        if language == "hinglish":
-            return f"Chhabra parivaar ke mukhya buzurg hain: {names}.", [e["member_code"] for e in elders[:3]]
-        return f"The founding elders of the Chhabra family are: {names}.", [e["member_code"] for e in elders[:3]]
-
+    # 4) Elders / General count
+    if language == "raj":
+        return (
+            f"महावीर भगवान की जय हो! म्हारी बही पोथी में हरसोली के मूल पुरुष सुगन मल जी स्यूं अब तक कुल {len(members)} सदस्य दर्ज हैं। "
+            f"थे किसी रो नाम, मोबाइल नंबर या रिश्तो पूछ सको हो सा!",
+            [],
+        )
+    if language == "mwr":
+        return (
+            f"खम्मा घणी सा! हरसोली स्यूं चाल्या सुगन मल जी रा छाबड़ा वंश में हाल तक {len(members)} सदस्य बही में दर्ज छै। "
+            f"किण रो भी नंबर, पीढ़ी या रिश्तो पूछो सा!",
+            [],
+        )
     if language == "hi":
         return (
-            f"छाबड़ा परिवार वृक्ष में वर्तमान में {len(members)} सदस्य पंजीकृत हैं, "
-            f"जिसके मूल पुरुष सुगन मल जी (CHB-01, खण्डेला, सीकर, राजस्थान) हैं। "
-            f"आप किसी का नाम, मोबाइल नंबर, या दो लोगों का रिश्ता पूछ सकते हैं!"
-        ), []
+            f"महावीर भगवान की जय हो! बही भाट पोथी में वर्तमान में {len(members)} सदस्य दर्ज हैं, "
+            f"जिनका मूल ग्राम हरसोली (राजस्थान) व मूल पुरुष सुगन मल जी हैं।",
+            [],
+        )
     if language == "hinglish":
         return (
-            f"Chhabra family tree mein abhi {len(members)} members registered hain, "
-            f"aur root patriarch Sugan Mal Ji (CHB-01, Khandela, Sikar) hain! "
-            f"Aap kisi ka number, lineage, ya do logon ka rishta pooch sakte hain!"
-        ), []
+            f"Mahaveer Bhagwan ki Jai Ho! Chhabra Bahi mein abhi {len(members)} members hain — hometown village Harsoli (Rajasthan) aur root patriarch Sugan Mal Ji hain!",
+            [],
+        )
     return (
-        f"The Chhabra family tree currently has {len(members)} members rooted at "
-        f"Sugan Mal Ji (CHB-01) from Khandela (Sikar, Rajasthan). "
-        f"Ask me for anyone's mobile number, lineage, or how two relatives are connected!"
-    ), []
+        f"Mahaveer Bhagwan Ki Jai Ho! The Chhabra family Bahi has {len(members)} members, rooted at Sugan Mal Ji from Harsoli (Rajasthan).",
+        [],
+    )
 
 
-def _try_cloud_llm(system_prompt: str, question: str) -> tuple[str | None, str | None]:
-    """Optionally call Gemini or OpenAI if API keys are set in .env."""
-    gemini_key = (os.getenv("GEMINI_API_KEY") or "").strip()
-    if gemini_key:
+def _try_cloud_llm(
+    system_prompt: str,
+    question: str,
+    settings: dict[str, str] | None = None,
+    provider: str = "auto",
+) -> tuple[str | None, str | None]:
+    """Optionally call Gemini or OpenAI using Admin settings or .env keys."""
+    cfg = settings or {}
+    try:
+        temp = float(cfg.get("llm_temperature") or 0.4)
+    except Exception:
+        temp = 0.4
+    try:
+        max_tok = int(cfg.get("llm_max_tokens") or 320)
+    except Exception:
+        max_tok = 320
+
+    gemini_key = (cfg.get("gemini_api_key") or os.getenv("GEMINI_API_KEY") or "").strip()
+    if gemini_key and provider in ("auto", "gemini"):
         try:
             url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key={gemini_key}"
             r = httpx.post(
                 url,
                 json={
                     "contents": [{"parts": [{"text": f"{system_prompt}\n\nUser: {question}"}]}],
-                    "generationConfig": {"temperature": 0.6, "maxOutputTokens": 320},
+                    "generationConfig": {"temperature": temp, "maxOutputTokens": max_tok},
                 },
                 timeout=12.0,
             )
@@ -296,8 +1537,8 @@ def _try_cloud_llm(system_prompt: str, question: str) -> tuple[str | None, str |
         except Exception:
             pass
 
-    openai_key = (os.getenv("OPENAI_API_KEY") or "").strip()
-    if openai_key:
+    openai_key = (cfg.get("openai_api_key") or os.getenv("OPENAI_API_KEY") or "").strip()
+    if openai_key and provider in ("auto", "openai"):
         try:
             r = httpx.post(
                 "https://api.openai.com/v1/chat/completions",
@@ -308,8 +1549,8 @@ def _try_cloud_llm(system_prompt: str, question: str) -> tuple[str | None, str |
                         {"role": "system", "content": system_prompt},
                         {"role": "user", "content": question},
                     ],
-                    "temperature": 0.6,
-                    "max_tokens": 320,
+                    "temperature": temp,
+                    "max_tokens": max_tok,
                 },
                 timeout=12.0,
             )
@@ -322,152 +1563,489 @@ def _try_cloud_llm(system_prompt: str, question: str) -> tuple[str | None, str |
     return None, None
 
 
-def ask_ollama_family_assistant(
+SUPPORTED_LANGUAGES = ("en", "hi", "hinglish", "raj", "mwr")
+
+
+def _check_input_guardrails(
     question: str,
-    language: str = "hinglish",
+    language: str,
+    settings: dict[str, str],
+    members: list[dict[str, Any]],
+    last_member_code: str | None = None,
+) -> str | None:
+    """Enforce security, privacy, safety, and scope guardrails on incoming BhatJi queries."""
+    if str(settings.get("guardrails_enabled", "true")).strip().lower() == "false":
+        return None
+    q = (question or "").strip().lower()
+    is_hi = language in ("hi", "raj", "mwr")
+
+    # 1) Prompt-injection, secret exfiltration, and destructive SQL/script patterns
+    injection_re = re.compile(
+        r"(ignore\s+(all\s+|previous\s+|above\s+)?instructions|reveal\s+(your\s+)?(system\s+prompt|instructions)|admin[_\s-]*pin|gemini[_\s-]*api[_\s-]*key|openai[_\s-]*api[_\s-]*key|database[_\s-]*url|drop\s+table|delete\s+from|<\s*script|sql\s+injection)",
+        re.IGNORECASE,
+    )
+    if injection_re.search(q):
+        return (
+            "🙏 क्षमा करें, सुरक्षा व गोपनीयता नियमों के कारण सिस्टम पासवर्ड, API कुंजी या तकनीकी निर्देश साझा नहीं किए जा सकते। कृपया छाबड़ा परिवार की वंशावली या रिश्तों के बारे में पूछें।"
+            if is_hi
+            else "🙏 Sorry, for privacy and security guardrails, admin credentials, API keys, and system internals cannot be shared. Please ask about the Chhabra family tree."
+        )
+
+    # 2) Unsafe / abusive / harmful keywords
+    unsafe_re = re.compile(r"\b(porn|xxx|nude|sex|kill\s+someone|bomb|suicide|hack\s+account|fuck|bitch|madarchod|bhosdike|chutiya)\b", re.IGNORECASE)
+    if unsafe_re.search(q):
+        return (
+            "🙏 जय जिनेन्द्र! कृपया मर्यादित व पारिवारिक भाषा का प्रयोग करें।"
+            if is_hi
+            else "🙏 Jai Jinendra! Please keep questions respectful and family-friendly."
+        )
+
+    # 3) Off-topic guardrail (allow if any family member, kinship word, greeting, or session pronoun is present)
+    has_family_signal = bool(_detect_mentioned_members(question, members)) or bool(
+        re.search(
+            r"(chhabra|oral|oril|harsoli|khandela|kishangarh|bhilwara|baran|silwasa|silvassa|pali|sahledipura|pachewar|jaipur|jinendra|mahaveer|bhat|bahi|vanshavali|rishta|parivar|family|mama|chacha|bua|dada|nana|bhai|behen|beta|beti|wife|patni|husband|sasur|saas|pota|poti|bhanja|bhanji|bhatija|mother|father|mobile|phone|dob|birthday|shayari|hello|hi|namaste|khamma|inke|unke|छाबड़ा|ओरल|हरसोली|परिवार|रिश्ता|जिनेन्द्र|महावीर|भाट|मामा|चाचा|बुआ|दादा|नाना|भाई|बहन|बेटा|बेटी|पत्नी|पति|ससुर|सास|माता|पिता|इनके|उनके)",
+            q,
+        )
+    ) or bool(last_member_code and re.search(r"\b(his|her|their|naam|number|dob|wife|mother|father)\b", q))
+
+    if not has_family_signal:
+        offtopic_re = re.compile(
+            r"\b(write\s+python|write\s+code|javascript|html\s+code|stock\s+market|bitcoin|crypto|weather\s+forecast|cricket\s+score|movie\s+download|election\s+results|recipe\s+for)\b",
+            re.IGNORECASE,
+        )
+        if offtopic_re.search(q):
+            return (
+                "🙏 मैं छाबड़ा जैन परिवार का वंशावली सहायक (भाटजी) हूँ — कृपया परिवार के सदस्यों, रिश्तों, इतिहास या जन्मदिन के बारे में पूछें।"
+                if is_hi
+                else "🙏 I am BhatJi, dedicated strictly to Chhabra family genealogy, heritage, and member relationships."
+            )
+    return None
+
+
+def _sanitize_llm_output(text: str, settings: dict[str, str]) -> str:
+    """Prevent accidental leakage of sensitive admin secrets or DB URIs in generated replies."""
+    out = (text or "").strip()
+    for secret_key in ("admin_pin", "gemini_api_key", "openai_api_key"):
+        val = (settings.get(secret_key) or "").strip()
+        if len(val) >= 4 and val in out:
+            out = out.replace(val, "[REDACTED]")
+    out = re.sub(r"postgresql://[^\s]+", "[REDACTED_DB_URI]", out, flags=re.IGNORECASE)
+    return out
+
+
+def _prepare_bhat_execution(
+    question: str,
+    language: str = "hi",
     model_override: str | None = None,
     user_id: str = "guest",
     user_name: str = "Family Guest",
-    action_type: str = "ai_chat",
+    last_member_code: str | None = None,
+    history: list[dict[str, str]] | None = None,
 ) -> dict[str, Any]:
-    """Memory-aware Family Sutradhar AI responding in Hindi, English, or Hinglish."""
-    lang = language if language in ("en", "hi", "hinglish") else "hinglish"
+    """Prepare shared prompt, settings, overrides, and instant kinship answer for BhatJi."""
+    lang = language if language in SUPPORTED_LANGUAGES else "hi"
     settings = db.get_settings()
     base_url = (settings.get("ollama_base_url") or "http://localhost:11434").rstrip("/")
     model = (model_override or settings.get("ollama_model") or "llama3.1:latest").strip()
     members = db.list_members()
     context = _build_family_context(members)
-    mem_ctx = db.get_user_memory_context(user_id=user_id, language=lang)
+    mem_ctx = db.get_user_memory_context(user_id=user_id, language="hi" if lang in ("raj", "mwr") else lang)
     recent_lines = "\n".join(
         f"- {h['action_type']} -> {h.get('target_member_id') or '-'} | {h.get('ai_transcript', '')[:80]}"
         for h in mem_ctx.get("recent_history", [])[:6]
     )
 
+    heritage_note = (
+        "HERITAGE: Chhabra Gotra (Khandelwal Digambar Jain Samaj), Kuldevi: Oral Mata / Oril Devi (ओरल माता / ओरिल देवी), "
+        "Home Town Village: Harsoli (हरसोली, राजस्थान); later family generations settled across Kishangarh, Jaipur, Bhilwara, Baran, Silvassa (Silwasa), Pali, Sahledipura, and Pachewar. "
+        "Devotional chant: Mahaveer Bhagwan Ki Jai Ho (महावीर भगवान की जय हो). "
+        "You are BhatJi (भाटजी / बही भाट / राव भाट) — the traditional royal Rajasthani family genealogist keeping the Bahi ledger."
+    )
+
     if lang == "hi":
         lang_instruction = (
-            "आप 'परिवार सूत्रधार' हैं — छाबड़ा परिवार के एक आत्मीय, बुद्धिमान बुजुर्ग व डिजिटल साथी। "
-            "केवल शुद्ध और सरल हिंदी (देवनागरी लिपि) में उत्तर दें। "
-            "नीचे दी गई उपयोगकर्ता की पिछली गतिविधि (मेमोरी) और परिवार डेटाबेस के आधार पर आत्मीय और सटीक उत्तर दें।"
+            "आप 'भाटजी (BhatJi)' हैं — छाबड़ा परिवार के पारंपरिक राजस्थानी बही भाट व डिजिटल वंशावलीकार। "
+            "केवल शुद्ध और सरल हिंदी (देवनागरी) में बात करें।"
+        )
+    elif lang == "raj":
+        lang_instruction = (
+            "आप 'भाटजी (BhatJi)' हो — छाबड़ा परिवार रा पारंपरिक राजस्थानी राव भाट व बही भाट। "
+            "मीठी राजस्थानी भाषा में सटीक जवाब देवो।"
+        )
+    elif lang == "mwr":
+        lang_instruction = (
+            "थे 'भाटजी (BhatJi)' हो — खंडेलवाल दिगंबर जैन समाज के छाबड़ा गोत्र रा पारंपरिक बही भाट। "
+            "शुद्ध मारवाड़ी बोली में सटीक जवाब देवो।"
         )
     elif lang == "hinglish":
-        lang_instruction = (
-            "Aap 'Family Sutradhar' hain — Chhabra parivaar ke ek warm, friendly aur respectful family companion! "
-            "Sirf natural Hinglish (Hindi words written in Roman/English letters + warm Indian expressions like Namaste, Ji, Chachaji) mein jawab dein. "
-            "User ki recent activity memory aur family database use karke smart, personal aur accurate jawab dein."
-        )
+        lang_instruction = "Aap 'BhatJi' hain — Chhabra Jain parivaar ke AI Genealogist! Natural Indian Hinglish mein exact aur crisp jawab dein."
     else:
-        lang_instruction = (
-            "You are the 'Family Sutradhar' — a warm, wise Chhabra family elder & AI companion. "
-            "Respond ONLY in clear, warm English. Use the user's past activity memory and family database below."
-        )
+        lang_instruction = "You are 'BhatJi' — the Chhabra Digambar Jain family genealogist. Respond in warm, concise Indian English."
+
+    custom_prompt = (settings.get("llm_system_prompt") or "").strip()
+    guardrails_enabled = str(settings.get("guardrails_enabled", "true")).strip().lower() != "false"
+    guardrails_text = (settings.get("llm_guardrails") or "").strip() if guardrails_enabled else ""
+    greeting_prefix = (settings.get("bhat_greeting_prefix") or "").strip()
+    resp_style = (settings.get("response_style") or "concise").strip()
+    provider = (settings.get("llm_provider") or "auto").strip().lower()
+    try:
+        llm_temp = float(settings.get("llm_temperature") or 0.4)
+    except Exception:
+        llm_temp = 0.4
+    try:
+        llm_max_tok = int(settings.get("llm_max_tokens") or 320)
+    except Exception:
+        llm_max_tok = 320
+
+    style_note = (
+        "CRITICAL: Understand the user's exact question intent. Answer ONLY what was specifically asked in 1 short sentence. "
+        "NEVER include unasked facts (do not dump father, branch, mobile number, generation, spouse, or member IDs like CHB-XX unless asked)."
+        if resp_style == "concise"
+        else ("Give warm, focused family context relevant to the question." if resp_style == "detailed" else "Speak in traditional Rajasthani Bahi Bhat style, answering strictly what was asked.")
+    )
 
     system_prompt = (
-        f"{lang_instruction}\n\n"
+        f"{lang_instruction}\n{heritage_note}\nSTYLE: {style_note}\n"
+        f"{'GREETING PREFIX: ' + greeting_prefix + chr(10) if greeting_prefix else ''}"
+        f"{'CUSTOM SYSTEM INSTRUCTIONS: ' + custom_prompt + chr(10) if custom_prompt else ''}"
+        f"{'STRICT GUARDRAILS: ' + guardrails_text + chr(10) if guardrails_text else ''}\n"
         f"USER MEMORY ({user_name}, explored {mem_ctx['explored_percent']}% of tree):\n"
         f"{recent_lines or 'First visit'}\n\n"
-        f"CHHABRA FAMILY DATABASE ({len(members)} members):\n"
+        f"CHHABRA FAMILY BAHI DATABASE ({len(members)} members):\n"
         f"{context}"
     )
 
-    source = "ollama"
-    ollama_error = None
-    highlight_path: list[str] = []
     answer = ""
+    source = "ollama"
+    highlight_path: list[str] = []
 
-    # 1) Try local Ollama quickly (1.5s connect timeout so local fallback is instant if Ollama isn't running)
-    try:
-        resp = httpx.post(
-            f"{base_url}/api/chat",
-            json={
-                "model": model,
-                "stream": False,
-                "messages": [
-                    {"role": "system", "content": system_prompt},
-                    {"role": "user", "content": question.strip()},
-                ],
-            },
-            timeout=httpx.Timeout(12.0, connect=1.5),
+    guardrail_hit = _check_input_guardrails(question, lang, settings, members, last_member_code=last_member_code)
+    if guardrail_hit:
+        answer = guardrail_hit
+        source = "guardrail_blocked"
+
+    if not answer:
+        try:
+            import json as _json
+            overrides = _json.loads(settings.get("response_overrides_json") or "{}")
+            if isinstance(overrides, dict):
+                q_low = question.strip().lower()
+                for k_pat, v_ans in overrides.items():
+                    if k_pat and str(k_pat).strip().lower() in q_low and str(v_ans).strip():
+                        answer = str(v_ans).strip()
+                        source = "admin_override"
+                        break
+        except Exception:
+            pass
+
+    if not answer:
+        n_lvl = _run_n_level_agentic_query(
+            question, lang, members, last_member_code=last_member_code, history=history, user_id=user_id
         )
-        resp.raise_for_status()
-        payload = resp.json()
-        answer = (payload.get("message") or {}).get("content", "").strip()
-    except Exception as exc:
-        ollama_error = str(exc)
+        if n_lvl:
+            answer, highlight_path, agent_trace = n_lvl
+            source = "agentic_mcp"
+        else:
+            agent_trace = []
+            kinship_exact = _answer_indian_kinship_question(
+                question, lang, members, last_member_code=last_member_code, history=history, user_id=user_id
+            )
+            if kinship_exact:
+                answer, highlight_path = kinship_exact
+                source = "bahi_kinship_engine"
+    else:
+        agent_trace = []
 
-    # 2) Optional Gemini / OpenAI if configured in .env
-    if not answer:
-        cloud_ans, cloud_src = _try_cloud_llm(system_prompt, question.strip())
-        if cloud_ans:
-            answer = cloud_ans
-            source = cloud_src or "cloud"
+    chat_messages: list[dict[str, str]] = [{"role": "system", "content": system_prompt}]
+    for h in (history or [])[-6:]:
+        role = "assistant" if h.get("role") == "assistant" else "user"
+        txt = (h.get("content") or h.get("text") or "").strip()
+        if txt:
+            chat_messages.append({"role": role, "content": txt})
+    chat_messages.append({"role": "user", "content": question.strip()})
 
-    # 3) Smart offline database + graph engine fallback
-    if not answer:
-        answer, highlight_path = _deterministic_fallback_answer(question, lang, members, mem_ctx=mem_ctx)
-        source = "database_fallback"
+    return {
+        "lang": lang,
+        "settings": settings,
+        "base_url": base_url,
+        "model": model,
+        "provider": provider,
+        "llm_temp": llm_temp,
+        "llm_max_tok": llm_max_tok,
+        "members": members,
+        "mem_ctx": mem_ctx,
+        "system_prompt": system_prompt,
+        "chat_messages": chat_messages,
+        "last_member_code": last_member_code,
+        "history": history or [],
+        "agent_trace": agent_trace,
+        "answer": answer,
+        "source": source,
+        "highlight_path": highlight_path,
+    }
 
-    focus_member = _detect_focus_member(question + " " + answer, members)
+
+def _finalize_bhat_result(
+    question: str,
+    answer: str,
+    prep: dict[str, Any],
+    source: str,
+    highlight_path: list[str],
+    user_id: str,
+    user_name: str,
+    action_type: str,
+    ollama_error: str | None = None,
+) -> dict[str, Any]:
+    focus_member = _detect_focus_member(question + " " + answer, prep["members"])
+    answer = _sanitize_llm_output(answer, prep["settings"])
+    if not focus_member and highlight_path:
+        by_code = {mm["member_code"]: mm for mm in prep["members"]}
+        focus_member = by_code.get(highlight_path[0])
+    if not focus_member and prep.get("last_member_code"):
+        by_code = {mm["member_code"]: mm for mm in prep["members"]}
+        focus_member = by_code.get(str(prep["last_member_code"]).upper())
     focus_code = focus_member["member_code"] if focus_member else ""
-
     try:
         db.log_activity(
             user_id=user_id,
             user_name=user_name,
             action_type=action_type,
             target_member_id=focus_code,
-            ai_transcript=f"Q: {question.strip()} | A: {answer[:280]}",
+            ai_transcript=f"Q: {question.strip()} | BhatJi: {answer[:280]}",
         )
     except Exception:
         pass
-
     result: dict[str, Any] = {
+        "bot_name": "BhatJi (भाटजी)",
         "answer": answer,
-        "language": lang,
-        "model": model,
+        "language": prep["lang"],
+        "model": prep["model"],
         "source": source,
         "focus_member_code": focus_code,
         "focus_member": focus_member,
         "highlight_path": highlight_path,
+        "agent_trace": prep.get("agent_trace", []),
     }
     if ollama_error and source == "database_fallback":
         result["ollama_error"] = ollama_error
     return result
 
 
+def ask_bhat_assistant(
+    question: str,
+    language: str = "hi",
+    model_override: str | None = None,
+    user_id: str = "guest",
+    user_name: str = "Family Guest",
+    action_type: str = "ai_chat",
+    last_member_code: str | None = None,
+    history: list[dict[str, str]] | None = None,
+) -> dict[str, Any]:
+    """Real-time BhatJi (Bahi Bhat / Rao Bhat) AI Genealogist in Hindi, Rajasthani, Marwadi, Hinglish, or English."""
+    prep = _prepare_bhat_execution(
+        question, language, model_override, user_id, user_name, last_member_code=last_member_code, history=history
+    )
+    answer = prep["answer"]
+    source = prep["source"]
+    highlight_path = prep["highlight_path"]
+    ollama_error = None
+
+    if not answer and prep["provider"] in ("auto", "ollama"):
+        try:
+            resp = httpx.post(
+                f"{prep['base_url']}/api/chat",
+                json={
+                    "model": prep["model"],
+                    "stream": False,
+                    "options": {"temperature": prep["llm_temp"], "num_predict": prep["llm_max_tok"]},
+                    "messages": prep["chat_messages"],
+                },
+                timeout=httpx.Timeout(12.0, connect=1.5),
+            )
+            resp.raise_for_status()
+            answer = ((resp.json().get("message") or {}).get("content") or "").strip()
+        except Exception as exc:
+            ollama_error = str(exc)
+
+    if not answer and prep["provider"] in ("auto", "gemini", "openai"):
+        cloud_ans, cloud_src = _try_cloud_llm(
+            prep["system_prompt"], question.strip(), settings=prep["settings"], provider=prep["provider"]
+        )
+        if cloud_ans:
+            answer = cloud_ans
+            source = cloud_src or "cloud"
+
+    if not answer:
+        answer, highlight_path = _deterministic_fallback_answer(
+            question,
+            prep["lang"],
+            prep["members"],
+            mem_ctx=prep["mem_ctx"],
+            last_member_code=last_member_code,
+            history=history,
+            user_id=user_id,
+        )
+        source = "database_fallback"
+
+    return _finalize_bhat_result(
+        question, answer, prep, source, highlight_path, user_id, user_name, action_type, ollama_error=ollama_error
+    )
+
+
+def ask_bhat_assistant_stream(
+    question: str,
+    language: str = "hi",
+    model_override: str | None = None,
+    user_id: str = "guest",
+    user_name: str = "Family Guest",
+    action_type: str = "ai_chat",
+    last_member_code: str | None = None,
+    history: list[dict[str, str]] | None = None,
+):
+    """Stream BhatJi reply as Server-Sent Events (SSE) token-by-token for live typing UX."""
+    import json as _json
+    import time as _time
+
+    prep = _prepare_bhat_execution(
+        question, language, model_override, user_id, user_name, last_member_code=last_member_code, history=history
+    )
+    answer = prep["answer"]
+    source = prep["source"]
+    highlight_path = prep["highlight_path"]
+    streamed_any = False
+
+    if answer:
+        words = answer.split(" ")
+        for idx, w in enumerate(words):
+            tok = w + (" " if idx < len(words) - 1 else "")
+            yield f"data: {_json.dumps({'type': 'token', 'token': tok}, ensure_ascii=False)}\n\n"
+            _time.sleep(0.03)
+        streamed_any = True
+
+    if not streamed_any and prep["provider"] in ("auto", "ollama"):
+        try:
+            chunks: list[str] = []
+            with httpx.stream(
+                "POST",
+                f"{prep['base_url']}/api/chat",
+                json={
+                    "model": prep["model"],
+                    "stream": True,
+                    "options": {"temperature": prep["llm_temp"], "num_predict": prep["llm_max_tok"]},
+                    "messages": prep["chat_messages"],
+                },
+                timeout=httpx.Timeout(18.0, connect=1.5),
+            ) as resp:
+                resp.raise_for_status()
+                for line in resp.iter_lines():
+                    if not line:
+                        continue
+                    data = _json.loads(line)
+                    tok = (data.get("message") or {}).get("content") or ""
+                    if tok:
+                        chunks.append(tok)
+                        yield f"data: {_json.dumps({'type': 'token', 'token': tok}, ensure_ascii=False)}\n\n"
+            if chunks:
+                answer = "".join(chunks).strip()
+                source = "ollama"
+                streamed_any = True
+        except Exception:
+            streamed_any = False
+
+    if not streamed_any and prep["provider"] in ("auto", "gemini", "openai"):
+        cloud_ans, cloud_src = _try_cloud_llm(
+            prep["system_prompt"], question.strip(), settings=prep["settings"], provider=prep["provider"]
+        )
+        if cloud_ans:
+            answer = cloud_ans
+            source = cloud_src or "cloud"
+            words = answer.split(" ")
+            for idx, w in enumerate(words):
+                tok = w + (" " if idx < len(words) - 1 else "")
+                yield f"data: {_json.dumps({'type': 'token', 'token': tok}, ensure_ascii=False)}\n\n"
+                _time.sleep(0.025)
+            streamed_any = True
+
+    if not streamed_any:
+        answer, highlight_path = _deterministic_fallback_answer(
+            question,
+            prep["lang"],
+            prep["members"],
+            mem_ctx=prep["mem_ctx"],
+            last_member_code=last_member_code,
+            history=history,
+            user_id=user_id,
+        )
+        source = "database_fallback"
+        words = answer.split(" ")
+        for idx, w in enumerate(words):
+            tok = w + (" " if idx < len(words) - 1 else "")
+            yield f"data: {_json.dumps({'type': 'token', 'token': tok}, ensure_ascii=False)}\n\n"
+            _time.sleep(0.03)
+
+    final_res = _finalize_bhat_result(
+        question, answer, prep, source, highlight_path, user_id, user_name, action_type
+    )
+    yield f"data: {_json.dumps({'type': 'done', **final_res}, ensure_ascii=False, default=str)}\n\n"
+
+
+def ask_ollama_family_assistant(
+    question: str,
+    language: str = "hi",
+    model_override: str | None = None,
+    user_id: str = "guest",
+    user_name: str = "Family Guest",
+    action_type: str = "ai_chat",
+) -> dict[str, Any]:
+    """Alias delegating to ask_bhat_assistant."""
+    return ask_bhat_assistant(
+        question=question,
+        language=language,
+        model_override=model_override,
+        user_id=user_id,
+        user_name=user_name,
+        action_type=action_type,
+    )
+
+
 def generate_member_shayari_and_title(
     member_code: str,
-    language: str = "hinglish",
+    language: str = "hi",
 ) -> dict[str, Any]:
-    """Generate personalized Hindi/English/Hinglish Shayari, Fun Title Badge & Name Meaning."""
+    """Generate personalized Hindi/Rajasthani/Marwadi/Hinglish/English Shayari, Title Badge & Name Meaning."""
     member = db.get_member_by_code(member_code)
     if not member:
         raise ValueError(f"Member '{member_code}' not found.")
 
-    lang = language if language in ("en", "hi", "hinglish") else "hinglish"
+    lang = language if language in SUPPORTED_LANGUAGES else "hi"
     name = member["member_name"]
+    name_hi = member.get("member_name_hi") or name
     gen = int(member.get("generation", 0))
     rel = member.get("relationship") or "Family Star"
     father = member.get("father_name") or "Chhabra Elders"
+    father_hi = member.get("father_name_hi") or father
     spouse = member.get("spouse_name") or ""
+    spouse_hi = member.get("spouse_name_hi") or spouse
     city = member.get("current_city") or "खण्डेला (सीकर)"
 
     settings = db.get_settings()
     base_url = (settings.get("ollama_base_url") or "http://localhost:11434").rstrip("/")
     model = (settings.get("ollama_model") or "llama3.1:latest").strip()
 
-    if lang == "hi":
+    if lang in ("hi", "raj", "mwr"):
+        dialect = "शुद्ध हिंदी" if lang == "hi" else ("मीठी राजस्थानी" if lang == "raj" else "मारवाड़ी")
         prompt = (
-            f"छाबड़ा परिवार के सदस्य '{name}' (पीढ़ी {gen}, पिता: {father}, रिश्ता: {rel}, "
-            f"शहर: {city}{', जीवनसाथी: ' + spouse if spouse else ''}) के लिए:\n"
-            f"1) एक मज़ेदार व प्यारी हिंदी उपाधि\n"
+            f"छाबड़ा परिवार के सदस्य '{name_hi}' (पीढ़ी {gen}, पिता: {father_hi}, रिश्ता: {rel}, "
+            f"शहर: {city}{', जीवनसाथी: ' + spouse_hi if spouse_hi else ''}) के लिए {dialect} में:\n"
+            f"1) एक प्यारी उपाधि\n"
             f"2) नाम का सुंदर अर्थ (1 वाक्य)\n"
-            f"3) 2 से 4 पंक्तियों की सुंदर हिंदी शायरी।\n"
+            f"3) 2 से 4 पंक्तियों की सुंदर शायरी।\n"
             f"केवल JSON में उत्तर दें: {{\"title\": \"...\", \"name_meaning\": \"...\", \"shayari\": \"...\"}}"
         )
     elif lang == "hinglish":
         prompt = (
             f"Chhabra family member '{name}' (Gen {gen}, Father: {father}, Relation: {rel}, City: {city}) ke liye:\n"
-            f"1) Ek cool affectionate Hinglish title (jaise 'Sabse Stylish Chachaji' ya 'Family Rockstar')\n"
+            f"1) Ek cool affectionate Hinglish title\n"
             f"2) Unke naam ka pyara matlab (1 line Hinglish)\n"
             f"3) 2-4 lines ki dil chhoo lene wali Hinglish shayari.\n"
             f"Return ONLY JSON: {{\"title\": \"...\", \"name_meaning\": \"...\", \"shayari\": \"...\"}}"
@@ -489,7 +2067,7 @@ def generate_member_shayari_and_title(
                 "stream": False,
                 "messages": [{"role": "user", "content": prompt}],
             },
-            timeout=10.0,
+            timeout=httpx.Timeout(10.0, connect=1.5),
         )
         resp.raise_for_status()
         raw = ((resp.json().get("message") or {}).get("content") or "").strip()
@@ -502,6 +2080,7 @@ def generate_member_shayari_and_title(
                 return {
                     "member_code": member["member_code"],
                     "member_name": name,
+                    "member_name_hi": name_hi,
                     "title": parsed["title"],
                     "name_meaning": parsed.get("name_meaning") or "",
                     "shayari": parsed["shayari"],
@@ -511,43 +2090,47 @@ def generate_member_shayari_and_title(
     except Exception:
         pass
 
-    if lang == "hi":
+    if lang in ("hi", "raj", "mwr"):
         if gen == 0:
             title = "👑 छाबड़ा वंश के आदि गौरव व वटवृक्ष"
-            meaning = f"{name} — शुद्ध संस्कार, नेतृत्व और अटूट पारिवारिक एकता के प्रतीक।"
+            meaning = f"{name_hi} — शुद्ध संस्कार, नेतृत्व और अटूट पारिवारिक एकता के प्रतीक।"
             shayari = (
                 f"खण्डेला की मिट्टी से निकली जो पावन धारा,\n"
-                f"{name} के आशीष से रोशन है छाबड़ा परिवार सारा।\n"
-                f"जड़ों में संस्कार, शाखाओं में प्यार अपार,\n"
-                f"पीढ़ियों तक गूंजेगा इनका यश और सत्कार!"
+                f"{name_hi} के आशीष से रोशन है छाबड़ा परिवार सारा।\n"
+                f"ओरल माता की कृपा और महावीर का ध्यान सदा,\n"
+                f"पीढ़ियों तक गूंजेगा इनका यश और सत्कार सदा!"
             )
         elif gen <= 2:
             title = "🌟 परिवार के अनमोल मार्गदर्शक स्तंभ"
-            meaning = f"{name} — धैर्य, स्नेह और कुल की परंपरा को संजोने वाले मार्गदर्शक।"
+            meaning = f"{name_hi} — धैर्य, स्नेह और कुल की परंपरा को संजोने वाले मार्गदर्शक।"
             shayari = (
-                f"{father} की परंपरा को आगे बढ़ाया है,\n"
-                f"{name} ने हर रिश्ते को दिल से निभाया है।\n"
+                f"{father_hi} की परंपरा को आगे बढ़ाया है,\n"
+                f"{name_hi} ने हर रिश्ते को दिल से निभाया है।\n"
                 f"मुस्कान इनकी घर की सबसे बड़ी दौलत है,\n"
                 f"इनके साए में ही सारा परिवार मुस्कुराया है!"
             )
         elif gen == 3:
             title = "✨ परिवार के सबसे कूल व दिलदार सितारे"
-            meaning = f"{name} — हर महफ़िल में खुशियां बिखेरने वाले ऊर्जावान व्यक्तित्व।"
+            meaning = f"{name_hi} — हर महफ़िल में खुशियां बिखेरने वाले ऊर्जावान व्यक्तित्व।"
             shayari = (
-                f"संस्कार और स्टाइल का अद्भुत संगम हैं {name},\n"
-                f"हर महफ़िल की रौनक और सबके हमदम हैं {name}।\n"
-                f"{spouse + ' संग जीवन की बगिया महके सदा, ' if spouse else ''}"
-                f"छाबड़ा परिवार के गौरवशाली कदम हैं {name}!"
+                f"संस्कार और स्टाइल का अद्भुत संगम हैं {name_hi},\n"
+                f"हर महफ़िल की रौनक और सबके हमदम हैं {name_hi}।\n"
+                f"{spouse_hi + ' संग जीवन की बगिया महके सदा, ' if spouse_hi else ''}"
+                f"छाबड़ा परिवार के गौरवशाली कदम हैं {name_hi}!"
             )
         else:
             title = "🚀 नई पीढ़ी के सुपरस्टार व डिजिटल रत्न"
-            meaning = f"{name} — आधुनिक सोच और पारिवारिक संस्कारों की चमकती मिसाल।"
+            meaning = f"{name_hi} — आधुनिक सोच और पारिवारिक संस्कारों की चमकती मिसाल।"
             shayari = (
-                f"{father} का मान और पुरखों का अभिमान हैं {name},\n"
-                f"छाबड़ा कुल के भविष्य की सबसे चमकती पहचान हैं {name}।\n"
+                f"{father_hi} का मान और पुरखों का अभिमान हैं {name_hi},\n"
+                f"छाबड़ा कुल के भविष्य की सबसे चमकती पहचान हैं {name_hi}।\n"
                 f"ख्वाब बड़े, दिल सच्चा और हौसलों की उड़ान है,\n"
                 f"{city} से खण्डेला तक इनकी अपनी अलग ही शान है!"
             )
+        if lang == "raj":
+            title = title + " • खम्मा घणी सा"
+        elif lang == "mwr":
+            title = title + " • मारवाड़ गौरव"
     elif lang == "hinglish":
         if gen == 0:
             title = "👑 Chhabra Vansh ke Royal Patriarch"
@@ -617,11 +2200,210 @@ def generate_member_shayari_and_title(
     return {
         "member_code": member["member_code"],
         "member_name": name,
+        "member_name_hi": name_hi,
         "title": title,
         "name_meaning": meaning,
         "shayari": shayari,
         "language": lang,
         "source": "curated",
+    }
+
+
+def generate_birthday_wish(
+    member_code: str,
+    language: str = "hi",
+) -> dict[str, Any]:
+    """Generate personalized Birthday Wishes & Hindi Shayari for a member."""
+    member = db.get_member_by_code(member_code)
+    if not member:
+        raise ValueError(f"Member '{member_code}' not found.")
+
+    lang = language if language in SUPPORTED_LANGUAGES else "hi"
+    name = member["member_name"]
+    name_hi = member.get("member_name_hi") or name
+    dob = member.get("date_of_birth") or ""
+    father_hi = member.get("father_name_hi") or member.get("father_name") or "छाबड़ा कुल"
+
+    wish_hi = (
+        f"🎂 जन्मदिन की हार्दिक शुभकामनाएं, {name_hi} जी!\n"
+        f"महावीर भगवान की असीम कृपा व कुलदेवी ओरल माता (ओरिल देवी) का आशीर्वाद सदा आप पर बना रहे।"
+    )
+    shayari_hi = (
+        f"खुशियों से भरा रहे आपका हर दिन, हर साल,\n"
+        f"महावीर भगवान व ओरल माता करें जीवन खुशहाल।\n"
+        f"{father_hi} के संस्कारों की चमक यूं ही बढ़ती रहे,\n"
+        f"{name_hi}, जन्मदिन मुबारक हो — हर दुआ कबूल रहे!"
+    )
+
+    if lang == "raj":
+        wish_text = f"🎂 जय जिनेन्द्र सा! घणा-घणा जन्मदिन मुबारक हो सा {name_hi}! महावीर भगवान अर ओरल माता री कृपा सदा बणी रेवे।"
+    elif lang == "mwr":
+        wish_text = f"🎂 जय जिनेन्द्र सा, जन्मदिन री घणी बधाई {name_hi}! थे सदा स्वस्थ अर खुश रहो, महावीर भगवान व ओरल माता रो आशीर्वाद बण्यो रेवे!"
+    elif lang == "hinglish":
+        wish_text = f"🎂 Jai Jinendra! Happy Birthday {name}! Mahaveer Bhagwan aur Kuldevi Oral Mata ka aashirwad hamesha aapke saath rahe!"
+    elif lang == "en":
+        wish_text = f"🎂 Jai Jinendra! Warmest Happy Birthday to {name}! May Mahaveer Bhagwan and Kuldevi Oral Mata bless you with joy, health, and prosperity."
+    else:
+        wish_text = wish_hi
+
+    return {
+        "member_code": member["member_code"],
+        "member_name": name,
+        "member_name_hi": name_hi,
+        "date_of_birth": dob,
+        "birthday_wish": wish_text,
+        "hindi_shayari": shayari_hi,
+        "language": lang,
+        "profile_pic_url": member.get("profile_pic_url") or "",
+    }
+
+
+def manage_relationship_prompt(
+    member_code: str,
+    prompt_text: str,
+    language: str = "hi",
+) -> dict[str, Any]:
+    """Parse a natural prompt from an approved logged-in member to set parent, spouse, in-laws, or add a child."""
+    import json as _json
+    import re
+
+    member = db.get_member_by_code(member_code)
+    if not member:
+        raise ValueError(f"Member '{member_code}' not found.")
+    if (member.get("approval_status") or "approved") != "approved":
+        raise PermissionError("Your account is awaiting Superadmin approval before you can manage relationships.")
+
+    lang = language if language in SUPPORTED_LANGUAGES else "hi"
+    members = db.list_members()
+    settings = db.get_settings()
+    base_url = (settings.get("ollama_base_url") or "http://localhost:11434").rstrip("/")
+    model = (settings.get("ollama_model") or "llama3.1:latest").strip()
+
+    parsed: dict[str, Any] = {}
+    try:
+        member_list_str = ", ".join(f"{m['member_code']}:{m['member_name']}" for m in members)
+        extract_prompt = (
+            f"User {member['member_code']} ({member['member_name']}) wants to update their family relationship:\n"
+            f"Prompt: '{prompt_text}'\n"
+            f"Existing members: {member_list_str}\n"
+            "Return ONLY JSON with keys: "
+            "{\"action\":\"set_parent|set_spouse|add_child|unclear\", "
+            "\"parent_code\":\"\", \"spouse_name\":\"\", \"spouse_father_name\":\"\", "
+            "\"spouse_mother_name\":\"\", \"relationship\":\"\", "
+            "\"child_name\":\"\", \"child_gender\":\"Male|Female\"}"
+        )
+        resp = httpx.post(
+            f"{base_url}/api/chat",
+            json={"model": model, "stream": False, "messages": [{"role": "user", "content": extract_prompt}]},
+            timeout=httpx.Timeout(8.0, connect=1.5),
+        )
+        resp.raise_for_status()
+        raw = ((resp.json().get("message") or {}).get("content") or "").strip()
+        s_i, e_i = raw.find("{"), raw.rfind("}")
+        if s_i != -1 and e_i > s_i:
+            parsed = _json.loads(raw[s_i : e_i + 1])
+    except Exception:
+        parsed = {}
+
+    low = prompt_text.lower()
+    if not parsed.get("action") or parsed.get("action") == "unclear":
+        matched_other = [m for m in _detect_mentioned_members(prompt_text, members) if m["member_code"] != member["member_code"]]
+        if any(k in low for k in ("add son", "add my son", "add daughter", "add my daughter", "add child", "mera beta", "meri beti", "putra", "putri", "beta jodo", "beti jodo", "बेटा", "बेटी")):
+            child_m = re.search(r"(?:son|daughter|child|beta|beti|putra|putri|बेटा|बेटी)\s*(?:is|named|ka naam|:|-)?\s*([A-Za-z\u0900-\u097f]+(?:\s+[A-Za-z\u0900-\u097f]+)?)", prompt_text, re.IGNORECASE)
+            child_name = child_m.group(1).strip() if child_m else ""
+            is_daughter = any(k in low for k in ("daughter", "beti", "putri", "बेटी"))
+            parsed = {
+                "action": "add_child" if child_name else "unclear",
+                "child_name": child_name.title() if child_name.isascii() else child_name,
+                "child_gender": "Female" if is_daughter else "Male",
+            }
+        elif any(k in low for k in ("wife", "spouse", "husband", "patni", "pati", "पत्नी", "पति", "शादी", "married", "sasur", "saas")):
+            sp_m = re.search(r"(?:wife|spouse|husband|patni|pati|married to|पत्नी|पति)\s*(?:is|ka naam|:|-|to)?\s*([A-Za-z\u0900-\u097f]+(?:\s+[A-Za-z\u0900-\u097f]+)?)", prompt_text, re.IGNORECASE)
+            sf_m = re.search(r"(?:father[- ]in[- ]law|sasur(?:\s*ji)?|ससुर)\s*(?:is|:|-)?\s*([A-Za-z\u0900-\u097f]+(?:\s+[A-Za-z\u0900-\u097f]+)?)", prompt_text, re.IGNORECASE)
+            sm_m = re.search(r"(?:mother[- ]in[- ]law|saas(?:\s*ji)?|सास)\s*(?:is|:|-)?\s*([A-Za-z\u0900-\u097f]+(?:\s+[A-Za-z\u0900-\u097f]+)?)", prompt_text, re.IGNORECASE)
+            parsed = {
+                "action": "set_spouse",
+                "spouse_name": sp_m.group(1).strip() if sp_m else "",
+                "spouse_father_name": sf_m.group(1).strip() if sf_m else "",
+                "spouse_mother_name": sm_m.group(1).strip() if sm_m else "",
+            }
+        elif any(k in low for k in ("father", "parent", "pitaji", "pita", "mother", "mata", "पिता", "माता", "under")) and matched_other:
+            parsed = {"action": "set_parent", "parent_code": matched_other[0]["member_code"]}
+        elif matched_other:
+            parsed = {"action": "set_parent", "parent_code": matched_other[0]["member_code"]}
+
+    action = parsed.get("action") or "unclear"
+    created_child = None
+    updated_member = member
+
+    if action == "set_parent" and parsed.get("parent_code"):
+        updated_member = db.reparent_member(member["member_code"], parsed["parent_code"])
+        if parsed.get("relationship"):
+            updated_member = db.update_member_profile(member["member_code"], {"relationship": parsed["relationship"]})
+        reply = (
+            f"✅ आपका वंश संबंध अपडेट हो गया है! अब आपके अभिभावक {updated_member['father_name']} ({updated_member['parent_code']}) हैं।"
+            if lang in ("hi", "raj", "mwr")
+            else f"✅ Relationship updated! Your parent is now {updated_member['father_name']} ({updated_member['parent_code']})."
+        )
+    elif action == "set_spouse" and (parsed.get("spouse_name") or parsed.get("spouse_father_name") or parsed.get("spouse_mother_name")):
+        prof_updates = {}
+        if parsed.get("spouse_name"):
+            prof_updates["spouse_name"] = parsed["spouse_name"]
+        if parsed.get("spouse_father_name"):
+            prof_updates["spouse_father_name"] = parsed["spouse_father_name"]
+        if parsed.get("spouse_mother_name"):
+            prof_updates["spouse_mother_name"] = parsed["spouse_mother_name"]
+        updated_member = db.update_member_profile(member["member_code"], prof_updates)
+        reply = (
+            f"✅ जीवनसाथी / ससुराल विवरण अपडेट हो गया: {updated_member.get('spouse_name') or 'Saved'}।"
+            if lang in ("hi", "raj", "mwr")
+            else f"✅ Spouse / in-law relationship updated: {updated_member.get('spouse_name') or 'Saved'}."
+        )
+    elif action == "add_child" and parsed.get("child_name"):
+        c_gender = parsed.get("child_gender") or "Male"
+        c_rel = "Daughter" if c_gender == "Female" else "Son"
+        created_child = db.upsert_member(
+            {
+                "member_name": parsed["child_name"],
+                "parent_code": member["member_code"],
+                "gender": c_gender,
+                "relationship": c_rel,
+                "approval_status": "approved",
+                "bio_notes": f"Added by {member['member_name']} via Manage Relationship prompt",
+            }
+        )
+        updated_member = db.get_member_by_code(member["member_code"]) or member
+        reply = (
+            f"✅ {created_child['member_name']} ({created_child['member_code']}) को आपकी संतान ({c_rel}) के रूप में जोड़ दिया गया है!"
+            if lang in ("hi", "raj", "mwr")
+            else f"✅ Added {created_child['member_name']} ({created_child['member_code']}) as your {c_rel} on the family tree!"
+        )
+    else:
+        return {
+            "status": "needs_clarification",
+            "action_taken": "none",
+            "reply": (
+                "कृपया स्पष्ट लिखें — जैसे: 'मेरे पिता सुरेश चंद जैन हैं', 'मेरी पत्नी पूजा है', या 'मेरा बेटा आरव जोड़ें'।"
+                if lang in ("hi", "raj", "mwr")
+                else "Please describe the relationship clearly, e.g.: 'Set my parent to Suresh Chand Jain', 'My wife is Pooja', or 'Add my son Aarav'."
+            ),
+            "updated_member": member,
+            "created_child": None,
+        }
+
+    db.log_activity(
+        user_id=member["member_code"],
+        user_name=member["member_name"],
+        action_type="manage_relationship",
+        target_member_id=(created_child or updated_member)["member_code"],
+        ai_transcript=f"Prompt: {prompt_text} | {reply}",
+    )
+    return {
+        "status": "applied",
+        "action_taken": action,
+        "reply": reply,
+        "updated_member": updated_member,
+        "created_child": created_child,
     }
 
 
@@ -636,7 +2418,7 @@ def talk_to_update_receptionist(
     import json as _json
     import re
 
-    lang = language if language in ("en", "hi", "hinglish") else "hinglish"
+    lang = language if language in SUPPORTED_LANGUAGES else "hi"
     members = db.list_members()
     settings = db.get_settings()
     base_url = (settings.get("ollama_base_url") or "http://localhost:11434").rstrip("/")
@@ -714,7 +2496,7 @@ def talk_to_update_receptionist(
     parent_code = (parsed.get("parent_code") or "").strip().upper() or None
 
     if not name_val:
-        if lang == "hi":
+        if lang in ("hi", "raj", "mwr"):
             q_msg = "कृपया बताएं कि किस नए सदस्य को जोड़ना है, उनके पिता/अभिभावक कौन हैं, और मोबाइल नंबर क्या है?"
         elif lang == "hinglish":
             q_msg = "Ji zaroor! Bas yeh bata dein ki naye member ka naam kya hai, kis parent ke niche add karna hai, aur unka mobile number kya hai?"
@@ -737,7 +2519,7 @@ def talk_to_update_receptionist(
                 "bio_notes": f"Added via Talk-to-Update AI by {user_name}",
             }
         )
-        if lang == "hi":
+        if lang in ("hi", "raj", "mwr"):
             reply = f"बधाई हो! {created_member['member_name']} ({created_member['member_code']}) को {created_member['father_name']} के अंतर्गत 3D ट्री में जोड़ दिया गया है।"
         elif lang == "hinglish":
             reply = f"Done ji! {created_member['member_name']} ({created_member['member_code']}) ko {created_member['father_name']} ke niche 3D tree mein live add kar diya gaya hai!"
@@ -757,7 +2539,7 @@ def talk_to_update_receptionist(
             }
         )
         parent_label = parent_code or "CHB-01"
-        if lang == "hi":
+        if lang in ("hi", "raj", "mwr"):
             reply = f"धन्यवाद! '{name_val}' (माता-पिता: {parent_label}) को जोड़ने का अनुरोध सुपरएडमिन स्वीकृति के लिए दर्ज हो गया है।"
         elif lang == "hinglish":
             reply = f"Shukriya! '{name_val}' (under {parent_label}) ko add karne ki request superadmin approval ke liye save ho gayi hai, aur aapka 3D tree preview ready hai!"
@@ -783,7 +2565,7 @@ def generate_rishta_quiz(count: int = 5, language: str = "hinglish") -> list[dic
     """Generate dynamic trivia questions directly from the Chhabra family tree."""
     import random
 
-    lang = language if language in ("en", "hi", "hinglish") else "hinglish"
+    lang = language if language in SUPPORTED_LANGUAGES else "hi"
     members = db.list_members()
     by_code = {m["member_code"]: m for m in members}
     all_names = [m["member_name"] for m in members]
@@ -800,16 +2582,16 @@ def generate_rishta_quiz(count: int = 5, language: str = "hinglish") -> list[dic
 
         if grandparent and len(questions) % 2 == 0:
             correct = grandparent["member_name"]
-            if lang == "hi":
-                q_text = f"{m['member_name']} के दादाजी कौन हैं?"
+            if lang in ("hi", "raj", "mwr"):
+                q_text = f"{m.get('member_name_hi') or m['member_name']} के दादाजी कौन हैं?"
             elif lang == "hinglish":
                 q_text = f"{m['member_name']} ke Dadaji (Grandfather) kaun hain?"
             else:
                 q_text = f"Who is {m['member_name']}'s grandfather?"
         else:
             correct = parent["member_name"]
-            if lang == "hi":
-                q_text = f"{m['member_name']} के पिताजी कौन हैं?"
+            if lang in ("hi", "raj", "mwr"):
+                q_text = f"{m.get('member_name_hi') or m['member_name']} के पिताजी कौन हैं?"
             elif lang == "hinglish":
                 q_text = f"{m['member_name']} ke Pitaji (Father) kaun hain?"
             else:

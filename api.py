@@ -9,9 +9,10 @@ from typing import Any, Literal
 
 import uvicorn
 from dotenv import load_dotenv
-from fastapi import FastAPI, HTTPException, Query, Response
+from fastapi import FastAPI, File, Form, HTTPException, Query, Response, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import HTMLResponse
+from fastapi.responses import HTMLResponse, StreamingResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 import db
@@ -20,6 +21,12 @@ import services
 load_dotenv()
 
 PORTAL_HTML_PATH = Path(__file__).resolve().parent / "templates" / "portal.html"
+BHAT_HTML_PATH = Path(__file__).resolve().parent / "templates" / "bhat.html"
+STATIC_DIR = Path(__file__).resolve().parent / "static"
+try:
+    STATIC_DIR.mkdir(exist_ok=True)
+except OSError:
+    pass
 
 
 @asynccontextmanager
@@ -45,6 +52,7 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+app.mount("/static", StaticFiles(directory=str(STATIC_DIR), check_dir=False), name="static")
 
 
 # ---------------------------------------------------------------------------
@@ -52,21 +60,27 @@ app.add_middleware(
 # ---------------------------------------------------------------------------
 
 
+LangLiteral = Literal["en", "hi", "hinglish", "raj", "mwr"]
+
+
 class SeedRequest(BaseModel):
     overwrite_structure: bool = False
+    replace_all: bool = False
 
 
 class MemberUpsertRequest(BaseModel):
     member_code: str | None = Field(default=None, max_length=20)
     member_name: str = Field(..., min_length=1, max_length=150)
+    member_name_hi: str = ""
     generation: int | None = None
     generation_title: str | None = None
     father_name: str | None = None
+    father_name_hi: str = ""
     parent_code: str | None = None
     primary_branch: str | None = None
     sub_branch: str | None = None
     offspring_count: int = 0
-    ancestral_origin: str = "खण्डेला (सीकर, राजस्थान)"
+    ancestral_origin: str = "हरसोली (राजस्थान)"
     lineage_path: str | None = None
     mobile_number: str | None = None
     email: str = ""
@@ -79,11 +93,33 @@ class MemberUpsertRequest(BaseModel):
     gender: str = "Male"
     mother_name: str = ""
     spouse_name: str = ""
+    spouse_name_hi: str = ""
     spouse_father_name: str = ""
     spouse_mother_name: str = ""
     spouse_origin: str = ""
     marriage_date: str = ""
+    approval_status: str = "approved"
+    profile_pic_url: str = ""
+    latitude: float | None = None
+    longitude: float | None = None
+    map_place_name: str = ""
     display_order: int = 0
+
+
+class MemberRegisterRequest(BaseModel):
+    member_name: str = Field(..., min_length=1, max_length=150)
+    member_name_hi: str = ""
+    mobile_number: str = Field(..., min_length=6, max_length=20)
+    parent_code: str | None = "CHB-01"
+    relationship: str = "Son"
+    gender: str = "Male"
+    spouse_name: str = ""
+    spouse_name_hi: str = ""
+    current_city: str = ""
+    date_of_birth: str = ""
+    occupation: str = ""
+    profile_pic_url: str = ""
+    bio_notes: str = ""
 
 
 class ReparentRequest(BaseModel):
@@ -108,6 +144,7 @@ class AdminLoginRequest(BaseModel):
 
 class ProfileUpdateRequest(BaseModel):
     mobile_number: str | None = None
+    member_name_hi: str | None = None
     email: str | None = None
     current_city: str | None = None
     current_address: str | None = None
@@ -115,44 +152,75 @@ class ProfileUpdateRequest(BaseModel):
     date_of_birth: str | None = None
     bio_notes: str | None = None
     relationship: str | None = None
+    gender: str | None = None
     mother_name: str | None = None
     spouse_name: str | None = None
+    spouse_name_hi: str | None = None
     spouse_father_name: str | None = None
     spouse_mother_name: str | None = None
     spouse_origin: str | None = None
     marriage_date: str | None = None
+    profile_pic_url: str | None = None
+    latitude: float | None = None
+    longitude: float | None = None
+    map_place_name: str | None = None
+
+
+class ManageRelationshipRequest(BaseModel):
+    prompt: str = Field(..., min_length=2)
+    language: LangLiteral = "hi"
+
+
+class PhotoUploadRequest(BaseModel):
+    profile_pic_url: str = Field(..., min_length=5)
 
 
 class SettingsUpdateRequest(BaseModel):
     admin_mobile: str | None = None
     admin_pin: str | None = None
+    llm_provider: Literal["auto", "ollama", "gemini", "openai", "bahi_only"] | None = None
     ollama_base_url: str | None = None
     ollama_model: str | None = None
-    default_language: Literal["en", "hi", "hinglish"] | None = None
+    gemini_api_key: str | None = None
+    openai_api_key: str | None = None
+    llm_temperature: str | None = None
+    llm_max_tokens: str | None = None
+    llm_system_prompt: str | None = None
+    guardrails_enabled: str | None = None
+    llm_guardrails: str | None = None
+    bhat_greeting_prefix: str | None = None
+    response_style: Literal["concise", "detailed", "traditional_bahi"] | None = None
+    response_overrides_json: str | None = None
+    default_language: LangLiteral | None = None
     voice_gender: Literal["male", "female"] | None = None
     voice_rate: str | None = None
     github_repo: str | None = None
     vercel_project: str | None = None
+    under_engineer_supervision: str | None = None
+    engineer_supervision_text: str | None = None
+    google_maps_api_key: str | None = None
 
 
 class AiChatRequest(BaseModel):
     question: str = Field(..., min_length=1)
-    language: Literal["en", "hi", "hinglish"] = "hinglish"
+    language: LangLiteral = "hi"
     model: str | None = None
     user_id: str = "guest"
     user_name: str = "Family Guest"
     action_type: str = "ai_chat"
+    last_member_code: str | None = None
+    history: list[dict[str, str]] = Field(default_factory=list)
 
 
 class ShayariRequest(BaseModel):
     member_code: str
-    language: Literal["en", "hi", "hinglish"] = "hinglish"
+    language: LangLiteral = "hi"
 
 
 class TtsRequest(BaseModel):
     text: str = Field(..., min_length=1)
-    language: Literal["en", "hi", "hinglish"] = "hinglish"
-    voice_gender: Literal["male", "female"] = "female"
+    language: LangLiteral = "hi"
+    voice_gender: Literal["male", "female"] = "male"
     rate: str = "+0%"
 
 
@@ -170,7 +238,7 @@ class TalkToUpdateRequest(BaseModel):
     command: str = Field(..., min_length=2)
     user_id: str = "guest"
     user_name: str = "Family Member"
-    language: Literal["en", "hi", "hinglish"] = "hinglish"
+    language: LangLiteral = "hi"
     is_admin: bool = False
 
 
@@ -200,7 +268,7 @@ class NamasteRequest(BaseModel):
     from_user_id: str = "guest"
     from_name: str = "Family Member"
     to_member_code: str
-    message: str = "🙏 सादर नमस्ते!"
+    message: str = "🙏 जय जिनेन्द्र!"
 
 
 class CsvImportRequest(BaseModel):
@@ -225,12 +293,48 @@ class VercelDeployRequest(BaseModel):
 # ---------------------------------------------------------------------------
 
 
+FAVICON_SVG = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f59e0b"/>
+      <stop offset="55%" stop-color="#ea580c"/>
+      <stop offset="100%" stop-color="#2563eb"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="url(#g)"/>
+  <circle cx="32" cy="32" r="27" fill="none" stroke="#fef3c7" stroke-opacity="0.45" stroke-width="2"/>
+  <text x="32" y="43" text-anchor="middle" font-size="34" font-weight="800" fill="#ffffff" font-family="Noto Sans Devanagari, sans-serif">छ</text>
+</svg>"""
+
+
+@app.get("/favicon.svg", include_in_schema=False)
+@app.get("/favicon.ico", include_in_schema=False)
+def favicon() -> Response:
+    return Response(content=FAVICON_SVG, media_type="image/svg+xml")
+
+
 @app.get("/", response_class=HTMLResponse)
 def serve_portal() -> HTMLResponse:
     """Serve the dark-mode interactive FastAPI Family Tree Portal UI."""
     if not PORTAL_HTML_PATH.exists():
         return HTMLResponse("<h1>Chhabra Family API is running. See /docs.</h1>")
-    return HTMLResponse(PORTAL_HTML_PATH.read_text(encoding="utf-8"))
+    return HTMLResponse(
+        PORTAL_HTML_PATH.read_text(encoding="utf-8"),
+        headers={"Cache-Control": "no-store, no-cache, must-revalidate", "Pragma": "no-cache"},
+    )
+
+
+@app.get("/bhat", response_class=HTMLResponse)
+@app.get("/bhatji", response_class=HTMLResponse)
+@app.get("/avatar", response_class=HTMLResponse)
+def serve_bhat_standalone() -> HTMLResponse:
+    """Serve the dedicated, fully responsive standalone 3D BhatJi Avatar page."""
+    if not BHAT_HTML_PATH.exists():
+        return HTMLResponse("<h1>BhatJi 3D Avatar UI missing.</h1>", status_code=404)
+    return HTMLResponse(
+        BHAT_HTML_PATH.read_text(encoding="utf-8"),
+        headers={"Cache-Control": "no-store, no-cache, must-revalidate", "Pragma": "no-cache"},
+    )
 
 
 @app.get("/health")
@@ -247,11 +351,13 @@ def get_members(
     generation: int | None = Query(default=None),
     primary_branch: str | None = Query(default=None),
     search: str | None = Query(default=None),
+    include_unapproved: bool = Query(default=False),
 ) -> dict[str, Any]:
     members = db.list_members(
         generation=generation,
         primary_branch=primary_branch,
         search=search,
+        include_unapproved=include_unapproved,
     )
     return {"count": len(members), "members": members}
 
@@ -273,9 +379,118 @@ def get_recursive_tree(root_code: str | None = Query(default=None)) -> dict[str,
 @app.post("/api/admin/seed")
 def seed_tree(payload: SeedRequest) -> dict[str, Any]:
     try:
-        return db.seed_family_tree(overwrite_structure=payload.overwrite_structure)
+        return db.seed_family_tree(
+            overwrite_structure=payload.overwrite_structure,
+            replace_all=payload.replace_all,
+        )
     except Exception as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@app.get("/api/admin/members/template.csv")
+def download_bulk_template() -> Response:
+    csv_text = db.generate_bulk_template_csv()
+    return Response(
+        content=csv_text.encode("utf-8"),
+        media_type="text/csv; charset=utf-8",
+        headers={"Content-Disposition": 'attachment; filename="chhabra_bulk_template.csv"'},
+    )
+
+
+@app.post("/api/admin/members/bulk-upload")
+async def bulk_upload_members(
+    file: UploadFile = File(...),
+    default_parent_code: str = Form(default="CHB-01"),
+) -> dict[str, Any]:
+    """Bulk upload members from a .csv or .xlsx file in Superadmin console."""
+    import csv
+    import io
+
+    content = await file.read()
+    fname = (file.filename or "").lower()
+    rows: list[dict[str, Any]] = []
+
+    if fname.endswith(".xlsx") or fname.endswith(".xlsm"):
+        import openpyxl
+
+        wb = openpyxl.load_workbook(io.BytesIO(content), data_only=True)
+        ws = wb.active
+        all_vals = list(ws.iter_rows(values_only=True))
+        if not all_vals:
+            raise HTTPException(status_code=400, detail="Excel sheet is empty.")
+        headers = [str(h or "").strip() for h in all_vals[0]]
+        for r in all_vals[1:]:
+            if not any(v is not None and str(v).strip() for v in r):
+                continue
+            rows.append({headers[i]: r[i] for i in range(min(len(headers), len(r)))})
+    else:
+        text = content.decode("utf-8-sig", errors="replace")
+        reader = csv.DictReader(io.StringIO(text))
+        rows = list(reader)
+
+    if not rows:
+        raise HTTPException(status_code=400, detail="No valid rows found in uploaded file.")
+    return db.bulk_import_rows(rows, default_parent_code=default_parent_code)
+
+
+@app.post("/api/auth/register")
+def register_member(payload: MemberRegisterRequest) -> dict[str, Any]:
+    """Public member registration; awaits Superadmin approval."""
+    try:
+        saved = db.register_member(payload.model_dump())
+        return {
+            "registered": True,
+            "approval_status": saved.get("approval_status", "pending"),
+            "member": saved,
+            "message": "Registration submitted! Waiting for Superadmin approval.",
+        }
+    except Exception as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@app.get("/api/admin/registrations")
+def get_registrations(status: str | None = Query(default=None)) -> dict[str, Any]:
+    rows = db.list_registrations(status=status)
+    return {"count": len(rows), "registrations": rows}
+
+
+@app.post("/api/admin/registrations/{member_code}/approve")
+def approve_registration(member_code: str) -> dict[str, Any]:
+    try:
+        member = db.review_registration(member_code, approve=True)
+        return {"approved": True, "member": member}
+    except ValueError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+
+@app.post("/api/admin/registrations/{member_code}/reject")
+def reject_registration(member_code: str) -> dict[str, Any]:
+    try:
+        member = db.review_registration(member_code, approve=False)
+        return {"approved": False, "member": member}
+    except ValueError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+
+@app.get("/api/admin/endpoints")
+def list_api_endpoints() -> dict[str, Any]:
+    """Expose all active API endpoints so Superadmin login can inspect and test them."""
+    endpoints: list[dict[str, Any]] = []
+    for route in app.routes:
+        path = getattr(route, "path", "")
+        methods = sorted(m for m in (getattr(route, "methods", None) or []) if m not in ("HEAD", "OPTIONS"))
+        if not path or not methods:
+            continue
+        endpoints.append(
+            {
+                "path": path,
+                "methods": methods,
+                "name": getattr(route, "name", ""),
+                "summary": (getattr(route, "summary", None) or getattr(route, "description", "") or "").strip(),
+            }
+        )
+    endpoints.sort(key=lambda x: (x["path"], ",".join(x["methods"])))
+    return {"count": len(endpoints), "endpoints": endpoints}
 
 
 @app.post("/api/admin/members")
@@ -411,6 +626,29 @@ def update_profile(member_code: str, payload: ProfileUpdateRequest) -> dict[str,
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
 
+@app.post("/api/members/{member_code}/manage-relationship")
+def manage_relationship(member_code: str, payload: ManageRelationshipRequest) -> dict[str, Any]:
+    try:
+        return services.manage_relationship_prompt(
+            member_code=member_code,
+            prompt_text=payload.prompt,
+            language=payload.language,
+        )
+    except PermissionError as exc:
+        raise HTTPException(status_code=403, detail=str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@app.post("/api/members/{member_code}/profile-pic")
+def upload_profile_pic(member_code: str, payload: PhotoUploadRequest) -> dict[str, Any]:
+    try:
+        updated = db.update_member_photo(member_code, payload.profile_pic_url)
+        return {"member": updated}
+    except ValueError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+
 @app.get("/api/admin/settings")
 def get_admin_settings() -> dict[str, str]:
     return db.get_settings()
@@ -427,6 +665,81 @@ def get_ollama_models(base_url: str | None = Query(default=None)) -> dict[str, A
     return {"models": models}
 
 
+@app.get("/api/admin/responses")
+def get_admin_ai_responses(limit: int = Query(default=30, le=100)) -> dict[str, Any]:
+    items = db.list_ai_responses(limit=limit)
+    return {"count": len(items), "responses": items}
+
+
+@app.get("/api/mcp/tools")
+def list_mcp_tools() -> dict[str, Any]:
+    return {"server": "chhabrafamily-lineage", "tools": services.MCP_TOOL_REGISTRY}
+
+
+@app.post("/api/mcp/call")
+def call_mcp_tool(payload: dict[str, Any]) -> dict[str, Any]:
+    tool_name = str(payload.get("name") or payload.get("tool") or "").strip()
+    args = payload.get("arguments") or payload.get("args") or {}
+    if not tool_name:
+        raise HTTPException(status_code=400, detail="Tool name is required.")
+    try:
+        return {"name": tool_name, "result": services.dispatch_mcp_tool(tool_name, args)}
+    except ValueError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+
+@app.post("/mcp")
+def mcp_json_rpc(payload: dict[str, Any]) -> dict[str, Any]:
+    """Lightweight MCP JSON-RPC 2.0 endpoint over HTTP (initialize, tools/list, tools/call)."""
+    req_id = payload.get("id")
+    method = str(payload.get("method") or "")
+    params = payload.get("params") or {}
+    if method == "initialize":
+        result: Any = {
+            "protocolVersion": "2024-11-05",
+            "serverInfo": {"name": "chhabrafamily-lineage", "version": "1.0.0"},
+            "capabilities": {"tools": {}},
+        }
+    elif method == "tools/list":
+        result = {
+            "tools": [
+                {
+                    "name": t["name"],
+                    "description": t["description"],
+                    "inputSchema": {
+                        "type": "object",
+                        "properties": {p: {"type": "string"} for p in t["parameters"]},
+                    },
+                }
+                for t in services.MCP_TOOL_REGISTRY
+            ]
+        }
+    elif method == "tools/call":
+        tname = str(params.get("name") or "")
+        targs = params.get("arguments") or {}
+        try:
+            out = services.dispatch_mcp_tool(tname, targs)
+        except ValueError as exc:
+            return {"jsonrpc": "2.0", "id": req_id, "error": {"code": -32601, "message": str(exc)}}
+        import json as _json
+        result = {"content": [{"type": "text", "text": _json.dumps(out, ensure_ascii=False, default=str)}], "structuredContent": out}
+    else:
+        return {"jsonrpc": "2.0", "id": req_id, "error": {"code": -32601, "message": f"Unsupported method: {method}"}}
+    return {"jsonrpc": "2.0", "id": req_id, "result": result}
+
+
+@app.post("/api/admin/llm/test")
+def test_admin_llm(payload: AiChatRequest) -> dict[str, Any]:
+    return services.ask_bhat_assistant(
+        question=payload.question,
+        language=payload.language,
+        model_override=payload.model,
+        user_id="ADMIN",
+        user_name="Superadmin",
+        action_type="ai_chat",
+    )
+
+
 @app.post("/api/ai/chat")
 def ai_chat(payload: AiChatRequest) -> dict[str, Any]:
     return services.ask_ollama_family_assistant(
@@ -439,9 +752,41 @@ def ai_chat(payload: AiChatRequest) -> dict[str, Any]:
     )
 
 
+@app.post("/api/ai/bhat")
+def ai_bhat(payload: AiChatRequest) -> dict[str, Any]:
+    return services.ask_bhat_assistant(
+        question=payload.question,
+        language=payload.language,
+        model_override=payload.model,
+        user_id=payload.user_id,
+        user_name=payload.user_name,
+        action_type=payload.action_type or "ai_voice",
+        last_member_code=payload.last_member_code,
+        history=payload.history,
+    )
+
+
+@app.post("/api/ai/bhat/stream")
+def ai_bhat_stream(payload: AiChatRequest) -> StreamingResponse:
+    return StreamingResponse(
+        services.ask_bhat_assistant_stream(
+            question=payload.question,
+            language=payload.language,
+            model_override=payload.model,
+            user_id=payload.user_id,
+            user_name=payload.user_name,
+            action_type=payload.action_type or "ai_voice",
+            last_member_code=payload.last_member_code,
+            history=payload.history,
+        ),
+        media_type="text/event-stream",
+        headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
+    )
+
+
 @app.post("/api/ai/sutradhar")
 def ai_sutradhar(payload: AiChatRequest) -> dict[str, Any]:
-    return services.ask_ollama_family_assistant(
+    return services.ask_bhat_assistant(
         question=payload.question,
         language=payload.language,
         model_override=payload.model,
@@ -465,9 +810,9 @@ def ai_talk_to_update(payload: TalkToUpdateRequest) -> dict[str, Any]:
 @app.get("/api/ai/context/{user_id}")
 def ai_user_context(
     user_id: str,
-    language: Literal["en", "hi", "hinglish"] = Query(default="hinglish"),
+    language: LangLiteral = Query(default="hi"),
 ) -> dict[str, Any]:
-    return db.get_user_memory_context(user_id=user_id, language=language)
+    return db.get_user_memory_context(user_id=user_id, language="hi" if language in ("raj", "mwr") else language)
 
 
 @app.post("/api/activity")
@@ -489,11 +834,16 @@ def get_popularity(days: int = Query(default=7)) -> dict[str, Any]:
     return {"popularity": db.get_popularity_map(days=days)}
 
 
+@app.get("/api/analytics/breakdown")
+def get_analytics_breakdown() -> dict[str, Any]:
+    return db.get_lineage_analytics()
+
+
 @app.get("/api/tree/relation-path")
 def get_relation_path(
     from_code: str = Query(...),
     to_code: str = Query(...),
-    language: Literal["en", "hi", "hinglish"] = Query(default="hinglish"),
+    language: LangLiteral = Query(default="hi"),
 ) -> dict[str, Any]:
     try:
         return db.compute_relation_path(from_code=from_code, to_code=to_code, language=language)
@@ -504,7 +854,7 @@ def get_relation_path(
 @app.get("/api/quiz/questions")
 def quiz_questions(
     count: int = Query(default=5, ge=1, le=15),
-    language: Literal["en", "hi", "hinglish"] = Query(default="hinglish"),
+    language: LangLiteral = Query(default="hi"),
 ) -> dict[str, Any]:
     return {"questions": services.generate_rishta_quiz(count=count, language=language)}
 
@@ -586,6 +936,17 @@ def get_namaste(limit: int = Query(default=15, le=50)) -> dict[str, Any]:
 def ai_shayari(payload: ShayariRequest) -> dict[str, Any]:
     try:
         return services.generate_member_shayari_and_title(
+            member_code=payload.member_code,
+            language=payload.language,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+
+@app.post("/api/ai/birthday-wish")
+def ai_birthday_wish(payload: ShayariRequest) -> dict[str, Any]:
+    try:
+        return services.generate_birthday_wish(
             member_code=payload.member_code,
             language=payload.language,
         )

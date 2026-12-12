@@ -8,11 +8,13 @@
       "config": {
         "includeFiles": [
           "templates/**",
+          "static/**",
           "schema.sql",
           "api.py",
           "db.py",
           "services.py",
-          "seed_data.py"
+          "seed_data.py",
+          "mcp_server.py"
         ]
       }
     }

@@ -1,12 +1,14 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="hi">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Chhabra Family 3D Galaxy, AI Sutradhar & Heritage Portal</title>
+  <title>छाबड़ा जैन परिवार वंशावली • 3D पोर्टल</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="alternate icon" href="/favicon.ico" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700;800&family=Tiro+Devanagari+Hindi:ital@0;1&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <script type="importmap">
     {
       "imports": {
@@ -17,14 +19,14 @@
   </script>
   <style>
     :root {
-      --bg: #0e1117;
-      --card: #161b22;
-      --card-2: #1c222d;
-      --glass: rgba(22, 27, 34, 0.86);
-      --border: #30363d;
-      --text: #f0f6fc;
+      --bg: #070b14;
+      --card: rgba(17, 24, 39, 0.86);
+      --card-2: rgba(24, 33, 52, 0.92);
+      --glass: rgba(15, 23, 42, 0.82);
+      --border: rgba(148, 163, 184, 0.2);
+      --text: #f8fafc;
       --muted: #94a3b8;
-      --primary: #2563eb;
+      --primary: #3b82f6;
       --gold: #f59e0b;
       --emerald: #10b981;
       --pink: #ec4899;
@@ -34,38 +36,41 @@
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
       margin: 0;
-      font-family: 'Inter', 'Noto Sans Devanagari', system-ui, sans-serif;
+      font-family: 'Noto Sans Devanagari', 'Outfit', system-ui, sans-serif;
       background:
-        radial-gradient(circle at 85% 8%, rgba(37, 99, 235, 0.16), transparent 36%),
-        radial-gradient(circle at 12% 88%, rgba(245, 158, 11, 0.12), transparent 38%),
+        radial-gradient(circle at 88% 6%, rgba(245, 158, 11, 0.14), transparent 34%),
+        radial-gradient(circle at 10% 15%, rgba(59, 130, 246, 0.16), transparent 38%),
         var(--bg);
       color: var(--text);
       min-height: 100vh;
       overflow-x: hidden;
     }
+    .eng-banner {
+      display: none;
+      background: linear-gradient(90deg, rgba(239, 68, 68, 0.22), rgba(245, 158, 11, 0.25));
+      border-bottom: 1px solid rgba(251, 191, 36, 0.5);
+      padding: 7px 16px; text-align: center; font-weight: 700; font-size: 0.82rem; color: #fde68a;
+    }
+    .eng-banner.show { display: block; }
     header {
       position: sticky; top: 0; z-index: 50;
-      backdrop-filter: blur(14px); background: rgba(14, 17, 23, 0.92);
+      backdrop-filter: blur(16px); background: rgba(7, 11, 20, 0.9);
       border-bottom: 1px solid var(--border);
       padding: 10px 16px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
     }
     .brand { display: flex; align-items: center; gap: 10px; }
     .brand-badge {
-      width: 40px; height: 40px; border-radius: 11px;
-      background: linear-gradient(135deg, #2563eb, #f59e0b);
-      display: grid; place-items: center; font-weight: 800; font-size: 18px; color: #fff; flex-shrink: 0;
+      width: 42px; height: 42px; border-radius: 12px;
+      background: linear-gradient(135deg, #f59e0b, #ea580c 55%, #3b82f6);
+      display: grid; place-items: center; font-weight: 800; font-size: 20px; color: #fff;
+      box-shadow: 0 0 16px rgba(245, 158, 11, 0.35); flex-shrink: 0;
     }
-    .brand h1 { margin: 0; font-size: clamp(0.95rem, 2.2vw, 1.15rem); font-weight: 700; }
-    .brand p { margin: 2px 0 0; font-size: 0.74rem; color: var(--muted); }
+    .brand h1 { margin: 0; font-size: clamp(1.05rem, 2.3vw, 1.28rem); font-weight: 800; font-family: 'Noto Sans Devanagari', 'Tiro Devanagari Hindi', serif; }
+    .brand p { margin: 2px 0 0; font-size: 0.74rem; color: #cbd5e1; }
     .header-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
-    .pill-group {
-      display: inline-flex; background: var(--card); border: 1px solid var(--border); border-radius: 999px; padding: 3px;
-    }
-    .pill-btn {
-      border: none; background: transparent; color: var(--muted);
-      padding: 5px 10px; border-radius: 999px; cursor: pointer; font-size: 0.75rem; font-weight: 600;
-    }
-    .pill-btn.active { background: var(--primary); color: #fff; }
+    .pill-group { display: inline-flex; flex-wrap: wrap; background: rgba(15, 23, 42, 0.92); border: 1px solid var(--border); border-radius: 999px; padding: 3px; }
+    .pill-btn { border: none; background: transparent; color: var(--muted); padding: 5px 10px; border-radius: 999px; cursor: pointer; font-size: 0.74rem; font-weight: 600; }
+    .pill-btn.active { background: linear-gradient(135deg, #2563eb, #4f46e5); color: #fff; }
     .btn {
       border: 1px solid var(--border); background: var(--card-2); color: var(--text);
       padding: 8px 13px; border-radius: 10px; cursor: pointer; font-size: 0.82rem; font-weight: 600;
@@ -73,647 +78,650 @@
       transition: transform .12s, border-color .15s;
     }
     .btn:hover { border-color: #60a5fa; transform: translateY(-1px); }
-    .btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
-    .btn-gold { background: rgba(245, 158, 11, 0.18); border-color: rgba(245, 158, 11, 0.5); color: #fcd34d; }
-    .btn-emerald { background: rgba(16, 185, 129, 0.18); border-color: rgba(16, 185, 129, 0.48); color: #6ee7b7; }
+    .btn-primary { background: linear-gradient(135deg, #2563eb, #4f46e5); border-color: #3b82f6; color: #fff; }
+    .btn-gold { background: rgba(245, 158, 11, 0.2); border-color: rgba(245, 158, 11, 0.55); color: #fcd34d; }
+    .btn-emerald { background: rgba(16, 185, 129, 0.2); border-color: rgba(16, 185, 129, 0.5); color: #6ee7b7; }
+    .btn-pink { background: rgba(236, 72, 153, 0.2); border-color: rgba(236, 72, 153, 0.5); color: #f9a8d4; }
     .btn-whatsapp { background: #16a34a; border-color: #22c55e; color: #fff; }
     .btn-call { background: #0284c7; border-color: #38bdf8; color: #fff; }
-    .btn-danger { background: rgba(239, 68, 68, 0.15); border-color: rgba(239, 68, 68, 0.45); color: #fca5a5; }
-    .btn-sm { padding: 5px 9px; font-size: 0.74rem; border-radius: 8px; }
+    .btn-danger { background: rgba(239, 68, 68, 0.16); border-color: rgba(239, 68, 68, 0.5); color: #fca5a5; }
+    .btn-sm { padding: 5px 10px; font-size: 0.74rem; border-radius: 8px; }
 
-    /* Live Family Pulse Ticker */
-    .pulse-bar {
-      background: linear-gradient(90deg, rgba(37, 99, 235, 0.18), rgba(245, 158, 11, 0.14), rgba(16, 185, 129, 0.16));
-      border-bottom: 1px solid var(--border);
-      padding: 7px 16px;
-      display: flex; align-items: center; gap: 10px; overflow: hidden; font-size: 0.8rem;
-    }
-    .pulse-dot {
-      width: 9px; height: 9px; border-radius: 50%; background: #22c55e; flex-shrink: 0;
-      box-shadow: 0 0 10px #22c55e; animation: pulseDot 1.6s infinite;
-    }
-    @keyframes pulseDot { 0%,100%{opacity:1;transform:scale(1);} 50%{opacity:.45;transform:scale(1.3);} }
-    .pulse-text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #e2e8f0; flex: 1; }
-
-    .container { max-width: 1440px; margin: 0 auto; padding: 14px 14px 86px; }
-
-    /* Context-Aware Greeting & Smart Icebreaker Banner */
-    .memory-banner {
-      background: linear-gradient(135deg, rgba(22, 27, 34, 0.95), rgba(30, 41, 59, 0.85));
-      border: 1px solid rgba(96, 165, 250, 0.35);
-      border-radius: var(--radius);
-      padding: 12px 16px;
-      margin-bottom: 12px;
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
-    }
-    .progress-pill {
-      height: 8px; width: 140px; background: #0b0f17; border-radius: 999px; overflow: hidden; border: 1px solid var(--border);
-    }
-    .progress-fill { height: 100%; background: linear-gradient(90deg, #3b82f6, #f59e0b); width: 0%; transition: width .4s; }
-
-    /* Tabs */
+    .container { max-width: 1460px; margin: 0 auto; padding: 12px 16px 88px; }
     .tabs {
-      display: flex; gap: 7px; overflow-x: auto; padding-bottom: 10px; margin-bottom: 14px;
+      display: flex; gap: 8px; overflow-x: auto; padding: 2px 2px 10px; margin-bottom: 12px;
       border-bottom: 1px solid var(--border); scrollbar-width: thin;
     }
     .tab-btn {
-      flex-shrink: 0; background: var(--card); border: 1px solid var(--border); color: var(--muted);
-      padding: 9px 13px; border-radius: 10px; cursor: pointer; font-weight: 600; font-size: 0.82rem; white-space: nowrap;
+      flex-shrink: 0; background: var(--card); border: 1px solid var(--border); color: #cbd5e1;
+      padding: 9px 14px; border-radius: 11px; cursor: pointer; font-weight: 600; font-size: 0.83rem; white-space: nowrap;
     }
-    .tab-btn.active {
-      background: linear-gradient(135deg, rgba(37, 99, 235, 0.3), rgba(245, 158, 11, 0.16));
-      border-color: #60a5fa; color: #fff;
-    }
+    .tab-btn.active { background: linear-gradient(135deg, rgba(37, 99, 235, 0.35), rgba(245, 158, 11, 0.2)); border-color: #60a5fa; color: #fff; }
     .tab-panel { display: none; }
     .tab-panel.active { display: block; }
 
     .card {
-      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 15px 17px; margin-bottom: 14px;
+      background: var(--card); backdrop-filter: blur(12px);
+      border: 1px solid var(--border); border-radius: var(--radius); padding: 15px 17px; margin-bottom: 14px;
     }
-    .card h2, .card h3 { margin-top: 0; }
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
-    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 11px; }
+    .card h2, .card h3, .card h4 { margin-top: 0; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
 
-    label { display: block; font-size: 0.76rem; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
+    .kpi-card { background: rgba(15, 23, 42, 0.9); border: 1px solid rgba(96, 165, 250, 0.28); border-radius: 13px; padding: 12px 14px; }
+    .kpi-num { font-size: 1.5rem; font-weight: 800; color: #fcd34d; }
+    .kpi-lbl { font-size: 0.75rem; color: var(--muted); }
+
+    label { display: block; font-size: 0.75rem; color: #cbd5e1; margin-bottom: 4px; font-weight: 600; }
     input, select, textarea {
-      width: 100%; background: #0b0f17; border: 1px solid var(--border); color: var(--text);
-      padding: 9px 11px; border-radius: 9px; font-size: 0.86rem; font-family: inherit;
+      width: 100%; background: rgba(7, 11, 20, 0.9); border: 1px solid var(--border); color: var(--text);
+      padding: 8px 10px; border-radius: 9px; font-size: 0.85rem; font-family: inherit;
     }
-    input:focus, select:focus, textarea:focus { outline: none; border-color: #3b82f6; }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: #60a5fa; }
 
-    /* Filter Chips */
-    .filter-bar {
-      display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px;
-    }
-    .chip {
-      background: var(--card); border: 1px solid var(--border); color: var(--muted);
-      padding: 6px 12px; border-radius: 999px; font-size: 0.77rem; font-weight: 600; cursor: pointer;
-    }
-    .chip.active { background: rgba(37, 99, 235, 0.28); border-color: #60a5fa; color: #fff; }
+    .filter-bar { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; margin-bottom: 10px; }
+    .chip { background: var(--card); border: 1px solid var(--border); color: var(--muted); padding: 5px 11px; border-radius: 999px; font-size: 0.76rem; font-weight: 600; cursor: pointer; }
+    .chip.active { background: rgba(37, 99, 235, 0.3); border-color: #60a5fa; color: #fff; }
 
-    /* 3D Stage & Glassmorphism Drawer */
-    .stage-wrap {
-      display: grid; grid-template-columns: minmax(0, 1fr) 365px; gap: 14px; align-items: start;
-    }
-    @media (max-width: 980px) { .stage-wrap { grid-template-columns: 1fr; } }
+    .stage-wrap { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 14px; align-items: start; }
     .canvas-box {
-      position: relative; width: 100%; height: clamp(370px, 57vh, 600px);
-      background: radial-gradient(circle at center, #111a2e 0%, #060911 100%);
-      border: 1px solid var(--border); border-radius: 14px; overflow: hidden; touch-action: none;
+      position: relative; width: 100%; height: clamp(470px, 70vh, 780px);
+      background: radial-gradient(circle at center, #111b36 0%, #050811 100%);
+      border: 1px solid rgba(96, 165, 250, 0.25); border-radius: 16px; overflow: hidden; touch-action: none;
     }
     .canvas-box canvas { width: 100% !important; height: 100% !important; display: block; }
-    .canvas-hud {
-      position: absolute; top: 10px; left: 10px; right: 10px;
-      display: flex; justify-content: space-between; align-items: center; gap: 8px; pointer-events: none; flex-wrap: wrap;
+    .stage-wrap.is-fullscreen, .stage-wrap:fullscreen {
+      position: fixed; inset: 0; z-index: 90; width: 100vw; height: 100vh;
+      background: #050811; padding: 10px; grid-template-columns: minmax(0, 1fr) 340px;
     }
-    .hud-chip {
-      pointer-events: auto; background: rgba(14, 17, 23, 0.84); backdrop-filter: blur(8px);
-      border: 1px solid rgba(96, 165, 250, 0.35); padding: 5px 11px; border-radius: 999px; font-size: 0.74rem; color: #e2e8f0;
+    .stage-wrap.is-fullscreen .canvas-box, .stage-wrap:fullscreen .canvas-box { height: calc(100vh - 20px); }
+    .stage-wrap.is-fullscreen .glass-drawer, .stage-wrap:fullscreen .glass-drawer { max-height: calc(100vh - 20px); overflow-y: auto; }
+    .canvas-hud { position: absolute; top: 10px; left: 10px; right: 10px; z-index: 5; display: flex; justify-content: space-between; align-items: center; gap: 8px; pointer-events: none; flex-wrap: wrap; }
+    .bhat-holo-card {
+      position: absolute; bottom: 14px; left: 14px; z-index: 5; display: none;
+      align-items: center; gap: 10px; padding: 8px 12px; border-radius: 14px;
+      background: rgba(7, 11, 20, 0.88); backdrop-filter: blur(10px);
+      border: 1px solid rgba(245, 158, 11, 0.55); box-shadow: 0 8px 24px rgba(0,0,0,0.5);
     }
-    .glass-drawer {
-      background: var(--glass); backdrop-filter: blur(14px);
-      border: 1px solid rgba(96, 165, 250, 0.28); border-radius: 15px; padding: 16px;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
-    }
+    .bhat-holo-card img { width: 52px; height: 52px; border-radius: 50%; object-fit: cover; border: 2px solid #fcd34d; }
+    .bhat-fallback-svg { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; z-index: 1; opacity: 0.9; }
+    .hud-chip { pointer-events: auto; background: rgba(7, 11, 20, 0.84); backdrop-filter: blur(8px); border: 1px solid rgba(96, 165, 250, 0.35); padding: 5px 11px; border-radius: 999px; font-size: 0.74rem; color: #e2e8f0; }
+    .glass-drawer { background: var(--glass); backdrop-filter: blur(16px); border: 1px solid rgba(96, 165, 250, 0.3); border-radius: 16px; padding: 15px; }
 
-    .badge {
-      display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 0.72rem; font-weight: 600;
-      background: rgba(37, 99, 235, 0.22); color: #93c5fd; border: 1px solid rgba(59, 130, 246, 0.35);
-    }
-    .badge-gold { background: rgba(245, 158, 11, 0.18); color: #fcd34d; border-color: rgba(245, 158, 11, 0.42); }
-    .badge-pink { background: rgba(236, 72, 153, 0.18); color: #f9a8d4; border-color: rgba(236, 72, 153, 0.42); }
-    .badge-green { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; border-color: rgba(16, 185, 129, 0.42); }
+    .avatar-thumb { width: 64px; height: 64px; border-radius: 50%; object-fit: cover; border: 2px solid #f59e0b; background: #0f172a; flex-shrink: 0; }
+    .avatar-placeholder { width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 1.3rem; color: #fff; background: linear-gradient(135deg, #2563eb, #f59e0b); border: 2px solid #fcd34d; flex-shrink: 0; }
 
-    /* Floating Real-Time Talking AI Voice Orb */
+    .badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 0.72rem; font-weight: 600; background: rgba(37, 99, 235, 0.24); color: #93c5fd; border: 1px solid rgba(59, 130, 246, 0.4); }
+    .badge-gold { background: rgba(245, 158, 11, 0.2); color: #fcd34d; border-color: rgba(245, 158, 11, 0.45); }
+    .badge-pink { background: rgba(236, 72, 153, 0.2); color: #f9a8d4; border-color: rgba(236, 72, 153, 0.45); }
+    .badge-green { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; border-color: rgba(16, 185, 129, 0.45); }
+    .badge-red { background: rgba(239, 68, 68, 0.2); color: #fca5a5; border-color: rgba(239, 68, 68, 0.45); }
+    .typing-cursor { display: inline-block; width: 7px; height: 14px; background: #fcd34d; margin-left: 3px; vertical-align: middle; animation: blinkCur 0.7s steps(2) infinite; }
+    @keyframes blinkCur { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+    .bhat-msg-row { margin-top: 8px; padding: 7px 10px; border-radius: 10px; background: rgba(15, 23, 42, 0.72); border: 1px solid rgba(245, 158, 11, 0.22); }
+    .bhat-say-btn { background: transparent; border: 1px solid rgba(96, 165, 250, 0.35); color: #93c5fd; border-radius: 6px; padding: 1px 6px; font-size: 0.72rem; cursor: pointer; margin-left: 6px; }
+
+    /* One-line Responsive Superadmin Login Bar */
+    .admin-bar {
+      display: flex; align-items: center; gap: 8px; flex-wrap: nowrap;
+      padding: 10px 14px;
+    }
+    .admin-bar input { width: 165px; flex: 0 1 180px; }
+    .admin-bar .admin-title { font-weight: 700; white-space: nowrap; color: #fcd34d; }
+
+    /* Floating BhatJi Orb */
     .voice-orb-fab {
-      position: fixed; bottom: 20px; right: 20px; z-index: 65;
-      width: 64px; height: 64px; border-radius: 50%; border: 2px solid #93c5fd;
-      background: radial-gradient(circle at 30% 30%, #60a5fa, #2563eb 55%, #7c3aed);
-      color: #fff; font-size: 26px; cursor: pointer;
-      box-shadow: 0 0 26px rgba(59, 130, 246, 0.65);
+      position: fixed; bottom: 18px; right: 18px; z-index: 65;
+      width: 64px; height: 64px; border-radius: 50%; border: 2px solid #fcd34d;
+      background: radial-gradient(circle at 30% 30%, #fbbf24, #ea580c 55%, #7c3aed);
+      color: #fff; font-size: 26px; cursor: pointer; box-shadow: 0 0 24px rgba(245, 158, 11, 0.65);
       display: grid; place-items: center;
-      animation: orbFloat 3s ease-in-out infinite;
     }
-    .voice-orb-fab.listening {
-      border-color: #fcd34d;
-      background: radial-gradient(circle at 30% 30%, #fbbf24, #ef4444 65%, #7c3aed);
-      box-shadow: 0 0 36px rgba(245, 158, 11, 0.9);
-      transform: scale(1.08);
-    }
-    @keyframes orbFloat { 0%,100%{transform:translateY(0);} 50%{transform:translateY(-5px);} }
-
+    .voice-orb-fab.listening { border-color: #22c55e; background: radial-gradient(circle at 30% 30%, #34d399, #2563eb 65%, #7c3aed); }
     .voice-orb-sheet {
-      position: fixed; bottom: 94px; right: 16px; z-index: 65;
-      width: min(390px, calc(100vw - 32px));
-      background: rgba(14, 17, 23, 0.96); backdrop-filter: blur(18px);
-      border: 1px solid rgba(96, 165, 250, 0.48); border-radius: 16px;
-      padding: 15px; display: none; box-shadow: 0 18px 46px rgba(0, 0, 0, 0.65);
+      position: fixed; bottom: 92px; right: 16px; z-index: 65; width: min(400px, calc(100vw - 32px));
+      background: rgba(7, 11, 20, 0.96); backdrop-filter: blur(20px); border: 1px solid rgba(251, 191, 36, 0.55);
+      border-radius: 16px; padding: 14px; display: none; box-shadow: 0 18px 46px rgba(0, 0, 0, 0.7);
     }
     .voice-orb-sheet.open { display: block; }
-    .subtitle-box {
-      background: #0b0f17; border: 1px solid var(--border); border-radius: 10px;
-      padding: 10px 12px; min-height: 68px; max-height: 170px; overflow-y: auto;
-      font-size: 0.85rem; line-height: 1.5; margin: 10px 0;
-    }
+    .subtitle-box { background: #0b1120; border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; min-height: 70px; max-height: 210px; overflow-y: auto; font-size: 0.85rem; line-height: 1.55; margin: 8px 0; }
 
-    /* WebAR Stage */
-    .ar-stage {
-      position: relative; width: 100%; height: clamp(360px, 56vh, 540px);
-      border-radius: 14px; overflow: hidden; border: 1px solid var(--border); background: #0c1018; touch-action: none;
-    }
-    #ar-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-    #ar-canvas-wrap { position: absolute; inset: 0; width: 100%; height: 100%; }
-    .ar-room-sim {
-      position: absolute; inset: 0; display: none;
-      background: radial-gradient(ellipse at bottom, rgba(245, 158, 11, 0.18), transparent 60%),
-                  linear-gradient(to bottom, #131c2e 0%, #1c2538 55%, #2a2118 56%, #18130e 100%);
-    }
-
-    /* Shayari & Quiz */
-    .shayari-poster {
-      background: linear-gradient(145deg, #111827, #1e1b4b 55%, #2a1810);
-      border: 2px solid rgba(245, 158, 11, 0.55); border-radius: 16px; padding: 20px; text-align: center;
-    }
-    .quiz-option {
-      width: 100%; text-align: left; margin: 6px 0; padding: 11px 14px;
-      background: #0b0f17; border: 1px solid var(--border); color: var(--text);
-      border-radius: 10px; cursor: pointer; font-weight: 600;
-    }
-    .quiz-option:hover { border-color: #60a5fa; }
-    .quiz-option.correct { background: rgba(16, 185, 129, 0.25); border-color: #22c55e; }
-    .quiz-option.wrong { background: rgba(239, 68, 68, 0.25); border-color: #ef4444; }
-
-    /* Drag & Drop */
-    .tree-node-wrap { margin-left: 20px; border-left: 1px dashed #334155; padding-left: 14px; }
+    .shayari-poster { background: linear-gradient(145deg, #111827, #1e1b4b 50%, #3b1709); border: 2px solid rgba(245, 158, 11, 0.6); border-radius: 16px; padding: 20px; text-align: center; }
+    .tree-node-wrap { margin-left: 18px; border-left: 1px dashed #334155; padding-left: 12px; }
     .tree-root-wrap { margin-left: 0; border-left: none; padding-left: 0; }
-    .member-node {
-      background: var(--card-2); border: 1px solid var(--border); border-radius: 11px;
-      padding: 10px 13px; margin: 7px 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; cursor: grab;
-    }
+    .member-node { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 9px 12px; margin: 6px 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; cursor: grab; }
     .member-node.drag-over { border-color: #f59e0b; background: rgba(245, 158, 11, 0.14); }
 
-    table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
-    th, td { padding: 9px; text-align: left; border-bottom: 1px solid var(--border); }
-    th { color: #93c5fd; background: #111621; position: sticky; top: 0; }
-    .table-wrap { max-height: 410px; overflow: auto; border: 1px solid var(--border); border-radius: 10px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.81rem; }
+    th, td { padding: 8px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { color: #93c5fd; background: #0d1322; position: sticky; top: 0; z-index: 2; }
+    .table-wrap { max-height: 360px; overflow: auto; border: 1px solid var(--border); border-radius: 10px; }
 
-    .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.74);
-      display: none; place-items: center; z-index: 80; padding: 14px;
-    }
+    .bar-row { display: flex; align-items: center; gap: 10px; margin: 7px 0; font-size: 0.82rem; }
+    .bar-track { flex: 1; height: 11px; background: #0b1120; border-radius: 999px; overflow: hidden; border: 1px solid var(--border); }
+    .bar-fill { height: 100%; background: linear-gradient(90deg, #3b82f6, #f59e0b); border-radius: 999px; }
+
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.78); display: none; place-items: center; z-index: 80; padding: 14px; }
     .modal-backdrop.open { display: grid; }
-    .modal {
-      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
-      max-width: 760px; width: 100%; max-height: 90vh; overflow-y: auto; padding: 18px 20px;
-    }
-    .toast {
-      position: fixed; bottom: 20px; left: 20px; background: #1e293b; border: 1px solid #3b82f6;
-      color: #fff; padding: 10px 15px; border-radius: 10px; z-index: 95; display: none; font-size: 0.84rem;
-      max-width: calc(100vw - 110px);
-    }
+    .modal { background: #0f172a; border: 1px solid rgba(96,165,250,0.35); border-radius: 16px; max-width: 820px; width: 100%; max-height: 90vh; overflow-y: auto; padding: 18px 20px; }
+    .toast { position: fixed; bottom: 20px; left: 20px; background: #1e293b; border: 1px solid #f59e0b; color: #fff; padding: 10px 15px; border-radius: 10px; z-index: 95; display: none; font-size: 0.84rem; max-width: calc(100vw - 110px); }
     #confetti-canvas { position: fixed; inset: 0; pointer-events: none; z-index: 99; }
+    pre.json-box { background: #050811; border: 1px solid var(--border); border-radius: 10px; padding: 12px; overflow: auto; max-height: 240px; font-size: 0.78rem; color: #a7f3d0; }
+
+    @media (max-width: 980px) {
+      .stage-wrap, .stage-wrap.is-fullscreen { grid-template-columns: 1fr; }
+      .canvas-box { height: 420px; }
+      .admin-bar { flex-wrap: wrap; }
+      .admin-bar input { flex: 1 1 130px; width: auto; }
+    }
+    @media (max-width: 600px) {
+      header { padding: 8px 12px; }
+      .container { padding: 10px 10px 86px; }
+      .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+    }
   </style>
 </head>
 <body>
   <canvas id="confetti-canvas"></canvas>
 
+  <div class="eng-banner" id="eng-supervision-banner">🛠️ Site Under Supervision of Engineers</div>
+
   <header>
     <div class="brand">
       <div class="brand-badge">छ</div>
       <div>
-        <h1 id="hdr-title">Chhabra Family 3D Galaxy & AI Sutradhar</h1>
-        <p id="hdr-sub">खण्डेला (सीकर) • Hindi / Hinglish / English • 3D Galaxy • Rishta Quiz • WebAR</p>
+        <h1>छाबड़ा जैन परिवार</h1>
+        <p>🙏 जय जिनेन्द्र • महावीर भगवान की जय हो • 🛕 ओरल माता कुलदेवी • मूल ग्राम हरसोली (राजस्थान)</p>
       </div>
     </div>
     <div class="header-controls">
-      <div class="pill-group" title="Language">
-        <button class="pill-btn" id="lang-hi" onclick="setLanguage('hi')">हिंदी</button>
-        <button class="pill-btn active" id="lang-hinglish" onclick="setLanguage('hinglish')">Hinglish</button>
+      <div class="pill-group" title="भाषा चुनें">
+        <button class="pill-btn active" id="lang-hi" onclick="setLanguage('hi')">हिंदी</button>
+        <button class="pill-btn" id="lang-raj" onclick="setLanguage('raj')">राजस्थानी</button>
+        <button class="pill-btn" id="lang-mwr" onclick="setLanguage('mwr')">मारवाड़ी</button>
+        <button class="pill-btn" id="lang-hinglish" onclick="setLanguage('hinglish')">Hinglish</button>
         <button class="pill-btn" id="lang-en" onclick="setLanguage('en')">English</button>
       </div>
-      <div class="pill-group" title="Indian Voice">
-        <button class="pill-btn active" id="voice-female" onclick="setVoiceGender('female')">👩 Female</button>
-        <button class="pill-btn" id="voice-male" onclick="setVoiceGender('male')">👨 Male</button>
+      <div class="pill-group" title="भारतीय आवाज़">
+        <button class="pill-btn" id="voice-female" onclick="setVoiceGender('female')">👩</button>
+        <button class="pill-btn active" id="voice-male" onclick="setVoiceGender('male')">👨</button>
       </div>
-      <a class="btn btn-sm" href="/docs" target="_blank" rel="noopener">API Docs</a>
+      <span class="badge badge-gold" id="active-user-pill">Guest</span>
     </div>
   </header>
 
-  <!-- Live Family Pulse Ticker -->
-  <div class="pulse-bar">
-    <div class="pulse-dot"></div>
-    <strong style="color:#6ee7b7;font-size:0.75rem;">FAMILY PULSE:</strong>
-    <div class="pulse-text" id="pulse-ticker">Loading live family activity...</div>
-    <span class="badge badge-gold" id="active-user-pill">Guest Mode</span>
-  </div>
-
   <div class="container">
-    <!-- Context-Aware Greeting & Smart Icebreaker Prompt -->
-    <div class="memory-banner">
-      <div style="flex:1;min-width:240px;">
-        <div style="font-weight:700;font-size:0.9rem;color:#93c5fd;" id="mem-greeting">Namaste! Welcome to Chhabra Family 3D Galaxy!</div>
-        <div style="font-size:0.8rem;color:#fcd34d;margin-top:3px;" id="mem-icebreaker">Explore the 3D tree or challenge the family in Rishta Quiz!</div>
-      </div>
-      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-        <div>
-          <div style="font-size:0.72rem;color:var(--muted);" id="mem-pct-label">Explored: 0%</div>
-          <div class="progress-pill"><div class="progress-fill" id="mem-pct-bar"></div></div>
-        </div>
-        <button class="btn btn-sm btn-gold" onclick="runSmartIcebreaker()">✨ Smart Action</button>
-      </div>
-    </div>
-
-    <!-- Scrollable Navigation Tabs -->
     <div class="tabs">
-      <button class="tab-btn active" onclick="switchTab('galaxy', this)">🌌 3D Family Galaxy & Thread</button>
-      <button class="tab-btn" onclick="switchTab('banyan', this)">🌳 3D Magical Banyan</button>
-      <button class="tab-btn" onclick="switchTab('avatar', this)">🧸 3D Talking Avatar</button>
-      <button class="tab-btn" onclick="switchTab('webar', this)">📱 WebAR Hologram</button>
-      <button class="tab-btn" onclick="switchTab('quiz', this)">🏆 Rishta Quiz Arena</button>
-      <button class="tab-btn" onclick="switchTab('shayari', this)">✨ Shayari & Fun Badges</button>
-      <button class="tab-btn" onclick="switchTab('talkupdate', this)">🗣️ Talk-to-Update AI</button>
-      <button class="tab-btn" onclick="switchTab('history', this)">📜 My Activity & Pulse</button>
-      <button class="tab-btn" onclick="switchTab('tree', this)">🔀 Drag & Drop + Admin</button>
-      <button class="tab-btn" onclick="switchTab('member', this)">📱 OTP Login & Directory</button>
+      <button class="tab-btn active" onclick="switchTab('bhat', this)">🤖 भाटजी AI</button>
+      <button class="tab-btn" onclick="switchTab('galaxy', this)">🌌 3D परिवार वृक्ष</button>
+      <button class="tab-btn" onclick="switchTab('analytics', this)">📊 विश्लेषण व Map</button>
+      <button class="tab-btn" onclick="switchTab('birthday', this)">🎂 जन्मदिन व शायरी</button>
+      <button class="tab-btn" onclick="switchTab('member', this)">👤 लॉगिन / रजिस्टर</button>
+      <button class="tab-btn" onclick="switchTab('admin', this)">🛡️ सुपरएडमिन</button>
     </div>
 
-    <!-- 1. 3D GALAXY + SMART SEARCH + GLOWING THREAD + POPULARITY HEATMAP -->
-    <div id="tab-galaxy" class="tab-panel active">
+    <!-- 1. 3D FAMILY GALAXY -->
+    <div id="tab-galaxy" class="tab-panel">
       <div class="filter-bar">
-        <input id="gx-search" placeholder="🔍 Smart search (name, code, branch, city)..." oninput="applyGalaxyFilter()" style="max-width:280px;" />
-        <button class="chip active" onclick="setGalaxyChip('all', this)">All (22)</button>
-        <button class="chip" onclick="setGalaxyChip('gopi', this)">Gopi Lal Branch</button>
-        <button class="chip" onclick="setGalaxyChip('ghesa', this)">Ghesa Lal Branch</button>
-        <button class="chip" onclick="setGalaxyChip('elders', this)">Elders (Gen 0–2)</button>
-        <button class="chip" onclick="setGalaxyChip('cousins', this)">Cousins & Youth (Gen 3–5)</button>
-        <button class="chip" onclick="setGalaxyChip('hot', this)">🔥 Popularity Glow</button>
+        <input id="gx-search" placeholder="🔍 नाम / हिंदी नाम / शहर खोजें..." oninput="applyGalaxyFilter()" style="max-width:250px;" />
+        <button class="chip active" onclick="setGalaxyChip('all', this)" id="chip-all">All</button>
+        <button class="chip" onclick="setGalaxyChip('gopi', this)">Gopi Lal Ji (42)</button>
+        <button class="chip" onclick="setGalaxyChip('ghesa', this)">Ghessa Lal Ji (28)</button>
+        <button class="btn btn-sm btn-gold" style="margin-left:auto;" onclick="document.getElementById('thread-drawer').style.display = document.getElementById('thread-drawer').style.display === 'none' ? 'block' : 'none'">🔗 रिश्ता खोजें</button>
       </div>
 
-      <!-- Animated Glowing Thread Relation Finder -->
-      <div class="card" style="padding:12px 15px;">
-        <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:end;">
-          <div style="flex:1;min-width:160px;">
-            <label>✨ Glowing Thread: Member A</label>
-            <select id="thread-from"></select>
-          </div>
-          <div style="flex:1;min-width:160px;">
-            <label>Member B</label>
-            <select id="thread-to"></select>
-          </div>
-          <button class="btn btn-gold" onclick="traceGlowingThread()">⚡ Trace Golden Relation Thread</button>
+      <div class="card" id="thread-drawer" style="display:none;padding:11px 14px;">
+        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:end;">
+          <div style="flex:1;min-width:160px;"><label>Member A</label><select id="thread-from"></select></div>
+          <div style="flex:1;min-width:160px;"><label>Member B</label><select id="thread-to"></select></div>
+          <button class="btn btn-gold btn-sm" onclick="traceGlowingThread()">⚡ Trace Relation</button>
         </div>
-        <div id="thread-result" style="margin-top:8px;font-size:0.84rem;color:#fcd34d;"></div>
+        <div id="thread-result" style="margin-top:6px;font-size:0.83rem;color:#fcd34d;"></div>
       </div>
 
-      <div class="stage-wrap">
+      <div class="stage-wrap" id="galaxy-stage-wrap">
         <div class="canvas-box" id="galaxy-canvas-box">
           <div class="canvas-hud">
-            <span class="hud-chip">🌌 Drag 360° • Zoom • Tap star (Brighter = Popularity Heatmap 🔥)</span>
-            <button class="btn btn-sm btn-gold" onclick="resetGalaxyCamera()">↻ Reset</button>
+            <span class="hud-chip" id="gx-hud-label">🌌 Drag 360° • Zoom • Tap star (Brighter = Popularity Heatmap 🔥)</span>
+            <div style="display:flex;gap:6px;pointer-events:auto;">
+              <button class="btn btn-sm btn-gold" onclick="resetGalaxyCamera()">↻ Reset</button>
+              <button class="btn btn-sm btn-primary" id="gx-fs-btn" onclick="toggleGalaxyFullscreen()">⛶ Full Screen</button>
+            </div>
           </div>
         </div>
-        <!-- 1-Tap Glassmorphism Drawer -->
-        <div class="glass-drawer" id="galaxy-card">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
-            <span class="badge" id="gx-code">CHB-01</span>
-            <span class="badge badge-gold" id="gx-gen">Gen 0</span>
-            <span class="badge badge-green" id="gx-heat">🔥 0 views</span>
+
+        <div class="glass-drawer">
+          <div style="display:flex;gap:11px;align-items:center;margin-bottom:8px;">
+            <img id="gx-photo-img" class="avatar-thumb" style="display:none;" alt="Member Photo" />
+            <div id="gx-photo-fallback" class="avatar-placeholder">छ</div>
+            <div style="min-width:0;flex:1;">
+              <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:3px;">
+                <span class="badge" id="gx-code">CHB-01</span>
+                <span class="badge badge-gold" id="gx-gen">Gen 0</span>
+              </div>
+              <h2 id="gx-name" style="margin:0;font-size:1.1rem;">Sugan Mal Ji</h2>
+              <div id="gx-name-hi" style="color:#fcd34d;font-size:0.88rem;font-weight:600;">सुगन मल जी</div>
+            </div>
           </div>
-          <h2 id="gx-name" style="margin:8px 0 3px;">Sugan Mal Ji</h2>
-          <div id="gx-rel" style="color:var(--muted);font-size:0.82rem;">मूल पुरुष (Patriarch)</div>
-          <div id="gx-path" style="margin:8px 0;font-size:0.8rem;color:#fcd34d;line-height:1.45;"></div>
-          <div id="gx-inlaws" style="font-size:0.8rem;color:#f9a8d4;margin-bottom:8px;"></div>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;">
-            <a class="btn btn-call" id="gx-call" href="tel:9000000001" onclick="logAction('call_tap', selectedCode)">📞 Call</a>
-            <a class="btn btn-whatsapp" id="gx-wa" href="https://wa.me/919000000001" target="_blank" rel="noopener" onclick="logAction('whatsapp_tap', selectedCode)">💬 WhatsApp</a>
+
+          <div id="gx-rel" style="color:var(--muted);font-size:0.8rem;"></div>
+          <div id="gx-contact-dob" style="margin-top:4px;font-size:0.79rem;color:#6ee7b7;font-weight:600;"></div>
+          <div style="margin:8px 0;padding:8px 10px;background:rgba(7,11,20,0.65);border-radius:10px;border:1px solid var(--border);">
+            <div style="font-size:0.72rem;color:#93c5fd;font-weight:700;">वंशावली क्रम (Lineage Path)</div>
+            <div id="gx-path" style="font-size:0.78rem;color:#fde68a;margin-top:2px;line-height:1.35;"></div>
+            <div id="gx-path-hi" style="font-size:0.76rem;color:#cbd5e1;margin-top:2px;line-height:1.35;"></div>
           </div>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;">
-            <button class="btn btn-gold btn-sm" onclick="sendNamasteNudge()">👋 Send Namaste</button>
-            <button class="btn btn-emerald btn-sm" onclick="openShayariForSelected()">✨ Fun Title & Shayari</button>
+          <div id="gx-inlaws" style="font-size:0.79rem;color:#f9a8d4;margin-bottom:8px;"></div>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;">
+            <a class="btn btn-call btn-sm" id="gx-call" href="tel:9000000001">📞 Call</a>
+            <a class="btn btn-whatsapp btn-sm" id="gx-wa" href="#" target="_blank" rel="noopener">💬 WhatsApp</a>
+            <button class="btn btn-pink btn-sm" onclick="openBirthdayForSelected()">🎂 Birthday Shayari</button>
+            <button class="btn btn-emerald btn-sm" onclick="askBhatAboutSelected()">🤖 Ask BhatJi</button>
+            <button class="btn btn-gold btn-sm" onclick="sendNamasteNudge()">🙏 जय जिनेन्द्र</button>
+            <button class="btn btn-sm" onclick="triggerQuickPhotoUpload(selectedCode)">📷 Photo</button>
           </div>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;">
-            <button class="btn btn-sm" onclick="openSuggestModal(selectedCode)">➕ Suggest Relative</button>
-            <button class="btn btn-sm" onclick="openAvatarForSelected()">🧸 3D Avatar Speak</button>
-          </div>
-          <hr style="border-color:var(--border);margin:12px 0;" />
-          <label>Quick Pick Member</label>
+          <input type="file" id="quick-photo-input" accept="image/*" style="display:none;" onchange="handleQuickPhotoFile(event)" />
+
+          <hr style="border-color:var(--border);margin:10px 0;" />
           <select id="gx-picker" onchange="selectMemberEverywhere(this.value, true)"></select>
         </div>
       </div>
     </div>
 
-    <!-- 2. 360° 3D MAGICAL BANYAN TREE -->
-    <div id="tab-banyan" class="tab-panel">
+    <!-- 2. 3D BHATJI AI AVATAR -->
+    <div id="tab-bhat" class="tab-panel active">
       <div class="stage-wrap">
-        <div class="canvas-box" id="banyan-canvas-box">
+        <div class="canvas-box" id="bhat-canvas-box">
+          <div class="bhat-fallback-svg" id="bhat-fallback-svg">
+            <svg width="220" height="260" viewBox="0 0 220 260" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <radialGradient id="bgG" cx="50%" cy="45%" r="50%"><stop offset="0%" stop-color="#38bdf8" stop-opacity="0.35"/><stop offset="100%" stop-color="#050811" stop-opacity="0"/></radialGradient>
+                <linearGradient id="robeG" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#2563eb"/><stop offset="100%" stop-color="#1e3a8a"/></linearGradient>
+                <linearGradient id="pagdiG" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#f59e0b"/><stop offset="50%" stop-color="#fcd34d"/><stop offset="100%" stop-color="#d97706"/></linearGradient>
+              </defs>
+              <circle cx="110" cy="130" r="102" fill="url(#bgG)"/>
+              <ellipse cx="110" cy="238" rx="68" ry="11" fill="none" stroke="#38bdf8" stroke-width="2.5" stroke-opacity="0.55"/>
+              <rect x="64" y="132" width="92" height="92" rx="42" fill="url(#robeG)" stroke="#60a5fa" stroke-width="2"/>
+              <circle cx="110" cy="88" r="40" fill="#e2e8f0" stroke="#f59e0b" stroke-width="2.5"/>
+              <rect x="78" y="76" width="64" height="22" rx="10" fill="#0f172a"/>
+              <circle cx="95" cy="87" r="5" fill="#38bdf8"/><circle cx="125" cy="87" r="5" fill="#38bdf8"/>
+              <rect x="108" y="61" width="4" height="10" rx="2" fill="#f59e0b"/>
+              <rect x="97" y="106" width="26" height="5" rx="2.5" fill="#fbbf24"/>
+              <ellipse cx="110" cy="52" rx="42" ry="14" fill="url(#pagdiG)"/>
+            </svg>
+          </div>
           <div class="canvas-hud">
-            <span class="hud-chip">🌳 360° Magical Banyan Tree • Tap golden leaves for light-particles!</span>
-            <button class="btn btn-sm btn-gold" onclick="triggerBanyanBurst()">✨ Sparkle Leaves</button>
-          </div>
-        </div>
-        <div class="glass-drawer">
-          <span class="badge badge-gold" id="bn-code">CHB-01</span>
-          <h2 id="bn-name" style="margin:8px 0 4px;">Sugan Mal Ji</h2>
-          <p id="bn-meta" style="font-size:0.82rem;color:var(--muted);"></p>
-          <p id="bn-spouse" style="font-size:0.82rem;color:#f9a8d4;"></p>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;">
-            <a class="btn btn-call" id="bn-call" href="tel:9000000001">📞 Call</a>
-            <a class="btn btn-whatsapp" id="bn-wa" href="https://wa.me/919000000001" target="_blank" rel="noopener">💬 WhatsApp</a>
-          </div>
-          <button class="btn btn-emerald" style="width:100%;margin-top:8px;" onclick="speakSelectedMember()">🔊 Indian Voice Intro</button>
-          <hr style="border-color:var(--border);margin:12px 0;" />
-          <select id="bn-picker" onchange="selectMemberEverywhere(this.value, true)"></select>
-        </div>
-      </div>
-    </div>
-
-    <!-- 3. 3D PIXAR-STYLE TALKING AVATAR -->
-    <div id="tab-avatar" class="tab-panel">
-      <div class="stage-wrap">
-        <div class="canvas-box" id="avatar-canvas-box">
-          <div class="canvas-hud">
-            <span class="hud-chip">🧸 Tap character to wave, smile & talk in Indian Hindi/Hinglish/English!</span>
-            <button class="btn btn-sm btn-primary" onclick="avatarWaveAndSpeak()">👋 Wave & Talk</button>
-          </div>
-        </div>
-        <div class="glass-drawer">
-          <label>Select Character</label>
-          <select id="av-picker" onchange="selectMemberEverywhere(this.value, true)" style="margin-bottom:10px;"></select>
-          <div class="card" style="background:#0b0f17;margin-bottom:10px;">
-            <div style="font-weight:700;" id="av-name">Sugan Mal Ji</div>
-            <div style="font-size:0.8rem;color:#fcd34d;margin:4px 0;" id="av-role"></div>
-            <div style="font-size:0.8rem;color:var(--muted);" id="av-speech-preview"></div>
-          </div>
-          <button class="btn btn-primary" style="width:100%;" onclick="avatarWaveAndSpeak()">🎙️ Tap to Wave & Speak</button>
-        </div>
-      </div>
-    </div>
-
-    <!-- 4. WEBAR HOLOGRAM -->
-    <div id="tab-webar" class="tab-panel">
-      <div class="card">
-        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px;">
-          <div>
-            <h3 style="margin:0;">📱 WebAR Room 3D Hologram Tree (No App Needed)</h3>
-            <p style="margin:3px 0 0;font-size:0.8rem;color:var(--muted);">Point phone camera at table/room & click a family photo with the floating 3D Hologram!</p>
-          </div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button class="btn btn-primary" onclick="startWebARCamera()">📷 Start AR Camera</button>
-            <button class="btn" onclick="enableSimulatedRoom()">🏠 Room Preview</button>
-            <button class="btn btn-gold" onclick="captureWebARPhoto()">📸 Click AR Photo</button>
-          </div>
-        </div>
-        <div class="ar-stage" id="ar-stage">
-          <div class="ar-room-sim" id="ar-room-sim"></div>
-          <video id="ar-video" autoplay playsinline muted></video>
-          <div id="ar-canvas-wrap"></div>
-          <div class="canvas-hud"><span class="hud-chip" id="ar-status-chip">Tap "Start AR Camera" or "Room Preview"</span></div>
-        </div>
-        <div class="grid-2" style="margin-top:10px;">
-          <div><label>Hologram Scale</label><input type="range" min="0.5" max="2.0" step="0.05" value="1.0" oninput="setHologramScale(this.value)" /></div>
-          <div><label>Hologram Height</label><input type="range" min="-1.5" max="1.5" step="0.05" value="0" oninput="setHologramY(this.value)" /></div>
-        </div>
-        <div id="ar-photo-preview-wrap" style="display:none;margin-top:10px;">
-          <img id="ar-photo-preview" style="max-width:100%;border-radius:12px;border:2px solid #f59e0b;" alt="Captured AR photo" />
-          <div style="margin-top:8px;"><a class="btn btn-emerald" id="ar-photo-download" download="chhabra-webar-family.png">⬇️ Download Photo</a></div>
-        </div>
-      </div>
-    </div>
-
-    <!-- 5. INTERACTIVE RISHTA QUIZ ARENA -->
-    <div id="tab-quiz" class="tab-panel">
-      <div class="grid-2">
-        <div class="card">
-          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
-            <h3 style="margin:0;">🏆 Interactive "Rishta Quiz" Arena</h3>
-            <div style="display:flex;gap:8px;align-items:center;">
-              <span class="badge badge-gold" id="qz-timer">⏱️ 15s</span>
-              <span class="badge badge-green" id="qz-score">Score: 0</span>
-              <button class="btn btn-sm btn-primary" onclick="startQuiz()">🎮 New Quiz</button>
+            <span class="hud-chip" id="bhat-avatar-status">🤖 BhatJi 3D Avatar • ● तैयार</span>
+            <div style="display:flex;gap:6px;pointer-events:auto;">
+              <button class="btn btn-sm btn-emerald" id="bhat-audio-toggle" onclick="toggleAutoVoice()">🔊 Auto Audio: ON</button>
+              <button class="btn btn-sm btn-gold" onclick="bhatGreet()">🙏 जय जिनेन्द्र</button>
+              <a class="btn btn-sm" href="/bhat" target="_blank" rel="noopener">↗ /bhat</a>
             </div>
           </div>
-          <div id="qz-body" style="margin-top:14px;">
-            <p style="color:var(--muted);">Tap "New Quiz" to test how well you know the Chhabra family tree!</p>
-          </div>
         </div>
-        <div class="card">
-          <h3>🥇 Live Family Leaderboard</h3>
-          <div class="table-wrap">
-            <table>
-              <thead><tr><th>Rank</th><th>Family Player</th><th>Best Score</th><th>Streak</th></tr></thead>
-              <tbody id="qz-leaderboard"></tbody>
-            </table>
+        <div class="glass-drawer">
+          <h3 style="margin:0 0 6px;color:#fcd34d;">🤖 भाटजी (3D Avatar Chat)</h3>
+          <div class="subtitle-box" id="bhat-chat-log" style="max-height:310px;">
+            <div class="bhat-msg-row" style="color:#fcd34d;"><strong>BhatJi:</strong> 🙏 जय जिनेन्द्र! महावीर भगवान की जय हो! लिखें या बोलें — भाटजी लाइव टाइप करके और बोलकर जवाब देंगे। <button class="bhat-say-btn" onclick="playIndianVoice('जय जिनेन्द्र! महावीर भगवान की जय हो! मैं छाबड़ा जैन परिवार का भाटजी हूँ। लिखें या बोलें, मैं तुरंत जवाब दूंगा।', true)" title="सुनें">🔊</button></div>
           </div>
+          <div style="display:flex;gap:7px;margin-top:8px;">
+            <button class="btn btn-gold btn-sm" id="bhat-mic-btn" onclick="voiceDictateTo('bhat-input', sendBhatQuery)" title="बोलकर पूछें">🎤</button>
+            <input id="bhat-input" placeholder="भाटजी से पूछें (Text / Voice)..." onkeydown="if(event.key==='Enter') sendBhatQuery()" />
+            <button class="btn btn-primary btn-sm" onclick="sendBhatQuery()">Send</button>
+          </div>
+          <audio id="tts-audio" style="display:none;"></audio>
         </div>
       </div>
     </div>
 
-    <!-- 6. AI SHAYARI & FUN TITLE BADGES -->
-    <div id="tab-shayari" class="tab-panel">
+    <!-- 3. ANALYTICS + GOOGLE MAP + DIRECTORY -->
+    <div id="tab-analytics" class="tab-panel">
+      <div class="grid-4" id="analytics-kpis" style="margin-bottom:14px;"></div>
       <div class="grid-2">
         <div class="card">
-          <h3>✨ AI "Fun Title, Name Meaning & Shayari" Maker</h3>
-          <label>Select Family Member</label>
-          <select id="sh-picker" onchange="generateShayari(this.value)" style="margin-bottom:10px;"></select>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button class="btn btn-primary" onclick="generateShayari(document.getElementById('sh-picker').value)">✨ Generate Badge & Shayari</button>
-            <button class="btn btn-emerald" onclick="speakCurrentShayari()">🔊 Listen Indian Voice</button>
+          <h3>📊 पीढ़ीवार व शाखावार विश्लेषण</h3>
+          <div id="gen-bars"></div>
+          <hr style="border-color:var(--border);margin:12px 0;" />
+          <h4>🌿 शाखावार संख्या</h4>
+          <div id="branch-bars"></div>
+        </div>
+        <div class="card">
+          <h3>🗺️ Google Map — मूल ग्राम हरसोली व परिवार के शहर</h3>
+          <div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:9px;align-items:center;">
+            <button class="btn btn-sm btn-gold" onclick="focusGoogleMap('Harsoli, Rajasthan')">📍 हरसोली (Home Village)</button>
+            <button class="btn btn-sm btn-emerald" onclick="focusGoogleMap('Oril Mata Mandir, Sikar, Rajasthan')">🛕 ओरल माता मंदिर</button>
+            <select id="gmap-city-select" onchange="if(this.value) focusGoogleMap(this.value)" style="width:auto;min-width:145px;padding:5px 8px;font-size:0.78rem;">
+              <option value="">🏙️ परिवार शहर चुनें...</option>
+              <option value="Harsoli, Rajasthan">हरसोली (Harsoli)</option>
+              <option value="Kishangarh, Rajasthan">किशनगढ़ (Kishangarh)</option>
+              <option value="Jaipur, Rajasthan">जयपुर (Jaipur)</option>
+              <option value="Bhilwara, Rajasthan">भीलवाड़ा (Bhilwara)</option>
+              <option value="Baran, Rajasthan">बारां (Baran)</option>
+              <option value="Silvassa, Dadra and Nagar Haveli">सिलवासा (Silwasa)</option>
+              <option value="Pali, Rajasthan">पाली (Pali)</option>
+              <option value="Sahledipura, Rajasthan">सहलेदीपुरा (Sahledipura)</option>
+              <option value="Pachewar, Rajasthan">पचेवर (Pachewar)</option>
+              <option value="Khandela, Sikar, Rajasthan">खण्डेला (Khandela)</option>
+            </select>
+            <button class="btn btn-sm btn-primary" onclick="focusSelectedMemberOnMap()">👤 Member</button>
+            <a class="btn btn-sm" id="gmap-external-link" href="https://maps.google.com/?q=Harsoli,Rajasthan" target="_blank" rel="noopener">↗ Maps</a>
           </div>
+          <div style="border-radius:12px;overflow:hidden;border:1px solid var(--border);height:300px;background:#0b1120;">
+            <iframe id="gmap-iframe" title="Chhabra Family Google Map" width="100%" height="100%" style="border:0;" loading="lazy"
+              src="https://maps.google.com/maps?q=Harsoli,Rajasthan&t=&z=12&ie=UTF8&iwloc=&output=embed"></iframe>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>📜 वंशावली क्रम (Bilingual Directory)</h3>
+        <input id="dir-search" oninput="renderDirectory()" placeholder="🔍 Search English / हिंदी नाम, Father, Spouse, City..." style="margin-bottom:9px;max-width:340px;" />
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Code</th><th>Name (EN / हिंदी)</th><th>Generation</th><th>Father / Spouse</th><th>DOB & Mobile</th><th>वंशावली क्रम</th><th>City</th></tr></thead>
+            <tbody id="dir-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. BIRTHDAY WISHES & HINDI SHAYARI -->
+    <div id="tab-birthday" class="tab-panel">
+      <div class="grid-2">
+        <div class="card">
+          <h3>🎂 जन्मदिन शुभकामना व हिंदी शायरी</h3>
+          <select id="sh-picker" onchange="loadBirthdayAndShayari(this.value)" style="margin-bottom:10px;"></select>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn btn-pink" onclick="loadBirthdayAndShayari(document.getElementById('sh-picker').value, true)">🎂 Celebrate</button>
+            <button class="btn btn-emerald" onclick="speakCurrentBirthday()">🔊 Indian Voice</button>
+            <button class="btn btn-gold" onclick="downloadStatusPoster()">🖼️ Download Card</button>
+          </div>
+          <div id="bday-dob-box" style="margin-top:12px;padding:11px;background:#0b1120;border:1px solid var(--border);border-radius:10px;font-size:0.84rem;"></div>
           <canvas id="status-poster-canvas" width="900" height="620" style="display:none;"></canvas>
         </div>
         <div class="shayari-poster">
-          <span class="badge badge-gold" id="sh-code">CHB-21</span>
-          <h2 id="sh-name" style="margin:8px 0 4px;">Mithun</h2>
-          <div id="sh-title" style="font-size:1.1rem;font-weight:800;color:#fcd34d;margin:8px 0;"></div>
-          <div id="sh-meaning" style="font-size:0.84rem;color:#93c5fd;margin:6px 0 12px;"></div>
-          <div id="sh-lines" style="font-size:1rem;line-height:1.7;white-space:pre-line;"></div>
-          <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:16px;">
-            <a class="btn btn-whatsapp" id="sh-wa-share" href="#" target="_blank" rel="noopener">📲 WhatsApp Status</a>
-            <button class="btn" onclick="copyShayari()">📋 Copy</button>
-            <button class="btn btn-gold" onclick="downloadStatusPoster()">🖼️ Download Poster</button>
+          <div style="display:flex;justify-content:center;margin-bottom:8px;">
+            <img id="sh-photo-img" class="avatar-thumb" style="display:none;width:82px;height:82px;" alt="Member" />
+            <div id="sh-photo-fallback" class="avatar-placeholder" style="width:82px;height:82px;font-size:1.7rem;">🎂</div>
+          </div>
+          <span class="badge badge-gold" id="sh-code">CHB-01</span>
+          <h2 id="sh-name" style="margin:6px 0 2px;">Sugan Mal Ji</h2>
+          <div id="sh-title" style="font-size:1rem;font-weight:700;color:#fcd34d;margin:5px 0;"></div>
+          <div id="sh-bday-wish" style="font-size:0.92rem;color:#6ee7b7;margin:6px 0;font-weight:600;white-space:pre-line;"></div>
+          <div id="sh-lines" style="font-size:0.95rem;line-height:1.7;white-space:pre-line;color:#f8fafc;margin-top:8px;"></div>
+          <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px;">
+            <a class="btn btn-whatsapp btn-sm" id="sh-wa-share" href="#" target="_blank" rel="noopener">📲 WhatsApp</a>
+            <button class="btn btn-sm" onclick="copyShayari()">📋 Copy</button>
           </div>
         </div>
       </div>
     </div>
 
-    <!-- 7. TALK-TO-UPDATE CONVERSATIONAL AI RECEPTIONIST -->
-    <div id="tab-talkupdate" class="tab-panel">
-      <div class="grid-2">
-        <div class="card">
-          <h3>🗣️ "Talk-to-Update" AI Receptionist</h3>
-          <p style="font-size:0.83rem;color:var(--muted);">Speak or type naturally in Hindi, Hinglish, or English — e.g., <em>"Add my cousin Neha under Ladhu Lala Ji, mobile 9876543210"</em> or <em>"Mithun ke niche Aarav jodo mobile 9811223344"</em>.</p>
-          <div style="display:flex;gap:8px;margin-bottom:10px;">
-            <input id="tu-input" placeholder="Speak or type update request..." onkeydown="if(event.key==='Enter') sendTalkToUpdate()" />
-            <button class="btn btn-gold" onclick="voiceDictateTo('tu-input')">🎤 Speak</button>
-            <button class="btn btn-primary" onclick="sendTalkToUpdate()">Send</button>
-          </div>
-          <div id="tu-log" style="background:#0b0f17;border:1px solid var(--border);border-radius:10px;padding:12px;min-height:140px;max-height:300px;overflow-y:auto;font-size:0.85rem;"></div>
-        </div>
-        <div class="card">
-          <h3>📋 Pending Relative Suggestions (Admin Approval Queue)</h3>
-          <div class="table-wrap">
-            <table>
-              <thead><tr><th>Name</th><th>Parent</th><th>Rel / Mobile</th><th>Status</th><th>Admin</th></tr></thead>
-              <tbody id="sug-tbody"></tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- 8. PERSONAL MY ACTIVITY & FAMILY PULSE HISTORY -->
-    <div id="tab-history" class="tab-panel">
-      <div class="grid-2">
-        <div class="card">
-          <h3>📜 My Activity & AI History</h3>
-          <div class="table-wrap">
-            <table>
-              <thead><tr><th>Action</th><th>Member</th><th>Transcript / Details</th><th>Time</th></tr></thead>
-              <tbody id="my-hist-tbody"></tbody>
-            </table>
-          </div>
-        </div>
-        <div class="card">
-          <h3>👋 Recent Namaste Nudges & Family Pulse</h3>
-          <div id="nudge-feed" style="max-height:380px;overflow-y:auto;"></div>
-        </div>
-      </div>
-    </div>
-
-    <!-- 9. DRAG & DROP TREE + ADMIN SETTINGS -->
-    <div id="tab-tree" class="tab-panel">
-      <div class="grid-2">
-        <div class="card">
-          <h3>🛡️ Superadmin Unlock (Mobile: 8946919241)</h3>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:end;">
-            <div style="flex:1;"><label>Mobile</label><input id="admin-mobile-input" value="8946919241" /></div>
-            <div style="flex:1;"><label>OTP or PIN</label><input id="admin-otp-input" placeholder="OTP or PIN (8946)" /></div>
-            <button class="btn" onclick="requestAdminOtp()">OTP</button>
-            <button class="btn btn-primary" onclick="verifyAdminLogin()">Unlock</button>
-          </div>
-          <div id="admin-otp-preview" style="font-size:0.8rem;color:#93c5fd;margin-top:6px;"></div>
-          <span id="admin-auth-badge" class="badge badge-gold" style="margin-top:6px;">Locked</span>
-        </div>
-        <div class="card">
-          <h3>🌱 Seed & Ollama / Voice Settings</h3>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
-            <button class="btn btn-primary btn-sm" onclick="runSeed()">Seed 22 Members</button>
-            <button class="btn btn-sm" onclick="openMemberModal(null)">+ Add Member (Wife & In-Laws)</button>
-          </div>
-          <div class="grid-2" style="gap:8px;">
-            <div><label>Ollama URL</label><input id="set-ollama-url" /></div>
-            <div><label>Ollama Model</label><select id="set-ollama-model"></select></div>
-          </div>
-          <button class="btn btn-emerald btn-sm" style="margin-top:8px;" onclick="saveSettings()">💾 Save Backend Settings</button>
-        </div>
-      </div>
-      <div class="card" id="root-dropzone" ondragover="allowDrop(event)" ondrop="dropAsRoot(event)" style="border-style:dashed;">
-        <strong>👑 Drag & Drop Tree: Drop here to promote to Root Ancestor</strong>
-      </div>
-      <div class="card" id="tree-container">Loading tree...</div>
-    </div>
-
-    <!-- 10. MEMBER OTP LOGIN & DIRECTORY -->
+    <!-- 5. MEMBER LOGIN, REGISTER & MANAGE RELATIONSHIP -->
     <div id="tab-member" class="tab-panel">
       <div class="grid-2">
         <div class="card">
-          <h3>📱 Member Mobile OTP Login (9000000001–22 / 8946919241)</h3>
+          <h3>📱 Mobile OTP Login</h3>
           <div style="display:flex;gap:8px;margin-bottom:8px;">
-            <input id="login-mobile" placeholder="9000000021" />
-            <button class="btn btn-primary" onclick="requestMemberOtp()">Send OTP</button>
+            <input id="login-mobile" placeholder="10-digit mobile e.g. 9000000043" />
+            <button class="btn btn-primary" onclick="requestMemberOtp()">OTP</button>
           </div>
           <div id="member-otp-preview" style="font-size:0.8rem;color:#93c5fd;margin-bottom:8px;"></div>
           <div style="display:flex;gap:8px;">
             <input id="login-otp" placeholder="6-digit OTP" />
-            <button class="btn btn-emerald" onclick="verifyMemberOtp()">Verify & Login</button>
+            <button class="btn btn-emerald" onclick="verifyMemberOtp()">Login</button>
           </div>
-          <div id="member-profile-form-card" style="display:none;margin-top:12px;">
-            <h4 id="prof-title"></h4>
-            <div class="grid-2" style="gap:8px;">
-              <div><label>Mobile</label><input id="ep-mobile" /></div>
-              <div><label>City</label><input id="ep-city" /></div>
-              <div><label>Wife / Spouse</label><input id="ep-spouse" /></div>
-              <div><label>Wife's Father</label><input id="ep-spouse-father" /></div>
-              <div><label>Wife's Mother</label><input id="ep-spouse-mother" /></div>
-              <div><label>Email</label><input id="ep-email" /></div>
+
+          <div id="member-profile-form-card" style="display:none;margin-top:14px;border-top:1px solid var(--border);padding-top:12px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+              <h4 id="prof-title" style="margin:0;"></h4>
+              <span class="badge badge-green" id="prof-approval-badge">Approved</span>
             </div>
-            <button class="btn btn-primary btn-sm" style="margin-top:8px;" onclick="saveMemberProfile()">💾 Save Profile</button>
+            <div id="pending-notice" style="display:none;padding:9px;border-radius:9px;background:rgba(245,158,11,0.16);border:1px solid rgba(245,158,11,0.5);color:#fde68a;font-size:0.82rem;margin-bottom:10px;">
+              ⏳ Awaiting Superadmin approval. Relationship management unlocks immediately after approval.
+            </div>
+            <div id="manage-rel-box" style="margin-bottom:12px;padding:11px;border-radius:11px;background:rgba(37,99,235,0.14);border:1px solid rgba(96,165,250,0.4);">
+              <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:6px;">
+                <strong style="color:#93c5fd;">🔗 Manage Relationship (Prompt)</strong>
+                <button class="btn btn-sm btn-gold" onclick="document.getElementById('rel-prompt-wrap').style.display='block'">✨ Manage Relationship</button>
+              </div>
+              <div id="rel-prompt-wrap" style="display:flex;gap:7px;">
+                <input id="rel-prompt-input" placeholder="e.g. My wife is Pooja / Add my son Aarav..." />
+                <button class="btn btn-sm btn-gold" onclick="voiceDictateTo('rel-prompt-input')">🎤</button>
+                <button class="btn btn-sm btn-emerald" onclick="submitRelationshipPrompt()">Apply</button>
+              </div>
+              <div id="rel-prompt-result" style="font-size:0.81rem;color:#6ee7b7;margin-top:6px;"></div>
+            </div>
+
+            <div class="grid-2" style="gap:8px;">
+              <div><label>Name (हिंदी)</label><input id="ep-name-hi" /></div>
+              <div><label>Mobile</label><input id="ep-mobile" /></div>
+              <div><label>City</label><select id="ep-city"></select></div>
+              <div><label>Date of Birth</label><input type="date" id="ep-dob" /></div>
+              <div><label>Spouse (EN)</label><input id="ep-spouse" /></div>
+              <div><label>Spouse (हिंदी)</label><input id="ep-spouse-hi" /></div>
+              <div><label>Spouse Father</label><input id="ep-spouse-father" /></div>
+              <div><label>Spouse Mother</label><input id="ep-spouse-mother" /></div>
+              <div><label>Profile Pic (3D)</label><input type="file" accept="image/*" onchange="handleProfilePicUpload(event, 'ep-photo-preview')" /></div>
+              <div style="display:flex;align-items:center;gap:8px;"><img id="ep-photo-preview" class="avatar-thumb" style="width:44px;height:44px;display:none;" alt="Preview" /></div>
+            </div>
+            <button class="btn btn-primary btn-sm" style="margin-top:10px;" onclick="saveMemberProfile()">💾 Save Profile</button>
           </div>
         </div>
+
         <div class="card">
-          <h3>📂 Filterable Family Directory</h3>
-          <input id="dir-search" oninput="renderDirectory()" placeholder="Search code, name, father, wife..." style="margin-bottom:8px;" />
-          <div class="table-wrap">
-            <table>
-              <thead><tr><th>Code</th><th>Name</th><th>Gen</th><th>Father</th><th>Wife & In-Laws</th><th>Mobile</th></tr></thead>
-              <tbody id="dir-tbody"></tbody>
-            </table>
+          <h3>📝 Register New Member (Superadmin Approval)</h3>
+          <div class="grid-2" style="gap:8px;">
+            <div><label>Full Name (EN) *</label><input id="reg-name" /></div>
+            <div><label>नाम (हिंदी)</label><input id="reg-name-hi" /></div>
+            <div><label>Mobile *</label><input id="reg-mobile" /></div>
+            <div><label>Parent</label><select id="reg-parent"></select></div>
+            <div><label>Relationship</label><select id="reg-rel"></select></div>
+            <div><label>Gender</label><select id="reg-gender"><option>Male</option><option>Female</option><option>Other</option></select></div>
+            <div><label>Spouse Name</label><input id="reg-spouse" /></div>
+            <div><label>City</label><select id="reg-city"></select></div>
+            <div><label>Date of Birth</label><input type="date" id="reg-dob" /></div>
+            <div><label>Profile Pic</label><input type="file" accept="image/*" onchange="handleRegPicUpload(event)" /></div>
+          </div>
+          <button class="btn btn-gold" style="margin-top:10px;width:100%;" onclick="submitMemberRegistration()">🚀 Register for Approval</button>
+          <div id="reg-status-msg" style="margin-top:8px;font-size:0.82rem;color:#6ee7b7;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 6. SUPERADMIN CONSOLE (ONE-LINE LOGIN + LLM & RESPONSE MANAGEMENT) -->
+    <div id="tab-admin" class="tab-panel">
+      <div class="card admin-bar">
+        <span class="admin-title">🛡️ Superadmin</span>
+        <input id="admin-mobile-input" value="8946919241" placeholder="Mobile" title="Admin Mobile" />
+        <input id="admin-otp-input" type="password" placeholder="PIN (8946) or OTP" title="PIN or OTP" onkeydown="if(event.key==='Enter') verifyAdminLogin()" />
+        <button class="btn btn-sm" onclick="requestAdminOtp()">OTP</button>
+        <button class="btn btn-sm btn-primary" onclick="verifyAdminLogin()">Unlock</button>
+        <span id="admin-otp-preview" style="font-size:0.78rem;color:#93c5fd;"></span>
+        <span id="admin-auth-badge" class="badge badge-gold" style="margin-left:auto;">Locked</span>
+      </div>
+
+      <div id="admin-console-body" style="display:none;">
+        <!-- LLM & Response Management (All LLM Settings + Overrides + Monitor) -->
+        <div class="card">
+          <h3>🤖 LLM & Response Management (संपूर्ण AI व उत्तर प्रबंधन)</h3>
+          <div class="grid-4" style="gap:9px;">
+            <div>
+              <label>LLM Provider</label>
+              <select id="set-llm-provider">
+                <option value="auto">Auto (Ollama → Cloud → Bahi)</option>
+                <option value="ollama">Local Ollama Only</option>
+                <option value="gemini">Gemini API</option>
+                <option value="openai">OpenAI API</option>
+                <option value="bahi_only">Fast Bahi Kinship Only</option>
+              </select>
+            </div>
+            <div><label>Ollama Base URL</label><input id="set-ollama-url" /></div>
+            <div>
+              <label>Ollama Model <a href="#" onclick="loadOllamaModels();return false;" style="color:#60a5fa;">↻</a></label>
+              <select id="set-ollama-model"></select>
+            </div>
+            <div>
+              <label>Response Style</label>
+              <select id="set-resp-style">
+                <option value="concise">Concise (सटीक)</option>
+                <option value="detailed">Detailed (विस्तृत)</option>
+                <option value="traditional_bahi">Traditional Bahi (पारंपरिक)</option>
+              </select>
+            </div>
+            <div><label>Temperature (0.0–1.0)</label><input id="set-llm-temp" value="0.4" /></div>
+            <div><label>Max Tokens</label><input id="set-llm-tokens" value="320" /></div>
+            <div><label>Voice Speed Rate</label><input id="set-voice-rate" value="+0%" /></div>
+            <div>
+              <label>Default Language</label>
+              <select id="set-def-lang">
+                <option value="hi">हिंदी (hi)</option>
+                <option value="raj">राजस्थानी (raj)</option>
+                <option value="mwr">मारवाड़ी (mwr)</option>
+                <option value="hinglish">Hinglish</option>
+                <option value="en">English (en)</option>
+              </select>
+            </div>
+            <div><label>Gemini API Key</label><input id="set-gemini-key" type="password" placeholder="Optional" /></div>
+            <div><label>OpenAI API Key</label><input id="set-openai-key" type="password" placeholder="Optional" /></div>
+            <div><label>BhatJi Greeting Prefix</label><input id="set-bhat-prefix" /></div>
+            <div>
+              <label>Guardrails Protection</label>
+              <select id="set-guardrails-enabled">
+                <option value="true">On (Protected)</option>
+                <option value="false">Off</option>
+              </select>
+            </div>
+            <div>
+              <label>Engineer Supervision Banner</label>
+              <select id="set-eng-supervision">
+                <option value="false">Off (Hidden)</option>
+                <option value="true">On (Visible)</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid-3" style="gap:9px;margin-top:9px;">
+            <div>
+              <label>Custom LLM System Instructions</label>
+              <textarea id="set-llm-prompt" rows="3" placeholder="Custom instructions for BhatJi AI..."></textarea>
+            </div>
+            <div>
+              <label>AI Guardrails Rules</label>
+              <textarea id="set-llm-guardrails" rows="3" placeholder="Safety, grounding, privacy & scope guardrails..."></textarea>
+            </div>
+            <div>
+              <label>Custom Q&A Response Overrides (JSON)</label>
+              <textarea id="set-resp-overrides" rows="3" placeholder='{"harsoli": "हरसोली हमारा मूल ग्राम है।"}'></textarea>
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:9px;">
+            <input id="set-eng-text" placeholder="Engineer supervision banner text..." style="flex:1;min-width:220px;" />
+            <button class="btn btn-emerald btn-sm" onclick="saveSettings()">💾 Save All LLM & Site Settings</button>
+          </div>
+
+          <hr style="border-color:var(--border);margin:12px 0;" />
+          <div class="grid-2" style="gap:10px;">
+            <div>
+              <label>🧪 Live Test BhatJi LLM / Kinship Response</label>
+              <div style="display:flex;gap:7px;">
+                <input id="admin-llm-test-in" placeholder="e.g. suresh ji ki wife ka kya naam hai" onkeydown="if(event.key==='Enter') testAdminLlm()" />
+                <button class="btn btn-primary btn-sm" onclick="testAdminLlm()">Test</button>
+              </div>
+              <pre class="json-box" id="admin-llm-test-out" style="margin-top:7px;max-height:150px;">Ready to test...</pre>
+            </div>
+            <div>
+              <label>📜 Recent AI Responses Log <a href="#" onclick="loadAdminResponses();return false;" style="color:#60a5fa;">↻ Refresh</a></label>
+              <div class="table-wrap" style="max-height:190px;">
+                <table><thead><tr><th>User</th><th>Transcript</th><th>Time</th></tr></thead><tbody id="admin-resp-tbody"></tbody></table>
+              </div>
+            </div>
           </div>
         </div>
+
+        <div class="grid-2">
+          <!-- Approvals & User Manager -->
+          <div class="card">
+            <h3>✅ Member Approvals & User Manager</h3>
+            <div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:8px;">
+              <button class="btn btn-sm btn-primary" onclick="openMemberModal(null)">+ Add Member</button>
+              <button class="btn btn-sm btn-gold" onclick="loadAdminData()">↻ Refresh</button>
+            </div>
+            <div class="table-wrap" style="max-height:280px;">
+              <table>
+                <thead><tr><th>Code</th><th>Name (EN / हिंदी)</th><th>Mobile</th><th>Status</th><th>Actions</th></tr></thead>
+                <tbody id="admin-users-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Bulk Upload + API Tester -->
+          <div class="card">
+            <h3>📤 Bulk Upload & Template</h3>
+            <div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:8px;">
+              <a class="btn btn-sm btn-emerald" href="/api/admin/members/template.csv" download="chhabra_bulk_template.csv">⬇️ Sample Template (.csv)</a>
+              <button class="btn btn-sm btn-gold" onclick="runSeed(false)">🌱 Sync 71 Seed Members</button>
+            </div>
+            <div style="display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin-bottom:10px;">
+              <input type="file" id="bulk-file-input" accept=".csv,.xlsx" style="flex:1;" />
+              <button class="btn btn-primary btn-sm" onclick="uploadBulkFile()">📤 Upload</button>
+            </div>
+            <div id="bulk-upload-result" style="font-size:0.8rem;color:#6ee7b7;margin-bottom:8px;"></div>
+
+            <hr style="border-color:var(--border);margin:10px 0;" />
+            <h4>🔌 API Endpoint Checker</h4>
+            <div class="grid-3" style="gap:6px;margin-bottom:6px;">
+              <select id="api-ep-select" onchange="onSelectApiEndpoint()"></select>
+              <input id="api-ep-method" value="GET" />
+              <input id="api-ep-path" value="/health" />
+            </div>
+            <div style="display:flex;gap:7px;align-items:center;">
+              <input id="api-ep-body" placeholder='JSON body for POST/PUT...' style="flex:1;" />
+              <button class="btn btn-primary btn-sm" onclick="testSelectedApiEndpoint()">▶ Run</button>
+              <span id="api-ep-status" class="badge badge-gold">Ready</span>
+            </div>
+            <pre class="json-box" id="api-ep-output" style="margin-top:6px;max-height:130px;">Select endpoint...</pre>
+          </div>
+        </div>
+
+        <div class="card" id="root-dropzone" ondragover="allowDrop(event)" ondrop="dropAsRoot(event)" style="border-style:dashed;">
+          <strong>👑 Drag & Drop Tree: Drop here to promote to Root, or onto another member to reparent</strong>
+        </div>
+        <div class="card" id="tree-container">Loading tree...</div>
       </div>
     </div>
   </div>
 
-  <!-- FLOATING REAL-TIME TALKING AI VOICE ORB -->
-  <button class="voice-orb-fab" id="voice-orb-fab" onclick="toggleVoiceOrb()" title="Talk to AI Family Sutradhar">🎙️</button>
-  <div class="voice-orb-sheet" id="voice-orb-sheet">
-    <div style="display:flex;justify-content:space-between;align-items:center;">
-      <strong style="color:#93c5fd;">🎙️ Family Sutradhar (Live Voice AI)</strong>
-      <button class="btn btn-sm" onclick="toggleVoiceOrb()">✕</button>
-    </div>
-    <div style="font-size:0.74rem;color:var(--muted);margin-top:3px;">Speak in Hindi, Hinglish, or English — 3D Galaxy zooms to the person automatically!</div>
-    <div class="subtitle-box" id="orb-subtitles">Namaste! Mic button dabayein ya type karein...</div>
-    <div style="display:flex;gap:7px;">
-      <button class="btn btn-gold btn-sm" id="orb-mic-btn" onclick="startOrbListening()">🎤 Speak</button>
-      <input id="orb-text-in" placeholder="Ask Sutradhar..." onkeydown="if(event.key==='Enter') sendOrbQuery()" />
-      <button class="btn btn-primary btn-sm" onclick="sendOrbQuery()">Send</button>
-    </div>
-    <audio id="tts-audio" controls style="width:100%;margin-top:8px;display:none;"></audio>
-  </div>
-
-  <!-- QUICK SUGGEST / ADD / EDIT MODAL -->
+  <!-- ADD / EDIT MEMBER MODAL (SELECTION-BASED) -->
   <div class="modal-backdrop" id="member-modal">
     <div class="modal">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-        <h3 id="modal-title" style="margin:0;">Add / Edit Member</h3>
+        <h3 style="margin:0;">Add / Edit Family Member</h3>
         <button class="btn btn-sm" onclick="closeMemberModal()">✕</button>
       </div>
       <div class="grid-3">
-        <div><label>Member Code</label><input id="m-code" placeholder="Auto e.g. CHB-23" /></div>
-        <div><label>Member Name *</label><input id="m-name" /></div>
-        <div><label>Mobile</label><input id="m-mobile" /></div>
-        <div><label>Parent</label><select id="m-parent"></select></div>
-        <div><label>Relationship</label><input id="m-rel" value="Son" /></div>
-        <div><label>Wife / Spouse</label><input id="m-spouse" /></div>
-        <div><label>Wife's Father (ससुर जी)</label><input id="m-spouse-father" /></div>
-        <div><label>Wife's Mother (सास जी)</label><input id="m-spouse-mother" /></div>
-        <div><label>City</label><input id="m-city" /></div>
+        <div><label>Code</label><input id="m-code" placeholder="Auto e.g. CHB-72" /></div>
+        <div><label>Name (English) *</label><input id="m-name" /></div>
+        <div><label>नाम (हिंदी)</label><input id="m-name-hi" /></div>
+        <div><label>Mobile *</label><input id="m-mobile" placeholder="10-digit mobile" /></div>
+        <div><label>Parent (Select)</label><select id="m-parent"></select></div>
+        <div><label>Gender (Select)</label><select id="m-gender"><option>Male</option><option>Female</option><option>Other</option></select></div>
+        <div><label>Relationship (Select)</label><select id="m-rel"></select></div>
+        <div><label>Generation Title (Select)</label><select id="m-gen-title"></select></div>
+        <div><label>Primary Branch (Select)</label><select id="m-branch"></select></div>
+        <div><label>Spouse (EN)</label><input id="m-spouse" /></div>
+        <div><label>जीवनसाथी (हिंदी)</label><input id="m-spouse-hi" /></div>
+        <div><label>Spouse Father</label><input id="m-spouse-father" /></div>
+        <div><label>Spouse Mother</label><input id="m-spouse-mother" /></div>
+        <div><label>City (Select)</label><select id="m-city"></select></div>
+        <div><label>Occupation (Select)</label><select id="m-occ"></select></div>
+        <div><label>Date of Birth</label><input type="date" id="m-dob" /></div>
+        <div><label>Approval Status</label><select id="m-approval"><option value="approved">approved</option><option value="pending">pending</option><option value="rejected">rejected</option></select></div>
+        <div><label>Profile Pic</label><input type="file" accept="image/*" onchange="handleModalPicUpload(event)" /></div>
       </div>
-      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px;">
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px;">
         <button class="btn" onclick="closeMemberModal()">Cancel</button>
-        <button class="btn btn-primary" id="modal-save-btn" onclick="saveMemberFromModal()">💾 Save</button>
-      </div>
-    </div>
-  </div>
-
-  <div class="modal-backdrop" id="suggest-modal">
-    <div class="modal" style="max-width:520px;">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-        <h3 style="margin:0;">➕ Quick Suggest / Add Relative</h3>
-        <button class="btn btn-sm" onclick="closeSuggestModal()">✕</button>
-      </div>
-      <div class="grid-2" style="gap:10px;">
-        <div><label>Parent Member</label><select id="sg-parent"></select></div>
-        <div><label>Relative Name *</label><input id="sg-name" placeholder="Full Name" /></div>
-        <div><label>Relationship</label><input id="sg-rel" value="Son / Daughter / Cousin" /></div>
-        <div><label>Mobile Number</label><input id="sg-mobile" placeholder="10-digit mobile" /></div>
-        <div><label>Wife / Spouse Name</label><input id="sg-spouse" /></div>
-        <div><label>Current City</label><input id="sg-city" /></div>
-      </div>
-      <div style="margin-top:8px;"><label>Notes</label><input id="sg-notes" placeholder="Optional note for admin" /></div>
-      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px;">
-        <button class="btn" onclick="closeSuggestModal()">Cancel</button>
-        <button class="btn btn-emerald" onclick="submitSuggestion()">✅ Submit Suggestion</button>
+        <button class="btn btn-primary" onclick="saveMemberFromModal()">💾 Save Member</button>
       </div>
     </div>
   </div>
@@ -729,188 +737,259 @@
 
   <script>
     let allMembers = [];
+    let adminUsers = [];
     let popularityMap = {};
     let selectedCode = 'CHB-01';
-    let currentLang = 'hinglish';
-    let currentVoiceGender = 'female';
+    let currentLang = 'hi';
+    let currentVoiceGender = 'male';
     let loggedInMember = null;
     let isAdminUnlocked = false;
     let draggedCode = null;
-    let currentShayari = null;
+    let currentBirthdayData = null;
     let activeGalaxyChip = 'all';
-    let memoryContext = null;
+    let active3DMode = 'galaxy';
+    let pendingProfilePicData = '';
+    let pendingRegPicData = '';
+    let pendingModalPicData = '';
+    let quickPhotoTarget = '';
+    let apiEndpointsList = [];
 
-    // Persistent visitor ID for activity & long-term AI memory
-    let visitorId = localStorage.getItem('chb_visitor_id');
-    if (!visitorId) {
-      visitorId = 'guest_' + Math.random().toString(36).slice(2, 9);
-      localStorage.setItem('chb_visitor_id', visitorId);
-    }
+    const REL_OPTIONS = ['Son', 'Daughter', 'Spouse', 'Father', 'Mother', 'Brother', 'Sister', 'Grandson', 'Granddaughter', 'Elder Son (Branch Head 1)', 'Younger Son (Branch Head 2)', 'मूल पुरुष (Patriarch)', 'Relative'];
+    const GEN_TITLE_OPTIONS = ['', 'मूल पुरुष (Patriarch)', 'प्रथम पीढ़ी (Branch Head 1)', 'प्रथम पीढ़ी (Branch Head 2)', 'द्वितीय पीढ़ी (Sub-Branch 1A)', 'द्वितीय पीढ़ी (Sub-Branch 1B)', 'द्वितीय पीढ़ी (Sub-Branch 2A)', 'द्वितीय पीढ़ी (Sub-Branch 2B)', 'द्वितीय पीढ़ी (Sub-Branch 2C)', 'द्वितीय पीढ़ी (Sub-Branch 2)', 'तृतीय पीढ़ी (Next Gen)', 'चतुर्थ पीढ़ी (Gen 4)', 'पंचम पीढ़ी (Gen 5)'];
+    const BRANCH_OPTIONS = ['', 'Patriarch Line', 'Gopi Lal Ji Branch', 'Ghessa Lal Ji Branch'];
+    const CITY_OPTIONS = ['', 'Harsoli (Rajasthan)', 'Kishangarh', 'Jaipur', 'Bhilwara', 'Baran', 'Silvassa (Silwasa)', 'Pali', 'Sahledipura', 'Pachewar', 'Khandela (Sikar, Rajasthan)', 'Sikar', 'Ajmer', 'Kota', 'Delhi / NCR', 'Mumbai', 'Ahmedabad', 'Surat', 'Other'];
+    const OCC_OPTIONS = ['', 'Business / व्यापार', 'Service / Job', 'Engineer', 'Doctor', 'CA / Finance', 'Homemaker / गृहिणी', 'Student / विद्यार्थी', 'Retired', 'Other'];
+
+    let visitorId = localStorage.getItem('chb_visitor_id') || ('guest_' + Math.random().toString(36).slice(2, 9));
+    localStorage.setItem('chb_visitor_id', visitorId);
     function currentUserId() { return loggedInMember ? loggedInMember.member_code : visitorId; }
     function currentUserName() { return loggedInMember ? loggedInMember.member_name : 'Family Visitor'; }
 
-    function showToast(msg) {
-      const t = document.getElementById('toast');
-      t.textContent = msg; t.style.display = 'block';
-      setTimeout(() => { t.style.display = 'none'; }, 3600);
+    function populateSelect(elId, options, currentVal = '', emptyLabel = 'Select...') {
+      const sel = document.getElementById(elId); if (!sel) return;
+      const list = [...options];
+      if (currentVal && !list.includes(currentVal)) list.push(currentVal);
+      sel.innerHTML = list.map(v => `<option value="${v}">${v || emptyLabel}</option>`).join('');
+      sel.value = currentVal || list[0] || '';
     }
-    function waDigits(m) {
-      const d = String(m || '').replace(/\D/g, '');
-      return !d ? '918946919241' : (d.length === 10 ? '91' + d : d);
+    function showToast(msg) { const t = document.getElementById('toast'); t.textContent = msg; t.style.display = 'block'; setTimeout(() => { t.style.display = 'none'; }, 3600); }
+    function waDigits(m) { const d = String(m || '').replace(/\D/g, ''); return !d ? '918946919241' : (d.length === 10 ? '91' + d : d); }
+    async function apiFetch(url, options = {}) {
+      const res = await fetch(url, { headers: { 'Content-Type': 'application/json', ...(options.headers || {}) }, ...options });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.detail || res.statusText);
+      return data;
+    }
+    function resizeImageFileToDataUrl(file, cb) {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+          const ctx = c.getContext('2d'), minD = Math.min(img.width, img.height);
+          ctx.drawImage(img, (img.width - minD) / 2, (img.height - minD) / 2, minD, minD, 0, 0, 256, 256);
+          cb(c.toDataURL('image/jpeg', 0.82));
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
     }
 
     function setLanguage(lang) {
-      currentLang = ['hi', 'en', 'hinglish'].includes(lang) ? lang : 'hinglish';
-      ['hi', 'hinglish', 'en'].forEach(l => document.getElementById('lang-' + l).classList.toggle('active', currentLang === l));
-      loadMemoryAndPulse();
+      currentLang = ['hi', 'raj', 'mwr', 'hinglish', 'en'].includes(lang) ? lang : 'hi';
+      ['hi', 'raj', 'mwr', 'hinglish', 'en'].forEach(l => document.getElementById('lang-' + l).classList.toggle('active', currentLang === l));
     }
     function setVoiceGender(gender) {
       currentVoiceGender = gender === 'male' ? 'male' : 'female';
       document.getElementById('voice-female').classList.toggle('active', currentVoiceGender === 'female');
       document.getElementById('voice-male').classList.toggle('active', currentVoiceGender === 'male');
     }
+    let lastBhatMemberCode = '';
+    let bhatHistory = [];
     function switchTab(id, btn) {
       document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
       document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
       document.getElementById('tab-' + id).classList.add('active');
       if (btn) btn.classList.add('active');
-      if (id === 'galaxy' && window.resizeGalaxy) window.resizeGalaxy();
-      if (id === 'banyan' && window.resizeBanyan) window.resizeBanyan();
-      if (id === 'avatar' && window.resizeAvatar) window.resizeAvatar();
-      if (id === 'webar' && window.resizeWebAR) window.resizeWebAR();
-      if (id === 'quiz') loadLeaderboard();
-      if (id === 'history') loadActivityHistory();
-      if (id === 'talkupdate') loadSuggestions();
-    }
-
-    async function apiFetch(url, options = {}) {
-      const res = await fetch(url, {
-        headers: { 'Content-Type': 'application/json', ...(options.headers || {}) },
-        ...options,
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data.detail || res.statusText);
-      return data;
-    }
-
-    async function logAction(actionType, targetCode = '', transcript = '') {
-      try {
-        await apiFetch('/api/activity', {
-          method: 'POST',
-          body: JSON.stringify({
-            user_id: currentUserId(),
-            user_name: currentUserName(),
-            action_type: actionType,
-            target_member_id: targetCode,
-            ai_transcript: transcript,
-            device: /Mobi|Android/i.test(navigator.userAgent) ? 'mobile' : 'laptop',
-          }),
-        });
-      } catch (_) {}
-    }
-
-    async function loadMemoryAndPulse() {
-      try {
-        const [ctx, actRes, popRes, nudgeRes] = await Promise.all([
-          apiFetch(`/api/ai/context/${encodeURIComponent(currentUserId())}?language=${currentLang}`),
-          apiFetch('/api/activity?limit=15'),
-          apiFetch('/api/analytics/popularity?days=7'),
-          apiFetch('/api/namaste?limit=10'),
-        ]);
-        memoryContext = ctx;
-        popularityMap = popRes.popularity || {};
-        document.getElementById('mem-greeting').textContent = ctx.greeting;
-        document.getElementById('mem-icebreaker').textContent = ctx.icebreaker;
-        document.getElementById('mem-pct-label').textContent = `Tree Explored: ${ctx.explored_percent}% (${ctx.explored_count}/${ctx.total_members})`;
-        document.getElementById('mem-pct-bar').style.width = `${ctx.explored_percent}%`;
-        document.getElementById('active-user-pill').textContent = loggedInMember ? `👤 ${loggedInMember.member_name}` : 'Guest Explorer';
-
-        const pulses = [];
-        (nudgeRes.nudges || []).forEach(n => pulses.push(`👋 ${n.from_name} sent Namaste to ${n.to_name}`));
-        (actRes.activities || []).forEach(a => pulses.push(`${a.user_name}: ${a.action_type} ${a.target_member_id || ''}`));
-        document.getElementById('pulse-ticker').textContent = pulses.length
-          ? pulses.slice(0, 6).join('  •  ')
-          : 'Welcome! Tap any 3D node, play Rishta Quiz, or send a Namaste 👋 to start the live Family Pulse!';
-      } catch (_) {}
-    }
-
-    function runSmartIcebreaker() {
-      if (memoryContext?.suggested_member) {
-        selectMemberEverywhere(memoryContext.suggested_member.member_code, true);
-        openShayariForSelected();
-      } else {
-        switchTab('quiz', document.querySelectorAll('.tab-btn')[4]);
-        startQuiz();
+      if (id === 'galaxy' && window.resizeGalaxy) requestAnimationFrame(() => window.resizeGalaxy());
+      if (id === 'bhat') {
+        requestAnimationFrame(() => { if (window.resizeBhat) window.resizeBhat(); });
+        setTimeout(() => { if (window.resizeBhat) window.resizeBhat(); }, 80);
       }
+      if (id === 'analytics') loadAnalytics();
+      if (id === 'birthday') loadBirthdayAndShayari(selectedCode, false);
+    }
+    function toggleGalaxyFullscreen() {
+      const wrap = document.getElementById('galaxy-stage-wrap'), btn = document.getElementById('gx-fs-btn');
+      const isFs = wrap.classList.contains('is-fullscreen') || document.fullscreenElement === wrap;
+      if (!isFs) { wrap.classList.add('is-fullscreen'); if (wrap.requestFullscreen) wrap.requestFullscreen().catch(() => {}); btn.textContent = '✕ Exit'; }
+      else { wrap.classList.remove('is-fullscreen'); if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {}); btn.textContent = '⛶ Full Screen'; }
+      setTimeout(() => { if (window.resizeGalaxy) window.resizeGalaxy(); }, 80);
+    }
+    document.addEventListener('fullscreenchange', () => {
+      const wrap = document.getElementById('galaxy-stage-wrap'), btn = document.getElementById('gx-fs-btn');
+      if (!document.fullscreenElement && wrap) { wrap.classList.remove('is-fullscreen'); if (btn) btn.textContent = '⛶ Full Screen'; }
+      setTimeout(() => { if (window.resizeGalaxy) window.resizeGalaxy(); }, 80);
+    });
+
+    let autoVoiceEnabled = true;
+    let audioCtx = null, audioAnalyser = null, audioSrcBound = false, audioDataArr = null;
+    function ensureAudioAnalyzer(audioEl) {
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        if (!audioCtx) audioCtx = new AC();
+        if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+        if (!audioSrcBound && audioEl) {
+          const src = audioCtx.createMediaElementSource(audioEl);
+          audioAnalyser = audioCtx.createAnalyser();
+          audioAnalyser.fftSize = 64;
+          audioDataArr = new Uint8Array(audioAnalyser.frequencyBinCount);
+          src.connect(audioAnalyser);
+          audioAnalyser.connect(audioCtx.destination);
+          audioSrcBound = true;
+        }
+      } catch (_) {}
+    }
+    window.getAudioEnergy = () => {
+      if (!audioAnalyser || !audioDataArr) return 0;
+      audioAnalyser.getByteFrequencyData(audioDataArr);
+      let sum = 0; for (let i = 0; i < audioDataArr.length; i++) sum += audioDataArr[i];
+      return Math.min(1, sum / (audioDataArr.length * 140));
+    };
+    function setBhatStatus(txt) {
+      const el = document.getElementById('bhat-avatar-status');
+      if (el) el.textContent = `🤖 BhatJi 3D Avatar • ${txt}`;
+    }
+    function toggleAutoVoice() {
+      autoVoiceEnabled = !autoVoiceEnabled;
+      const btn = document.getElementById('bhat-audio-toggle');
+      if (btn) {
+        btn.textContent = autoVoiceEnabled ? '🔊 Auto Audio: ON' : '🔇 Auto Audio: OFF';
+        btn.className = `btn btn-sm ${autoVoiceEnabled ? 'btn-emerald' : ''}`;
+      }
+      if (!autoVoiceEnabled) {
+        const a = document.getElementById('tts-audio');
+        if (a) { a.pause(); }
+        if (window.setBhatTalking) window.setBhatTalking(false);
+        setBhatStatus('● तैयार');
+      }
+    }
+    async function playIndianVoice(text, forcePlay = false) {
+      if (!text || (!autoVoiceEnabled && !forcePlay)) return;
+      const audio = document.getElementById('tts-audio');
+      try {
+        ensureAudioAnalyzer(audio);
+        setBhatStatus('🔊 बोल रहे हैं...');
+        if (window.setBhatTalking) window.setBhatTalking(true);
+        const res = await fetch('/api/tts', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text, language: currentLang, voice_gender: currentVoiceGender }) });
+        if (!res.ok) throw new Error('TTS failed');
+        const blob = await res.blob();
+        if (audio._lastUrl) URL.revokeObjectURL(audio._lastUrl);
+        audio._lastUrl = URL.createObjectURL(blob);
+        audio.src = audio._lastUrl;
+        audio.onended = () => { if (window.setBhatTalking) window.setBhatTalking(false); setBhatStatus('● तैयार'); };
+        audio.onpause = () => { if (audio.ended || audio.paused) { if (window.setBhatTalking) window.setBhatTalking(false); setBhatStatus('● तैयार'); } };
+        await audio.play();
+      } catch (_) {
+        if (window.speechSynthesis) {
+          try {
+            const u = new SpeechSynthesisUtterance(text);
+            u.lang = currentLang === 'en' ? 'en-IN' : 'hi-IN';
+            u.onend = () => { if (window.setBhatTalking) window.setBhatTalking(false); setBhatStatus('● तैयार'); };
+            window.speechSynthesis.cancel();
+            window.speechSynthesis.speak(u);
+            return;
+          } catch (_) {}
+        }
+        if (window.setBhatTalking) window.setBhatTalking(false);
+        setBhatStatus('● तैयार');
+      }
+    }
+    function updatePhotoBadge(imgId, fbId, m) {
+      const img = document.getElementById(imgId), fb = document.getElementById(fbId); if (!img || !fb) return;
+      if (m.profile_pic_url) { img.src = m.profile_pic_url; img.style.display = 'block'; fb.style.display = 'none'; }
+      else { img.style.display = 'none'; fb.style.display = 'grid'; fb.textContent = (m.member_name_hi || m.member_name || 'छ').slice(0, 1); }
     }
 
     function selectMemberEverywhere(code, logClick = false) {
-      const m = allMembers.find(x => x.member_code === code) || allMembers[0];
-      if (!m) return;
+      const m = allMembers.find(x => x.member_code === code) || allMembers[0]; if (!m) return;
       selectedCode = m.member_code;
-      ['gx-picker', 'bn-picker', 'av-picker', 'sh-picker'].forEach(id => {
-        const el = document.getElementById(id); if (el) el.value = m.member_code;
-      });
+      ['gx-picker', 'sh-picker'].forEach(id => { const el = document.getElementById(id); if (el) el.value = m.member_code; });
       const mob = m.mobile_number || '9000000001';
-      const inlaws = m.spouse_name ? `💍 ${m.spouse_name}${m.spouse_father_name ? ' (D/o ' + m.spouse_father_name + (m.spouse_mother_name ? ' & ' + m.spouse_mother_name : '') + ')' : ''}` : '';
-
       document.getElementById('gx-code').textContent = m.member_code;
       document.getElementById('gx-gen').textContent = `Gen ${m.generation}`;
-      document.getElementById('gx-heat').textContent = `🔥 ${popularityMap[m.member_code] || 0} activity`;
       document.getElementById('gx-name').textContent = m.member_name;
-      document.getElementById('gx-rel').textContent = `${m.generation_title} • ${m.relationship || 'Member'}`;
+      document.getElementById('gx-name-hi').textContent = m.member_name_hi || m.member_name;
+      document.getElementById('gx-rel').textContent = `${m.generation_title} • ${m.relationship || 'Member'}${m.current_city ? ' • 📍 ' + m.current_city : ''}`;
+      document.getElementById('gx-contact-dob').textContent = `📱 ${mob}   •   🎂 DOB: ${m.date_of_birth || '—'}`;
       document.getElementById('gx-path').textContent = m.lineage_path;
-      document.getElementById('gx-inlaws').textContent = inlaws;
+      document.getElementById('gx-path-hi').textContent = m.lineage_path_hi || '';
+      document.getElementById('gx-inlaws').textContent = m.spouse_name ? `💍 ${m.spouse_name}${m.spouse_name_hi ? ' (' + m.spouse_name_hi + ')' : ''}` : '';
       document.getElementById('gx-call').href = `tel:${mob}`;
-      document.getElementById('gx-wa').href = `https://wa.me/${waDigits(mob)}?text=${encodeURIComponent('Namaste ' + m.member_name + ' 🙏')}`;
-
-      document.getElementById('bn-code').textContent = m.member_code;
-      document.getElementById('bn-name').textContent = m.member_name;
-      document.getElementById('bn-meta').textContent = `${m.generation_title} • Father: ${m.father_name} • 📱 ${mob}`;
-      document.getElementById('bn-spouse').textContent = inlaws;
-      document.getElementById('bn-call').href = `tel:${mob}`;
-      document.getElementById('bn-wa').href = `https://wa.me/${waDigits(mob)}?text=${encodeURIComponent('Namaste ' + m.member_name + ' 🙏')}`;
-
-      document.getElementById('av-name').textContent = `${m.member_code} — ${m.member_name}`;
-      document.getElementById('av-role').textContent = `${m.generation_title} • ${m.relationship || 'Member'}`;
-      document.getElementById('av-speech-preview').textContent = currentLang === 'hi'
-        ? `नमस्ते! मैं ${m.member_name} हूँ (${m.primary_branch})।`
-        : (currentLang === 'hinglish' ? `Namaste! Main ${m.member_name} hoon, ${m.father_name} ji ki santaan!` : `Namaste! I am ${m.member_name} from ${m.primary_branch}.`);
-
+      document.getElementById('gx-wa').href = `https://wa.me/${waDigits(mob)}?text=${encodeURIComponent('🙏 जय जिनेन्द्र! महावीर भगवान की जय हो! ' + (m.member_name_hi || m.member_name))}`;
+      updatePhotoBadge('gx-photo-img', 'gx-photo-fallback', m);
       if (window.focusGalaxyMember) window.focusGalaxyMember(m.member_code);
-      if (window.updateAvatarAppearance) window.updateAvatarAppearance(m);
-      if (logClick) logAction('node_click', m.member_code, `Viewed ${m.member_name}`);
+      if (window.updateBhatHoloMember) window.updateBhatHoloMember(m);
+      if (logClick) apiFetch('/api/activity', { method: 'POST', body: JSON.stringify({ user_id: currentUserId(), user_name: currentUserName(), action_type: 'node_click', target_member_id: m.member_code, ai_transcript: `Viewed ${m.member_name}` }) }).catch(() => {});
     }
 
     async function loadAll() {
       try {
-        const [membersRes, settings] = await Promise.all([
+        const [membersRes, settings, popRes] = await Promise.all([
           apiFetch('/api/members'),
           apiFetch('/api/admin/settings'),
+          apiFetch('/api/analytics/popularity?days=7'),
         ]);
         allMembers = membersRes.members || [];
-        const opts = allMembers.map(m => `<option value="${m.member_code}">${m.member_code} — ${m.member_name} (Gen ${m.generation})</option>`).join('');
-        ['gx-picker', 'bn-picker', 'av-picker', 'sh-picker', 'thread-from', 'thread-to'].forEach(id => {
-          const el = document.getElementById(id); if (el) el.innerHTML = opts;
-        });
+        popularityMap = popRes.popularity || {};
+        document.getElementById('chip-all').textContent = `All (${allMembers.length})`;
+
+        setLanguage(settings.default_language || 'hi');
+        setVoiceGender(settings.voice_gender || 'male');
+        populateSelect('reg-rel', REL_OPTIONS, 'Son', 'Relationship');
+        populateSelect('reg-city', CITY_OPTIONS, 'Harsoli (Rajasthan)', 'Select City...');
+        populateSelect('ep-city', CITY_OPTIONS, '', 'Select City...');
+
+        // Populate Admin LLM & Site Settings
+        const engBanner = document.getElementById('eng-supervision-banner');
+        const isEngOn = String(settings.under_engineer_supervision || 'false').toLowerCase() === 'true';
+        engBanner.textContent = settings.engineer_supervision_text || '🛠️ Site Under Supervision of Engineers';
+        engBanner.classList.toggle('show', isEngOn);
+        document.getElementById('set-llm-provider').value = settings.llm_provider || 'auto';
+        document.getElementById('set-ollama-url').value = settings.ollama_base_url || 'http://localhost:11434';
+        document.getElementById('set-resp-style').value = settings.response_style || 'concise';
+        document.getElementById('set-llm-temp').value = settings.llm_temperature || '0.4';
+        document.getElementById('set-llm-tokens').value = settings.llm_max_tokens || '320';
+        document.getElementById('set-voice-rate').value = settings.voice_rate || '+0%';
+        document.getElementById('set-def-lang').value = settings.default_language || 'hi';
+        document.getElementById('set-gemini-key').value = settings.gemini_api_key || '';
+        document.getElementById('set-openai-key').value = settings.openai_api_key || '';
+        document.getElementById('set-bhat-prefix').value = settings.bhat_greeting_prefix || '🙏 जय जिनेन्द्र! महावीर भगवान की जय हो!';
+        document.getElementById('set-llm-prompt').value = settings.llm_system_prompt || '';
+        document.getElementById('set-llm-guardrails').value = settings.llm_guardrails || '';
+        document.getElementById('set-guardrails-enabled').value = String(settings.guardrails_enabled || 'true').toLowerCase() === 'false' ? 'false' : 'true';
+        document.getElementById('set-resp-overrides').value = settings.response_overrides_json || '{}';
+        document.getElementById('set-eng-supervision').value = isEngOn ? 'true' : 'false';
+        document.getElementById('set-eng-text').value = settings.engineer_supervision_text || '';
+        await loadOllamaModels(settings.ollama_model);
+
+        const opts = allMembers.map(m => `<option value="${m.member_code}">${m.member_code} — ${m.member_name}${m.member_name_hi ? ' (' + m.member_name_hi + ')' : ''}</option>`).join('');
+        ['gx-picker', 'sh-picker', 'thread-from', 'thread-to', 'reg-parent'].forEach(id => { const el = document.getElementById(id); if (el) el.innerHTML = opts; });
         if (allMembers.length > 2) {
           document.getElementById('thread-from').value = allMembers[allMembers.length - 1].member_code;
           document.getElementById('thread-to').value = allMembers[2].member_code;
         }
-        document.getElementById('set-ollama-url').value = settings.ollama_base_url || 'http://localhost:11434';
-        await loadOllamaModels(settings.ollama_model);
-        await loadMemoryAndPulse();
-        renderTree();
         renderDirectory();
         selectMemberEverywhere(selectedCode, false);
         if (window.initThreeScenes) window.initThreeScenes(true);
-        generateShayari(selectedCode);
+        if (isAdminUnlocked) loadAdminData();
       } catch (e) { showToast(e.message); }
     }
 
     async function loadOllamaModels(selectedModel) {
       try {
-        const res = await apiFetch('/api/ollama/models');
+        const res = await apiFetch('/api/ollama/models?base_url=' + encodeURIComponent(document.getElementById('set-ollama-url').value || ''));
         const sel = document.getElementById('set-ollama-model');
         const models = res.models?.length ? res.models : [selectedModel || 'llama3.1:latest'];
         sel.innerHTML = models.map(m => `<option value="${m}">${m}</option>`).join('');
@@ -918,355 +997,426 @@
       } catch (_) {}
     }
 
-    async function playIndianVoice(text) {
-      try {
-        const res = await fetch('/api/tts', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ text, language: currentLang, voice_gender: currentVoiceGender }),
-        });
-        if (!res.ok) throw new Error('TTS failed');
-        const blob = await res.blob();
-        const audio = document.getElementById('tts-audio');
-        audio.src = URL.createObjectURL(blob);
-        audio.style.display = 'block';
-        await audio.play();
-      } catch (_) {
-        if ('speechSynthesis' in window) {
-          const u = new SpeechSynthesisUtterance(text);
-          u.lang = currentLang === 'hi' ? 'hi-IN' : 'en-IN';
-          window.speechSynthesis.speak(u);
-        }
-      }
+    function triggerQuickPhotoUpload(code) { quickPhotoTarget = code; document.getElementById('quick-photo-input').click(); }
+    function handleQuickPhotoFile(ev) {
+      const f = ev.target.files?.[0]; if (!f || !quickPhotoTarget) return;
+      resizeImageFileToDataUrl(f, async (dataUrl) => {
+        try { await apiFetch(`/api/members/${quickPhotoTarget}/profile-pic`, { method: 'POST', body: JSON.stringify({ profile_pic_url: dataUrl }) }); showToast('Photo saved in 3D!'); await loadAll(); }
+        catch (e) { showToast(e.message); }
+      });
     }
 
-    // ---- Smart Filters & Glowing Thread ----
     function setGalaxyChip(mode, btn) {
-      activeGalaxyChip = mode;
-      document.querySelectorAll('.filter-bar .chip').forEach(c => c.classList.remove('active'));
-      if (btn) btn.classList.add('active');
-      applyGalaxyFilter();
+      activeGalaxyChip = mode; document.querySelectorAll('.filter-bar .chip').forEach(c => c.classList.remove('active'));
+      if (btn) btn.classList.add('active'); applyGalaxyFilter();
     }
     function applyGalaxyFilter() {
-      const q = document.getElementById('gx-search').value.toLowerCase().trim();
-      const matchingCodes = new Set();
+      const q = document.getElementById('gx-search').value.toLowerCase().trim(), allowed = new Set();
       allMembers.forEach(m => {
         let ok = true;
-        if (activeGalaxyChip === 'gopi') ok = m.primary_branch === 'Gopi Lal Branch';
-        else if (activeGalaxyChip === 'ghesa') ok = m.primary_branch === 'Ghesa Lal Branch';
+        if (activeGalaxyChip === 'gopi') ok = m.primary_branch === 'Gopi Lal Ji Branch';
+        else if (activeGalaxyChip === 'ghesa') ok = m.primary_branch === 'Ghessa Lal Ji Branch';
         else if (activeGalaxyChip === 'elders') ok = m.generation <= 2;
-        else if (activeGalaxyChip === 'cousins') ok = m.generation >= 3;
-        else if (activeGalaxyChip === 'hot') ok = (popularityMap[m.member_code] || 0) > 0;
-        if (ok && q) {
-          const hay = [m.member_code, m.member_name, m.father_name, m.primary_branch, m.spouse_name, m.current_city].join(' ').toLowerCase();
-          ok = hay.includes(q);
-        }
-        if (ok) matchingCodes.add(m.member_code);
+        else if (activeGalaxyChip === 'photos') ok = !!(m.profile_pic_url && m.profile_pic_url.trim());
+        if (ok && q) ok = [m.member_code, m.member_name, m.member_name_hi, m.father_name, m.spouse_name, m.current_city].join(' ').toLowerCase().includes(q);
+        if (ok) allowed.add(m.member_code);
       });
-      if (window.filterGalaxyNodes) window.filterGalaxyNodes(matchingCodes);
-      if (q && matchingCodes.size) {
-        const first = [...matchingCodes][0];
-        selectMemberEverywhere(first, false);
-        logAction('search', first, `Search: ${q}`);
-      }
+      if (window.filterGalaxyNodes) window.filterGalaxyNodes(allowed);
+      if (q && allowed.size) selectMemberEverywhere([...allowed][0], false);
     }
     async function traceGlowingThread() {
-      const fromCode = document.getElementById('thread-from').value;
-      const toCode = document.getElementById('thread-to').value;
       try {
-        const res = await apiFetch(`/api/tree/relation-path?from_code=${fromCode}&to_code=${toCode}&language=${currentLang}`);
+        const res = await apiFetch(`/api/tree/relation-path?from_code=${document.getElementById('thread-from').value}&to_code=${document.getElementById('thread-to').value}&language=${currentLang}`);
         document.getElementById('thread-result').textContent = res.summary;
         if (window.animateGoldenThread) window.animateGoldenThread(res.path_codes);
-        logAction('thread_trace', toCode, res.summary);
         playIndianVoice(res.summary);
       } catch (e) { showToast(e.message); }
     }
 
-    // ---- Real-Time Talking AI Voice Orb ("Family Sutradhar") ----
-    function toggleVoiceOrb() {
-      document.getElementById('voice-orb-sheet').classList.toggle('open');
-    }
-    function voiceDictateTo(inputId, callback) {
+    // ---- BhatJi 3D Avatar + Streaming Text + Voice ----
+    function escHtml(s) { return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+    function voiceDictateTo(inputId, cb) {
       const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SR) return showToast('Browser voice recognition unavailable — please type.');
-      const rec = new SR();
-      rec.lang = currentLang === 'hi' ? 'hi-IN' : 'en-IN';
-      rec.onstart = () => document.getElementById('voice-orb-fab').classList.add('listening');
-      rec.onend = () => document.getElementById('voice-orb-fab').classList.remove('listening');
-      rec.onresult = (e) => {
-        const txt = e.results[0][0].transcript;
-        document.getElementById(inputId).value = txt;
-        if (callback) callback();
-      };
+      if (!SR) return showToast('Browser voice unavailable — type your message.');
+      const rec = new SR(); rec.lang = currentLang === 'en' ? 'en-IN' : 'hi-IN';
+      const mic = document.getElementById('bhat-mic-btn');
+      rec.onstart = () => { setBhatStatus('🎙️ सुन रहे हैं...'); if (mic) mic.textContent = '⏹️'; };
+      rec.onend = () => { setBhatStatus('● तैयार'); if (mic) mic.textContent = '🎤'; };
+      rec.onresult = (e) => { document.getElementById(inputId).value = e.results[0][0].transcript; if (cb) cb(); };
       rec.start();
     }
-    function startOrbListening() { voiceDictateTo('orb-text-in', sendOrbQuery); }
-    async function sendOrbQuery() {
-      const inp = document.getElementById('orb-text-in');
-      const q = inp.value.trim(); if (!q) return; inp.value = '';
-      const sub = document.getElementById('orb-subtitles');
-      sub.innerHTML = `<div style="color:#93c5fd;">You: ${q}</div><div>Thinking...</div>`;
-      try {
-        const res = await apiFetch('/api/ai/sutradhar', {
-          method: 'POST',
-          body: JSON.stringify({ question: q, language: currentLang, user_id: currentUserId(), user_name: currentUserName() }),
-        });
-        sub.innerHTML = `<div style="color:#93c5fd;">You: ${q}</div><div style="margin-top:6px;color:#fcd34d;">Sutradhar: ${res.answer}</div>`;
-        if (res.focus_member_code) selectMemberEverywhere(res.focus_member_code, false);
-        playIndianVoice(res.answer);
-        loadMemoryAndPulse();
-      } catch (e) { sub.textContent = e.message; }
+    function quickBhat(text) { document.getElementById('bhat-input').value = text; sendBhatQuery(); }
+    function askBhatAboutSelected() {
+      const m = allMembers.find(x => x.member_code === selectedCode); if (!m) return;
+      lastBhatMemberCode = m.member_code;
+      switchTab('bhat', document.querySelector(".tab-btn[onclick*=\"'bhat'\"]"));
+      quickBhat(`${m.member_name} ke baare mein bataye`);
     }
+    function bhatGreet() {
+      const greet = currentLang === 'raj' ? 'जय जिनेन्द्र सा! खम्मा घणी! महावीर भगवान की जय हो!' : (currentLang === 'mwr' ? 'जय जिनेन्द्र सा, खम्मा घणी! ओरल माता री जय हो!' : 'जय जिनेन्द्र! महावीर भगवान की जय हो! मैं छाबड़ा जैन परिवार का भाटजी हूँ!');
+      if (window.triggerBhatWave) window.triggerBhatWave(3500);
+      playIndianVoice(greet, true);
+    }
+    async function sendBhatQuery() {
+      const inp = document.getElementById('bhat-input'), q = inp.value.trim(); if (!q) return; inp.value = '';
+      ensureAudioAnalyzer(document.getElementById('tts-audio'));
+      const log = document.getElementById('bhat-chat-log');
+      log.innerHTML += `<div style="color:#93c5fd;margin-top:8px;"><strong>You:</strong> ${escHtml(q)}</div>`;
 
-    // ---- Namaste Nudge & Quick Suggest ----
-    async function sendNamasteNudge() {
-      try {
-        const res = await apiFetch('/api/namaste', {
-          method: 'POST',
-          body: JSON.stringify({
-            from_user_id: currentUserId(),
-            from_name: currentUserName(),
-            to_member_code: selectedCode,
-            message: '🙏 सादर नमस्ते फ्रॉम छाबड़ा परिवार!',
-          }),
-        });
-        showToast(`👋 Namaste Nudge sent to ${res.nudge.to_name}!`);
-        loadMemoryAndPulse();
-      } catch (e) { showToast(e.message); }
-    }
-    function openSuggestModal(defaultParent) {
-      document.getElementById('sg-parent').innerHTML = allMembers.map(m => `<option value="${m.member_code}">${m.member_code} — ${m.member_name}</option>`).join('');
-      if (defaultParent) document.getElementById('sg-parent').value = defaultParent;
-      document.getElementById('suggest-modal').classList.add('open');
-    }
-    function closeSuggestModal() { document.getElementById('suggest-modal').classList.remove('open'); }
-    async function submitSuggestion() {
-      const name = document.getElementById('sg-name').value.trim();
-      if (!name) return showToast('Enter relative name');
-      try {
-        await apiFetch('/api/suggestions', {
-          method: 'POST',
-          body: JSON.stringify({
-            submitted_by_user_id: currentUserId(),
-            submitted_by_name: currentUserName(),
-            parent_code: document.getElementById('sg-parent').value,
-            suggested_name: name,
-            relationship: document.getElementById('sg-rel').value,
-            mobile_number: document.getElementById('sg-mobile').value,
-            spouse_name: document.getElementById('sg-spouse').value,
-            current_city: document.getElementById('sg-city').value,
-            notes: document.getElementById('sg-notes').value,
-          }),
-        });
-        closeSuggestModal();
-        showToast('Relative suggestion logged for admin approval!');
-        loadMemoryAndPulse();
-      } catch (e) { showToast(e.message); }
-    }
+      const row = document.createElement('div');
+      row.className = 'bhat-msg-row';
+      row.style.color = '#fcd34d';
+      row.innerHTML = '<strong>BhatJi:</strong> <span class="bhat-stream-txt"></span><span class="typing-cursor"></span>';
+      log.appendChild(row);
+      log.scrollTop = log.scrollHeight;
 
-    // ---- Talk-to-Update AI Receptionist ----
-    async function sendTalkToUpdate() {
-      const inp = document.getElementById('tu-input');
-      const cmd = inp.value.trim(); if (!cmd) return; inp.value = '';
-      const log = document.getElementById('tu-log');
-      log.innerHTML += `<div style="color:#93c5fd;margin-bottom:6px;">🗣️ ${cmd}</div>`;
+      const txtSpan = row.querySelector('.bhat-stream-txt');
+      const curSpan = row.querySelector('.typing-cursor');
+      setBhatStatus('⌨️ टाइप कर रहे हैं...');
+      if (window.triggerBhatWave) window.triggerBhatWave(3000);
+
+      let finalAnswer = '';
+      let finalFocus = '';
       try {
-        const res = await apiFetch('/api/ai/talk-to-update', {
+        const res = await fetch('/api/ai/bhat/stream', {
           method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            command: cmd,
+            question: q,
+            language: currentLang,
             user_id: currentUserId(),
             user_name: currentUserName(),
-            language: currentLang,
-            is_admin: isAdminUnlocked,
+            last_member_code: lastBhatMemberCode || selectedCode || null,
+            history: bhatHistory.slice(-6),
           }),
         });
-        log.innerHTML += `<div style="color:#6ee7b7;margin-bottom:10px;">🤖 ${res.reply}</div>`;
+        if (!res.ok || !res.body) throw new Error('Stream unavailable');
+        const reader = res.body.getReader(), dec = new TextDecoder('utf-8');
+        let buf = '';
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          buf += dec.decode(value, { stream: true });
+          const frames = buf.split('\n\n');
+          buf = frames.pop() || '';
+          for (const frame of frames) {
+            const line = frame.split('\n').find(l => l.startsWith('data: '));
+            if (!line) continue;
+            const evt = JSON.parse(line.slice(6));
+            if (evt.type === 'token') {
+              txtSpan.textContent += evt.token;
+              log.scrollTop = log.scrollHeight;
+            } else if (evt.type === 'done') {
+              finalAnswer = evt.answer || txtSpan.textContent;
+              finalFocus = evt.focus_member_code || '';
+            }
+          }
+        }
+        curSpan.remove();
+        txtSpan.textContent = finalAnswer || txtSpan.textContent;
+        bhatHistory.push({ role: 'user', content: q }, { role: 'assistant', content: finalAnswer });
+        if (finalFocus) {
+          lastBhatMemberCode = finalFocus;
+          selectMemberEverywhere(finalFocus, false);
+        }
+        const replay = document.createElement('button');
+        replay.className = 'bhat-say-btn';
+        replay.textContent = '🔊';
+        replay.title = 'Audio सुनें';
+        replay.onclick = () => playIndianVoice(finalAnswer, true);
+        row.appendChild(replay);
         log.scrollTop = log.scrollHeight;
-        playIndianVoice(res.reply);
-        await loadSuggestions();
-        if (res.created_member) await loadAll();
+        if (finalAnswer) await playIndianVoice(finalAnswer, false);
+        else setBhatStatus('● तैयार');
+      } catch (e) {
+        curSpan.remove();
+        txtSpan.textContent = e.message || 'Error';
+        setBhatStatus('● तैयार');
+      }
+    }
+
+    // ---- Analytics & Google Map ----
+    async function loadAnalytics() {
+      try {
+        const data = await apiFetch('/api/analytics/breakdown');
+        document.getElementById('analytics-kpis').innerHTML = `
+          <div class="kpi-card"><div class="kpi-num">${data.total_members}</div><div class="kpi-lbl">Members</div></div>
+          <div class="kpi-card"><div class="kpi-num">${data.total_generations}</div><div class="kpi-lbl">Generations</div></div>
+          <div class="kpi-card"><div class="kpi-num">${data.spouse_count}</div><div class="kpi-lbl">Spouses</div></div>
+          <div class="kpi-card"><div class="kpi-num">${data.pending_approvals}</div><div class="kpi-lbl">Pending Approvals</div></div>`;
+        const maxG = Math.max(...data.generations.map(g => g.count), 1);
+        document.getElementById('gen-bars').innerHTML = data.generations.map(g => `<div class="bar-row"><div style="width:205px;font-weight:600;">${g.generation_label}</div><div class="bar-track"><div class="bar-fill" style="width:${Math.round((g.count / maxG) * 100)}%;"></div></div><div style="width:32px;text-align:right;color:#fcd34d;font-weight:700;">${g.count}</div></div>`).join('');
+        const maxB = Math.max(...data.branches.map(b => b.count), 1);
+        document.getElementById('branch-bars').innerHTML = data.branches.map(b => `<div class="bar-row"><div style="width:205px;font-weight:600;">${b.branch}</div><div class="bar-track"><div class="bar-fill" style="width:${Math.round((b.count / maxB) * 100)}%;background:linear-gradient(90deg,#10b981,#3b82f6);"></div></div><div style="width:32px;text-align:right;color:#6ee7b7;font-weight:700;">${b.count}</div></div>`).join('');
       } catch (e) { showToast(e.message); }
     }
-    async function loadSuggestions() {
+    function focusGoogleMap(place) {
+      const q = encodeURIComponent(place || 'Harsoli, Rajasthan');
+      document.getElementById('gmap-iframe').src = `https://maps.google.com/maps?q=${q}&t=&z=12&ie=UTF8&iwloc=&output=embed`;
+      document.getElementById('gmap-external-link').href = `https://maps.google.com/?q=${q}`;
+    }
+    function focusSelectedMemberOnMap() {
+      const m = allMembers.find(x => x.member_code === selectedCode); if (!m) return;
+      focusGoogleMap(m.current_city || m.map_place_name || 'Harsoli, Rajasthan');
+    }
+    function renderDirectory() {
+      const q = (document.getElementById('dir-search')?.value || '').toLowerCase().trim();
+      const rows = allMembers.filter(m => !q || [m.member_code, m.member_name, m.member_name_hi, m.father_name, m.spouse_name, m.current_city].join(' ').toLowerCase().includes(q));
+      document.getElementById('dir-tbody').innerHTML = rows.map(m => `
+        <tr onclick="selectMemberEverywhere('${m.member_code}', true)" style="cursor:pointer;">
+          <td><span class="badge">${m.member_code}</span></td>
+          <td><strong>${m.member_name}</strong><br><span style="color:#fcd34d;font-size:0.76rem;">${m.member_name_hi || ''}</span></td>
+          <td>${m.generation_title}</td>
+          <td>${m.father_name}${m.spouse_name ? '<br><span style="color:#f9a8d4;">💍 ' + m.spouse_name + '</span>' : ''}</td>
+          <td style="white-space:nowrap;font-size:0.77rem;">🎂 ${m.date_of_birth || '—'}<br>📱 ${m.mobile_number || '—'}</td>
+          <td style="font-size:0.75rem;">${m.lineage_path}<br><span style="color:#94a3b8;">${m.lineage_path_hi || ''}</span></td>
+          <td>${m.current_city || '—'}</td>
+        </tr>`).join('');
+    }
+
+    // ---- Birthday & Hindi Shayari ----
+    function openBirthdayForSelected() { switchTab('birthday', document.querySelector(".tab-btn[onclick*=\"'birthday'\"]")); loadBirthdayAndShayari(selectedCode, true); }
+    async function loadBirthdayAndShayari(code, celebrate = false) {
       try {
-        const res = await apiFetch('/api/suggestions');
-        document.getElementById('sug-tbody').innerHTML = (res.suggestions || []).map(s => `
-          <tr>
-            <td><strong>${s.suggested_name}</strong></td>
-            <td>${s.parent_code || '—'}</td>
-            <td>${s.relationship} • ${s.mobile_number || '—'}</td>
-            <td><span class="badge ${s.status === 'approved' ? 'badge-green' : 'badge-gold'}">${s.status}</span></td>
-            <td>${s.status === 'pending' ? `<button class="btn btn-sm btn-emerald" onclick="reviewSuggestion(${s.id}, true)">✓</button> <button class="btn btn-sm btn-danger" onclick="reviewSuggestion(${s.id}, false)">✕</button>` : 'Done'}</td>
-          </tr>`).join('') || '<tr><td colspan="5">No suggestions yet.</td></tr>';
+        const m = allMembers.find(x => x.member_code === (code || selectedCode)) || allMembers[0]; if (!m) return;
+        const [sh, bd] = await Promise.all([
+          apiFetch('/api/ai/shayari', { method: 'POST', body: JSON.stringify({ member_code: m.member_code, language: currentLang }) }),
+          apiFetch('/api/ai/birthday-wish', { method: 'POST', body: JSON.stringify({ member_code: m.member_code, language: currentLang }) }),
+        ]);
+        currentBirthdayData = bd;
+        updatePhotoBadge('sh-photo-img', 'sh-photo-fallback', m);
+        document.getElementById('sh-code').textContent = m.member_code;
+        document.getElementById('sh-name').textContent = `${m.member_name} (${m.member_name_hi || ''})`;
+        document.getElementById('sh-title').textContent = sh.title;
+        document.getElementById('sh-bday-wish').textContent = bd.birthday_wish;
+        document.getElementById('sh-lines').textContent = `${bd.hindi_shayari}\n\n—\n${sh.shayari}`;
+        document.getElementById('bday-dob-box').innerHTML = `<strong>DOB:</strong> ${m.date_of_birth || '—'} • <strong>Mobile:</strong> ${m.mobile_number || '—'}`;
+        document.getElementById('sh-wa-share').href = `https://wa.me/?text=${encodeURIComponent(`${bd.birthday_wish}\n\n${bd.hindi_shayari}\n\n🙏 जय जिनेन्द्र • छाबड़ा जैन परिवार`)}`;
+        if (celebrate) launchConfetti();
+      } catch (e) { showToast(e.message); }
+    }
+    function speakCurrentBirthday() { if (currentBirthdayData) playIndianVoice(`${currentBirthdayData.birthday_wish}. ${currentBirthdayData.hindi_shayari}`); }
+    function copyShayari() { if (currentBirthdayData) { navigator.clipboard?.writeText(`${currentBirthdayData.birthday_wish}\n\n${currentBirthdayData.hindi_shayari}`); showToast('Copied!'); } }
+    function downloadStatusPoster() {
+      if (!currentBirthdayData) return;
+      const c = document.getElementById('status-poster-canvas'), ctx = c.getContext('2d');
+      const g = ctx.createLinearGradient(0, 0, 900, 620); g.addColorStop(0, '#070b14'); g.addColorStop(0.55, '#1e1b4b'); g.addColorStop(1, '#451a03');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, 900, 620); ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 8; ctx.strokeRect(20, 20, 860, 580);
+      ctx.textAlign = 'center'; ctx.fillStyle = '#fcd34d'; ctx.font = 'bold 24px Noto Sans Devanagari, sans-serif'; ctx.fillText('🙏 जय जिनेन्द्र • महावीर भगवान की जय हो', 450, 72);
+      ctx.fillStyle = '#fff'; ctx.font = 'bold 40px Noto Sans Devanagari, sans-serif'; ctx.fillText(`${currentBirthdayData.member_name} (${currentBirthdayData.member_name_hi})`, 450, 140);
+      ctx.fillStyle = '#6ee7b7'; ctx.font = 'bold 22px Noto Sans Devanagari, sans-serif'; ctx.fillText(currentBirthdayData.birthday_wish.split('\n')[0], 450, 200);
+      ctx.fillStyle = '#f8fafc'; ctx.font = '24px Noto Sans Devanagari, sans-serif';
+      currentBirthdayData.hindi_shayari.split('\n').forEach((ln, i) => ctx.fillText(ln, 450, 290 + i * 52));
+      const a = document.createElement('a'); a.href = c.toDataURL('image/png'); a.download = `${currentBirthdayData.member_code}-birthday.png`; a.click();
+    }
+    function launchConfetti() {
+      const c = document.getElementById('confetti-canvas'); c.width = window.innerWidth; c.height = window.innerHeight;
+      const ctx = c.getContext('2d'), bits = Array.from({ length: 70 }, () => ({ x: Math.random() * c.width, y: -10, vx: (Math.random() - 0.5) * 5, vy: 3 + Math.random() * 5, col: ['#f59e0b', '#3b82f6', '#10b981', '#ec4899'][Math.floor(Math.random() * 4)] }));
+      let f = 0; (function step() { ctx.clearRect(0, 0, c.width, c.height); bits.forEach(b => { b.x += b.vx; b.y += b.vy; ctx.fillStyle = b.col; ctx.fillRect(b.x, b.y, 7, 7); }); if (++f < 50) requestAnimationFrame(step); else ctx.clearRect(0, 0, c.width, c.height); })();
+    }
+
+    // ---- Member OTP Login, Register & Manage Relationship ----
+    async function requestMemberOtp() {
+      try { const r = await apiFetch('/api/auth/request-otp', { method: 'POST', body: JSON.stringify({ mobile_number: document.getElementById('login-mobile').value.trim() }) }); document.getElementById('member-otp-preview').textContent = `Demo OTP (${r.member_name}): ${r.otp_code}`; }
+      catch (e) { showToast(e.message); }
+    }
+    async function verifyMemberOtp() {
+      try {
+        const r = await apiFetch('/api/auth/verify-otp', { method: 'POST', body: JSON.stringify({ mobile_number: document.getElementById('login-mobile').value.trim(), otp_code: document.getElementById('login-otp').value.trim() }) });
+        if (!r.member) return showToast('Verified Admin mobile');
+        loggedInMember = r.member;
+        document.getElementById('active-user-pill').textContent = `👤 ${r.member.member_name}`;
+        document.getElementById('member-profile-form-card').style.display = 'block';
+        document.getElementById('prof-title').textContent = `${r.member.member_code} — ${r.member.member_name}`;
+        const st = r.member.approval_status || 'approved', badge = document.getElementById('prof-approval-badge');
+        badge.textContent = st === 'approved' ? '✅ Approved' : (st === 'pending' ? '⏳ Pending' : '❌ Rejected');
+        badge.className = `badge ${st === 'approved' ? 'badge-green' : (st === 'pending' ? 'badge-gold' : 'badge-red')}`;
+        document.getElementById('pending-notice').style.display = st === 'approved' ? 'none' : 'block';
+        document.getElementById('manage-rel-box').style.display = st === 'approved' ? 'block' : 'none';
+        document.getElementById('ep-name-hi').value = r.member.member_name_hi || '';
+        document.getElementById('ep-mobile').value = r.member.mobile_number || '';
+        populateSelect('ep-city', CITY_OPTIONS, r.member.current_city || '', 'Select City...');
+        document.getElementById('ep-dob').value = r.member.date_of_birth || '';
+        document.getElementById('ep-spouse').value = r.member.spouse_name || '';
+        document.getElementById('ep-spouse-hi').value = r.member.spouse_name_hi || '';
+        document.getElementById('ep-spouse-father').value = r.member.spouse_father_name || '';
+        document.getElementById('ep-spouse-mother').value = r.member.spouse_mother_name || '';
+        pendingProfilePicData = r.member.profile_pic_url || '';
+        const prev = document.getElementById('ep-photo-preview');
+        if (pendingProfilePicData) { prev.src = pendingProfilePicData; prev.style.display = 'block'; } else prev.style.display = 'none';
+      } catch (e) { showToast(e.message); }
+    }
+    function handleProfilePicUpload(ev, id) { const f = ev.target.files?.[0]; if (f) resizeImageFileToDataUrl(f, u => { pendingProfilePicData = u; const p = document.getElementById(id); p.src = u; p.style.display = 'block'; }); }
+    function handleRegPicUpload(ev) { const f = ev.target.files?.[0]; if (f) resizeImageFileToDataUrl(f, u => { pendingRegPicData = u; showToast('Photo attached'); }); }
+    async function saveMemberProfile() {
+      if (!loggedInMember) return;
+      try {
+        const r = await apiFetch(`/api/members/${loggedInMember.member_code}/profile`, {
+          method: 'PUT',
+          body: JSON.stringify({
+            member_name_hi: document.getElementById('ep-name-hi').value, mobile_number: document.getElementById('ep-mobile').value,
+            current_city: document.getElementById('ep-city').value, date_of_birth: document.getElementById('ep-dob').value,
+            spouse_name: document.getElementById('ep-spouse').value, spouse_name_hi: document.getElementById('ep-spouse-hi').value,
+            spouse_father_name: document.getElementById('ep-spouse-father').value, spouse_mother_name: document.getElementById('ep-spouse-mother').value,
+            profile_pic_url: pendingProfilePicData || undefined,
+          }),
+        });
+        loggedInMember = r.member; showToast('Profile saved!'); loadAll();
+      } catch (e) { showToast(e.message); }
+    }
+    async function submitRelationshipPrompt() {
+      if (!loggedInMember) return;
+      const prompt = document.getElementById('rel-prompt-input').value.trim(); if (!prompt) return;
+      try {
+        const res = await apiFetch(`/api/members/${loggedInMember.member_code}/manage-relationship`, { method: 'POST', body: JSON.stringify({ prompt, language: currentLang }) });
+        document.getElementById('rel-prompt-result').textContent = res.reply; playIndianVoice(res.reply);
+        if (res.status === 'applied') { document.getElementById('rel-prompt-input').value = ''; await loadAll(); }
+      } catch (e) { document.getElementById('rel-prompt-result').textContent = e.message; }
+    }
+    async function submitMemberRegistration() {
+      const name = document.getElementById('reg-name').value.trim(), mob = document.getElementById('reg-mobile').value.trim();
+      if (!name || !mob) return showToast('Name & Mobile required');
+      try {
+        const res = await apiFetch('/api/auth/register', {
+          method: 'POST',
+          body: JSON.stringify({
+            member_name: name, member_name_hi: document.getElementById('reg-name-hi').value.trim(), mobile_number: mob,
+            parent_code: document.getElementById('reg-parent').value, relationship: document.getElementById('reg-rel').value,
+            gender: document.getElementById('reg-gender').value, spouse_name: document.getElementById('reg-spouse').value.trim(),
+            current_city: document.getElementById('reg-city').value, date_of_birth: document.getElementById('reg-dob').value.trim(),
+            profile_pic_url: pendingRegPicData,
+          }),
+        });
+        document.getElementById('reg-status-msg').textContent = `✅ ${res.member.member_code} registered! Pending Superadmin approval.`;
+        if (isAdminUnlocked) loadAdminData();
+      } catch (e) { showToast(e.message); }
+    }
+
+    // ---- Superadmin ----
+    async function requestAdminOtp() {
+      try { const r = await apiFetch('/api/auth/request-otp', { method: 'POST', body: JSON.stringify({ mobile_number: document.getElementById('admin-mobile-input').value.trim() }) }); document.getElementById('admin-otp-preview').textContent = `OTP: ${r.otp_code}`; }
+      catch (e) { showToast(e.message); }
+    }
+    async function verifyAdminLogin() {
+      try {
+        const r = await apiFetch('/api/auth/admin-login', { method: 'POST', body: JSON.stringify({ mobile_number: document.getElementById('admin-mobile-input').value.trim(), code: document.getElementById('admin-otp-input').value.trim() }) });
+        if (r.verified) {
+          isAdminUnlocked = true;
+          document.getElementById('admin-auth-badge').textContent = 'Unlocked ✓';
+          document.getElementById('admin-auth-badge').className = 'badge badge-green';
+          document.getElementById('admin-console-body').style.display = 'block';
+          await Promise.all([loadAdminData(), loadApiEndpoints(), loadAdminResponses()]);
+        }
+      } catch (e) { showToast(e.message); }
+    }
+    async function loadAdminData() {
+      try {
+        const res = await apiFetch('/api/admin/registrations');
+        adminUsers = res.registrations || [];
+        document.getElementById('admin-users-tbody').innerHTML = adminUsers.map(u => {
+          const st = u.approval_status || 'approved', cls = st === 'approved' ? 'badge-green' : (st === 'pending' ? 'badge-gold' : 'badge-red');
+          return `<tr>
+            <td><span class="badge">${u.member_code}</span></td>
+            <td><strong>${u.member_name}</strong><br><span style="color:#fcd34d;font-size:0.74rem;">${u.member_name_hi || ''}</span></td>
+            <td>${u.mobile_number || '—'}</td>
+            <td><span class="badge ${cls}">${st}</span></td>
+            <td style="white-space:nowrap;">
+              ${st !== 'approved' ? `<button class="btn btn-sm btn-emerald" onclick="reviewUser('${u.member_code}', true)">✓</button>` : ''}
+              ${st === 'pending' ? `<button class="btn btn-sm btn-danger" onclick="reviewUser('${u.member_code}', false)">✕</button>` : ''}
+              <button class="btn btn-sm" onclick="openMemberModal('${u.member_code}')">✏️</button>
+              <button class="btn btn-sm btn-danger" onclick="deleteMember('${u.member_code}')">🗑️</button>
+            </td></tr>`;
+        }).join('');
+        renderTree();
+      } catch (e) { showToast(e.message); }
+    }
+    async function loadAdminResponses() {
+      try {
+        const res = await apiFetch('/api/admin/responses?limit=25');
+        document.getElementById('admin-resp-tbody').innerHTML = (res.responses || []).map(r => `
+          <tr><td><strong>${r.user_name}</strong></td><td style="font-size:0.75rem;">${r.ai_transcript || ''}</td><td style="white-space:nowrap;">${(r.created_at || '').slice(11, 19)}</td></tr>`).join('') || '<tr><td colspan="3">No AI logs yet.</td></tr>';
       } catch (_) {}
     }
-    async function reviewSuggestion(id, approve) {
+    async function testAdminLlm() {
+      const q = document.getElementById('admin-llm-test-in').value.trim(); if (!q) return;
       try {
-        await apiFetch(`/api/suggestions/${id}/${approve ? 'approve' : 'reject'}`, { method: 'POST' });
-        showToast(approve ? 'Approved & added to 3D tree!' : 'Rejected');
-        await loadSuggestions();
+        const res = await apiFetch('/api/admin/llm/test', { method: 'POST', body: JSON.stringify({ question: q, language: currentLang }) });
+        document.getElementById('admin-llm-test-out').textContent = JSON.stringify({ source: res.source, model: res.model, answer: res.answer, focus: res.focus_member_code }, null, 2);
+        loadAdminResponses();
+      } catch (e) { document.getElementById('admin-llm-test-out').textContent = e.message; }
+    }
+    async function reviewUser(code, approve) {
+      try { await apiFetch(`/api/admin/registrations/${code}/${approve ? 'approve' : 'reject'}`, { method: 'POST' }); showToast(`${code} updated`); await loadAll(); }
+      catch (e) { showToast(e.message); }
+    }
+    async function uploadBulkFile() {
+      const inp = document.getElementById('bulk-file-input'); if (!inp.files?.length) return showToast('Select .csv or .xlsx');
+      const fd = new FormData(); fd.append('file', inp.files[0]); fd.append('default_parent_code', 'CHB-01');
+      try {
+        const res = await fetch('/api/admin/members/bulk-upload', { method: 'POST', body: fd });
+        const data = await res.json(); if (!res.ok) throw new Error(data.detail || 'Upload failed');
+        document.getElementById('bulk-upload-result').textContent = `✅ Imported ${data.imported_count}, Skipped ${(data.skipped || []).length}`;
         await loadAll();
       } catch (e) { showToast(e.message); }
     }
-
-    // ---- Rishta Quiz Arena & Confetti ----
-    let quizQs = [], quizIdx = 0, quizScore = 0, quizStreak = 0, quizTimerInt = null, quizSec = 15;
-    async function startQuiz() {
+    async function runSeed(replaceAll = false) {
+      try { await apiFetch('/api/admin/seed', { method: 'POST', body: JSON.stringify({ overwrite_structure: true, replace_all: replaceAll }) }); showToast('71 members synced!'); await loadAll(); }
+      catch (e) { showToast(e.message); }
+    }
+    async function saveSettings() {
       try {
-        const res = await apiFetch(`/api/quiz/questions?count=5&language=${currentLang}`);
-        quizQs = res.questions || [];
-        quizIdx = 0; quizScore = 0; quizStreak = 0;
-        renderQuizQuestion();
+        await apiFetch('/api/admin/settings', {
+          method: 'PUT',
+          body: JSON.stringify({
+            llm_provider: document.getElementById('set-llm-provider').value,
+            ollama_base_url: document.getElementById('set-ollama-url').value,
+            ollama_model: document.getElementById('set-ollama-model').value,
+            response_style: document.getElementById('set-resp-style').value,
+            llm_temperature: document.getElementById('set-llm-temp').value,
+            llm_max_tokens: document.getElementById('set-llm-tokens').value,
+            voice_rate: document.getElementById('set-voice-rate').value,
+            default_language: document.getElementById('set-def-lang').value,
+            voice_gender: currentVoiceGender,
+            gemini_api_key: document.getElementById('set-gemini-key').value,
+            openai_api_key: document.getElementById('set-openai-key').value,
+            bhat_greeting_prefix: document.getElementById('set-bhat-prefix').value,
+            llm_system_prompt: document.getElementById('set-llm-prompt').value,
+            guardrails_enabled: document.getElementById('set-guardrails-enabled').value,
+            llm_guardrails: document.getElementById('set-llm-guardrails').value,
+            response_overrides_json: document.getElementById('set-resp-overrides').value || '{}',
+            under_engineer_supervision: document.getElementById('set-eng-supervision').value,
+            engineer_supervision_text: document.getElementById('set-eng-text').value,
+          }),
+        });
+        showToast('All LLM & site settings saved!'); await loadAll();
       } catch (e) { showToast(e.message); }
     }
-    function renderQuizQuestion() {
-      clearInterval(quizTimerInt);
-      document.getElementById('qz-score').textContent = `Score: ${quizScore}`;
-      const body = document.getElementById('qz-body');
-      if (quizIdx >= quizQs.length) {
-        body.innerHTML = `<h3>🎉 Quiz Complete! Final Score: ${quizScore}/${quizQs.length}</h3><button class="btn btn-primary" onclick="startQuiz()">Play Again</button>`;
-        apiFetch('/api/quiz/score', {
-          method: 'POST',
-          body: JSON.stringify({ user_id: currentUserId(), user_name: currentUserName(), score: quizScore, total_questions: quizQs.length, streak: quizStreak }),
-        }).then(() => loadLeaderboard());
-        return;
-      }
-      const q = quizQs[quizIdx];
-      quizSec = 15;
-      document.getElementById('qz-timer').textContent = `⏱️ ${quizSec}s`;
-      quizTimerInt = setInterval(() => {
-        quizSec--;
-        document.getElementById('qz-timer').textContent = `⏱️ ${quizSec}s`;
-        if (quizSec <= 0) { clearInterval(quizTimerInt); quizIdx++; renderQuizQuestion(); }
-      }, 1000);
-      body.innerHTML = `<div style="font-size:1.02rem;font-weight:700;margin-bottom:10px;">Q${quizIdx + 1}/${quizQs.length}: ${q.question}</div>` +
-        q.options.map(opt => `<button class="quiz-option" onclick="answerQuiz(this, ${JSON.stringify(opt)}, ${JSON.stringify(q.correct_answer)}, ${JSON.stringify(q.explanation)})">${opt}</button>`).join('');
-    }
-    function answerQuiz(btn, picked, correct, exp) {
-      clearInterval(quizTimerInt);
-      document.querySelectorAll('.quiz-option').forEach(b => b.disabled = true);
-      if (picked === correct) {
-        btn.classList.add('correct'); quizScore++; quizStreak++; launchConfetti();
-      } else {
-        btn.classList.add('wrong'); quizStreak = 0;
-      }
-      setTimeout(() => { quizIdx++; renderQuizQuestion(); }, 1100);
-    }
-    async function loadLeaderboard() {
+    async function loadApiEndpoints() {
       try {
-        const res = await apiFetch('/api/quiz/leaderboard');
-        document.getElementById('qz-leaderboard').innerHTML = (res.leaderboard || []).map((r, i) => `
-          <tr><td>#${i + 1}</td><td>${r.user_name}</td><td><span class="badge badge-green">${r.score}</span></td><td>🔥 ${r.streak}</td></tr>`).join('') || '<tr><td colspan="4">Play a quiz to claim #1!</td></tr>';
+        const res = await apiFetch('/api/admin/endpoints'); apiEndpointsList = res.endpoints || [];
+        document.getElementById('api-ep-select').innerHTML = apiEndpointsList.map((e, i) => `<option value="${i}">${e.methods.join('/')} ${e.path}</option>`).join('');
+        onSelectApiEndpoint();
       } catch (_) {}
     }
-    function launchConfetti() {
-      const c = document.getElementById('confetti-canvas');
-      c.width = window.innerWidth; c.height = window.innerHeight;
-      const ctx = c.getContext('2d');
-      const bits = Array.from({ length: 70 }, () => ({
-        x: Math.random() * c.width, y: -10, vx: (Math.random() - 0.5) * 5, vy: 3 + Math.random() * 5,
-        col: ['#f59e0b', '#3b82f6', '#10b981', '#ec4899'][Math.floor(Math.random() * 4)],
-      }));
-      let f = 0;
-      (function step() {
-        ctx.clearRect(0, 0, c.width, c.height);
-        bits.forEach(b => { b.x += b.vx; b.y += b.vy; ctx.fillStyle = b.col; ctx.fillRect(b.x, b.y, 7, 7); });
-        if (++f < 55) requestAnimationFrame(step); else ctx.clearRect(0, 0, c.width, c.height);
-      })();
+    function onSelectApiEndpoint() {
+      const ep = apiEndpointsList[Number(document.getElementById('api-ep-select').value || 0)]; if (!ep) return;
+      document.getElementById('api-ep-method').value = ep.methods[0] || 'GET';
+      document.getElementById('api-ep-path').value = ep.path.replace('{member_code}', selectedCode).replace('{user_id}', currentUserId());
     }
-
-    // ---- Activity History ----
-    async function loadActivityHistory() {
+    async function testSelectedApiEndpoint() {
+      const method = document.getElementById('api-ep-method').value.toUpperCase(), path = document.getElementById('api-ep-path').value.trim(), bodyTxt = document.getElementById('api-ep-body').value.trim();
+      const st = document.getElementById('api-ep-status'), out = document.getElementById('api-ep-output'), t0 = performance.now();
       try {
-        const [mine, nudges] = await Promise.all([
-          apiFetch(`/api/activity?user_id=${encodeURIComponent(currentUserId())}&limit=30`),
-          apiFetch('/api/namaste?limit=15'),
-        ]);
-        document.getElementById('my-hist-tbody').innerHTML = (mine.activities || []).map(a => `
-          <tr><td><span class="badge">${a.action_type}</span></td><td>${a.target_member_id || '—'}</td><td>${a.ai_transcript || '—'}</td><td>${a.created_at.slice(11, 19)}</td></tr>`).join('') || '<tr><td colspan="4">No activity recorded yet.</td></tr>';
-        document.getElementById('nudge-feed').innerHTML = (nudges.nudges || []).map(n => `
-          <div class="card" style="padding:10px;margin-bottom:8px;">👋 <strong>${n.from_name}</strong> → <strong>${n.to_name}</strong>: ${n.message}</div>`).join('') || '<p style="color:var(--muted);">No Namaste nudges yet.</p>';
-      } catch (_) {}
+        const opts = { method, headers: { 'Content-Type': 'application/json' } };
+        if (['POST', 'PUT', 'PATCH'].includes(method) && bodyTxt) opts.body = bodyTxt;
+        const res = await fetch(path, opts), txt = await res.text();
+        st.textContent = `${res.status} (${Math.round(performance.now() - t0)} ms)`;
+        st.className = `badge ${res.ok ? 'badge-green' : 'badge-red'}`;
+        try { out.textContent = JSON.stringify(JSON.parse(txt), null, 2); } catch { out.textContent = txt.slice(0, 3000); }
+      } catch (e) { st.textContent = 'ERR'; out.textContent = e.message; }
     }
 
-    // ---- Shayari, Banyan, Avatar, WebAR, Tree, Admin, Member ----
-    function openShayariForSelected() { switchTab('shayari', document.querySelectorAll('.tab-btn')[5]); generateShayari(selectedCode); }
-    function openAvatarForSelected() { switchTab('avatar', document.querySelectorAll('.tab-btn')[2]); avatarWaveAndSpeak(); }
-    function avatarWaveAndSpeak() { if (window.triggerAvatarWave) window.triggerAvatarWave(4500); speakSelectedMember(); }
-    function speakSelectedMember() {
-      const m = allMembers.find(x => x.member_code === selectedCode); if (!m) return;
-      const txt = currentLang === 'hi'
-        ? `${m.member_name}, ${m.generation_title}। पिता ${m.father_name}।`
-        : `${m.member_name}, ${m.generation_title}. Father ${m.father_name}.`;
-      playIndianVoice(txt);
-    }
-    async function generateShayari(code) {
-      try {
-        const res = await apiFetch('/api/ai/shayari', { method: 'POST', body: JSON.stringify({ member_code: code || selectedCode, language: currentLang }) });
-        currentShayari = res;
-        document.getElementById('sh-code').textContent = res.member_code;
-        document.getElementById('sh-name').textContent = res.member_name;
-        document.getElementById('sh-title').textContent = res.title;
-        document.getElementById('sh-meaning').textContent = res.name_meaning || '';
-        document.getElementById('sh-lines').textContent = res.shayari;
-        const txt = `*${res.member_name}* — ${res.title}\n_${res.name_meaning || ''}_\n\n${res.shayari}\n\n🌳 *Chhabra Family Portal*`;
-        document.getElementById('sh-wa-share').href = `https://wa.me/?text=${encodeURIComponent(txt)}`;
-      } catch (e) { showToast(e.message); }
-    }
-    function speakCurrentShayari() { if (currentShayari) playIndianVoice(`${currentShayari.member_name}. ${currentShayari.title}. ${currentShayari.shayari}`); }
-    function copyShayari() {
-      if (!currentShayari) return;
-      navigator.clipboard?.writeText(`${currentShayari.member_name} — ${currentShayari.title}\n${currentShayari.shayari}`);
-      logAction('shayari_share', currentShayari.member_code, currentShayari.title);
-      showToast('Copied for WhatsApp Status!');
-    }
-    function downloadStatusPoster() {
-      if (!currentShayari) return;
-      const c = document.getElementById('status-poster-canvas'), ctx = c.getContext('2d');
-      const g = ctx.createLinearGradient(0, 0, 900, 620);
-      g.addColorStop(0, '#0f172a'); g.addColorStop(0.55, '#1e1b4b'); g.addColorStop(1, '#291709');
-      ctx.fillStyle = g; ctx.fillRect(0, 0, 900, 620);
-      ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 8; ctx.strokeRect(20, 20, 860, 580);
-      ctx.textAlign = 'center';
-      ctx.fillStyle = '#fcd34d'; ctx.font = 'bold 26px Inter, sans-serif'; ctx.fillText(`CHHABRA FAMILY • ${currentShayari.member_code}`, 450, 80);
-      ctx.fillStyle = '#fff'; ctx.font = 'bold 44px Inter, sans-serif'; ctx.fillText(currentShayari.member_name, 450, 145);
-      ctx.fillStyle = '#93c5fd'; ctx.font = 'bold 24px Inter, sans-serif'; ctx.fillText(currentShayari.title, 450, 200);
-      ctx.fillStyle = '#f8fafc'; ctx.font = '25px Noto Sans Devanagari, Inter, sans-serif';
-      currentShayari.shayari.split('\n').forEach((ln, i) => ctx.fillText(ln, 450, 290 + i * 50));
-      const a = document.createElement('a'); a.href = c.toDataURL('image/png'); a.download = `${currentShayari.member_code}-status.png`; a.click();
-    }
-
-    // WebAR
-    async function startWebARCamera() {
-      const video = document.getElementById('ar-video'), sim = document.getElementById('ar-room-sim'), chip = document.getElementById('ar-status-chip');
-      try {
-        video.srcObject = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false });
-        video.style.display = 'block'; sim.style.display = 'none';
-        chip.textContent = '📡 WebAR Live Camera Active — Rotate Hologram & Click Photo!';
-      } catch (_) { enableSimulatedRoom(); }
-    }
-    function enableSimulatedRoom() {
-      document.getElementById('ar-video').style.display = 'none';
-      document.getElementById('ar-room-sim').style.display = 'block';
-      document.getElementById('ar-status-chip').textContent = '🏠 Room Preview AR Active';
-    }
-    function captureWebARPhoto() {
-      const st = document.getElementById('ar-stage'), w = st.clientWidth || 800, h = st.clientHeight || 500;
-      const out = document.createElement('canvas'); out.width = w; out.height = h;
-      const ctx = out.getContext('2d'), video = document.getElementById('ar-video');
-      if (video.style.display !== 'none' && video.videoWidth > 0) ctx.drawImage(video, 0, 0, w, h);
-      else { ctx.fillStyle = '#131c2e'; ctx.fillRect(0, 0, w, h); }
-      if (window.renderWebARSnapshot) window.renderWebARSnapshot();
-      const arC = document.querySelector('#ar-canvas-wrap canvas'); if (arC) ctx.drawImage(arC, 0, 0, w, h);
-      ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 6; ctx.strokeRect(8, 8, w - 16, h - 16);
-      const url = out.toDataURL('image/png');
-      document.getElementById('ar-photo-preview').src = url;
-      document.getElementById('ar-photo-download').href = url;
-      document.getElementById('ar-photo-preview-wrap').style.display = 'block';
-    }
-
-    // Drag & Drop, Directory, Admin, Member OTP
+    // ---- Drag & Drop + Selection Modal ----
     function renderTree() {
       const container = document.getElementById('tree-container'), byP = {};
       allMembers.forEach(m => (byP[m.parent_code || '__ROOT__'] = byP[m.parent_code || '__ROOT__'] || []).push(m));
@@ -1274,12 +1424,8 @@
         return (byP[pk] || []).map(m => `
           <div class="${root ? 'tree-root-wrap' : 'tree-node-wrap'}">
             <div class="member-node" draggable="true" ondragstart="dragStart(event,'${m.member_code}')" ondragover="allowDrop(event)" ondragleave="dragLeave(event)" ondrop="dropOnMember(event,'${m.member_code}')">
-              <div><span class="badge">${m.member_code}</span> <strong>${m.member_name}</strong> <span class="badge badge-gold">Gen ${m.generation}</span> ${m.spouse_name ? `<span class="badge badge-pink">💍 ${m.spouse_name}</span>` : ''}</div>
-              <div style="display:flex;gap:6px;">
-                <button class="btn btn-sm btn-primary" onclick="openMemberModal(null,'${m.member_code}')">+ Child</button>
-                <button class="btn btn-sm" onclick="openMemberModal('${m.member_code}')">✏️</button>
-                <button class="btn btn-sm btn-danger" onclick="deleteMember('${m.member_code}')">🗑️</button>
-              </div>
+              <div><span class="badge">${m.member_code}</span> <strong>${m.member_name}</strong> <span style="color:#fcd34d;font-size:0.76rem;">(${m.member_name_hi || ''})</span> <span class="badge badge-gold">Gen ${m.generation}</span></div>
+              <div style="display:flex;gap:5px;"><button class="btn btn-sm btn-primary" onclick="openMemberModal(null,'${m.member_code}')">+ Child</button><button class="btn btn-sm" onclick="openMemberModal('${m.member_code}')">✏️</button></div>
             </div>${build(m.member_code, false)}</div>`).join('');
       }
       container.innerHTML = build('__ROOT__', true);
@@ -1287,380 +1433,205 @@
     function dragStart(ev, c) { draggedCode = c; ev.dataTransfer.setData('text/plain', c); }
     function allowDrop(ev) { ev.preventDefault(); ev.currentTarget.classList.add('drag-over'); }
     function dragLeave(ev) { ev.currentTarget.classList.remove('drag-over'); }
-    async function dropOnMember(ev, target) {
-      ev.preventDefault(); ev.currentTarget.classList.remove('drag-over');
-      const code = draggedCode || ev.dataTransfer.getData('text/plain');
-      if (!code || code === target) return;
-      try { await apiFetch('/api/tree/reparent', { method: 'POST', body: JSON.stringify({ member_code: code, new_parent_code: target }) }); showToast(`Moved ${code} -> ${target}`); loadAll(); } catch (e) { showToast(e.message); }
-    }
-    async function dropAsRoot(ev) {
-      ev.preventDefault(); ev.currentTarget.classList.remove('drag-over');
-      const code = draggedCode || ev.dataTransfer.getData('text/plain');
-      if (!code) return;
-      try { await apiFetch('/api/tree/reparent', { method: 'POST', body: JSON.stringify({ member_code: code, new_parent_code: null }) }); loadAll(); } catch (e) { showToast(e.message); }
-    }
+    async function dropOnMember(ev, target) { ev.preventDefault(); ev.currentTarget.classList.remove('drag-over'); const code = draggedCode || ev.dataTransfer.getData('text/plain'); if (code && code !== target) try { await apiFetch('/api/tree/reparent', { method: 'POST', body: JSON.stringify({ member_code: code, new_parent_code: target }) }); loadAll(); } catch (e) { showToast(e.message); } }
+    async function dropAsRoot(ev) { ev.preventDefault(); ev.currentTarget.classList.remove('drag-over'); const code = draggedCode || ev.dataTransfer.getData('text/plain'); if (code) try { await apiFetch('/api/tree/reparent', { method: 'POST', body: JSON.stringify({ member_code: code, new_parent_code: null }) }); loadAll(); } catch (e) { showToast(e.message); } }
     function openMemberModal(code = null, defaultParent = null) {
       const ps = document.getElementById('m-parent');
       ps.innerHTML = '<option value="">(Root)</option>' + allMembers.map(m => `<option value="${m.member_code}">${m.member_code} — ${m.member_name}</option>`).join('');
-      const m = code ? allMembers.find(x => x.member_code === code) : null;
-      document.getElementById('m-code').value = m ? m.member_code : '';
-      document.getElementById('m-code').disabled = !!m;
-      document.getElementById('m-name').value = m ? m.member_name : '';
-      document.getElementById('m-mobile').value = m ? (m.mobile_number || '') : '';
-      ps.value = m ? (m.parent_code || '') : (defaultParent || '');
-      document.getElementById('m-rel').value = m ? (m.relationship || 'Son') : 'Son';
-      document.getElementById('m-spouse').value = m ? (m.spouse_name || '') : '';
-      document.getElementById('m-spouse-father').value = m ? (m.spouse_father_name || '') : '';
-      document.getElementById('m-spouse-mother').value = m ? (m.spouse_mother_name || '') : '';
-      document.getElementById('m-city').value = m ? (m.current_city || '') : '';
+      const m = code ? (adminUsers.find(x => x.member_code === code) || allMembers.find(x => x.member_code === code)) : null;
+      document.getElementById('m-code').value = m ? m.member_code : ''; document.getElementById('m-code').disabled = !!m;
+      document.getElementById('m-name').value = m ? m.member_name : ''; document.getElementById('m-name-hi').value = m ? (m.member_name_hi || '') : '';
+      document.getElementById('m-mobile').value = m ? (m.mobile_number || '') : ''; ps.value = m ? (m.parent_code || '') : (defaultParent || '');
+      document.getElementById('m-gender').value = m ? (m.gender || 'Male') : 'Male';
+      populateSelect('m-rel', REL_OPTIONS, m ? (m.relationship || 'Son') : 'Son', 'Select Relationship');
+      populateSelect('m-gen-title', GEN_TITLE_OPTIONS, m ? (m.generation_title || '') : '', 'Auto (From Parent)');
+      populateSelect('m-branch', BRANCH_OPTIONS, m ? (m.primary_branch || '') : '', 'Auto (Inherit)');
+      document.getElementById('m-spouse').value = m ? (m.spouse_name || '') : ''; document.getElementById('m-spouse-hi').value = m ? (m.spouse_name_hi || '') : '';
+      document.getElementById('m-spouse-father').value = m ? (m.spouse_father_name || '') : ''; document.getElementById('m-spouse-mother').value = m ? (m.spouse_mother_name || '') : '';
+      populateSelect('m-city', CITY_OPTIONS, m ? (m.current_city || '') : '', 'Select City...');
+      populateSelect('m-occ', OCC_OPTIONS, m ? (m.occupation || '') : '', 'Select Occupation...');
+      document.getElementById('m-dob').value = m ? (m.date_of_birth || '') : '';
+      document.getElementById('m-approval').value = m ? (m.approval_status || 'approved') : 'approved';
+      pendingModalPicData = m ? (m.profile_pic_url || '') : '';
       document.getElementById('member-modal').classList.add('open');
     }
     function closeMemberModal() { document.getElementById('member-modal').classList.remove('open'); }
+    function handleModalPicUpload(ev) { const f = ev.target.files?.[0]; if (f) resizeImageFileToDataUrl(f, u => { pendingModalPicData = u; showToast('Photo attached'); }); }
     async function saveMemberFromModal() {
       const payload = {
-        member_code: document.getElementById('m-code').value.trim() || null,
-        member_name: document.getElementById('m-name').value.trim(),
-        mobile_number: document.getElementById('m-mobile').value.trim() || null,
-        parent_code: document.getElementById('m-parent').value || null,
-        relationship: document.getElementById('m-rel').value.trim(),
-        spouse_name: document.getElementById('m-spouse').value.trim(),
-        spouse_father_name: document.getElementById('m-spouse-father').value.trim(),
-        spouse_mother_name: document.getElementById('m-spouse-mother').value.trim(),
-        current_city: document.getElementById('m-city').value.trim(),
+        member_code: document.getElementById('m-code').value.trim() || null, member_name: document.getElementById('m-name').value.trim(),
+        member_name_hi: document.getElementById('m-name-hi').value.trim(), mobile_number: document.getElementById('m-mobile').value.trim() || null,
+        parent_code: document.getElementById('m-parent').value || null, gender: document.getElementById('m-gender').value,
+        relationship: document.getElementById('m-rel').value, generation_title: document.getElementById('m-gen-title').value || null,
+        primary_branch: document.getElementById('m-branch').value || null, spouse_name: document.getElementById('m-spouse').value.trim(),
+        spouse_name_hi: document.getElementById('m-spouse-hi').value.trim(), spouse_father_name: document.getElementById('m-spouse-father').value.trim(),
+        spouse_mother_name: document.getElementById('m-spouse-mother').value.trim(), current_city: document.getElementById('m-city').value,
+        occupation: document.getElementById('m-occ').value, date_of_birth: document.getElementById('m-dob').value.trim(),
+        approval_status: document.getElementById('m-approval').value, profile_pic_url: pendingModalPicData,
       };
       if (!payload.member_name) return showToast('Name required');
       try { await apiFetch('/api/admin/members', { method: 'POST', body: JSON.stringify(payload) }); closeMemberModal(); showToast('Saved!'); loadAll(); } catch (e) { showToast(e.message); }
     }
-    async function deleteMember(code) {
-      if (!confirm(`Delete ${code}?`)) return;
-      try { await apiFetch(`/api/admin/members/${code}`, { method: 'DELETE' }); loadAll(); } catch (e) { showToast(e.message); }
-    }
-    function renderDirectory() {
-      const q = document.getElementById('dir-search').value.toLowerCase().trim();
-      const rows = allMembers.filter(m => !q || [m.member_code, m.member_name, m.father_name, m.spouse_name, m.spouse_father_name].join(' ').toLowerCase().includes(q));
-      document.getElementById('dir-tbody').innerHTML = rows.map(m => `
-        <tr><td><span class="badge">${m.member_code}</span></td><td><strong>${m.member_name}</strong></td><td>Gen ${m.generation}</td><td>${m.father_name}</td><td>${m.spouse_name ? m.spouse_name + (m.spouse_father_name ? ' (D/o ' + m.spouse_father_name + ')' : '') : '—'}</td><td>${m.mobile_number || '—'}</td></tr>`).join('');
-    }
-    async function requestAdminOtp() {
-      try { const r = await apiFetch('/api/auth/request-otp', { method: 'POST', body: JSON.stringify({ mobile_number: document.getElementById('admin-mobile-input').value.trim() }) }); document.getElementById('admin-otp-preview').textContent = `Demo OTP: ${r.otp_code}`; } catch (e) { showToast(e.message); }
-    }
-    async function verifyAdminLogin() {
-      try {
-        const r = await apiFetch('/api/auth/admin-login', { method: 'POST', body: JSON.stringify({ mobile_number: document.getElementById('admin-mobile-input').value.trim(), code: document.getElementById('admin-otp-input').value.trim() }) });
-        if (r.verified) { isAdminUnlocked = true; document.getElementById('admin-auth-badge').textContent = 'Admin Unlocked ✓'; document.getElementById('admin-auth-badge').className = 'badge badge-green'; showToast('Superadmin unlocked'); }
-      } catch (e) { showToast(e.message); }
-    }
-    async function runSeed() { try { await apiFetch('/api/admin/seed', { method: 'POST', body: JSON.stringify({ overwrite_structure: false }) }); showToast('Seeded 22 members'); loadAll(); } catch (e) { showToast(e.message); } }
-    async function saveSettings() {
-      try { await apiFetch('/api/admin/settings', { method: 'PUT', body: JSON.stringify({ ollama_base_url: document.getElementById('set-ollama-url').value, ollama_model: document.getElementById('set-ollama-model').value, default_language: currentLang, voice_gender: currentVoiceGender }) }); showToast('Settings saved'); } catch (e) { showToast(e.message); }
-    }
-    async function requestMemberOtp() {
-      try { const r = await apiFetch('/api/auth/request-otp', { method: 'POST', body: JSON.stringify({ mobile_number: document.getElementById('login-mobile').value.trim() }) }); document.getElementById('member-otp-preview').textContent = `OTP (${r.member_name}): ${r.otp_code}`; } catch (e) { showToast(e.message); }
-    }
-    async function verifyMemberOtp() {
-      try {
-        const r = await apiFetch('/api/auth/verify-otp', { method: 'POST', body: JSON.stringify({ mobile_number: document.getElementById('login-mobile').value.trim(), otp_code: document.getElementById('login-otp').value.trim() }) });
-        if (!r.member) return showToast('Verified admin');
-        loggedInMember = r.member;
-        document.getElementById('member-profile-form-card').style.display = 'block';
-        document.getElementById('prof-title').textContent = `${r.member.member_code} — ${r.member.member_name}`;
-        document.getElementById('ep-mobile').value = r.member.mobile_number || '';
-        document.getElementById('ep-city').value = r.member.current_city || '';
-        document.getElementById('ep-spouse').value = r.member.spouse_name || '';
-        document.getElementById('ep-spouse-father').value = r.member.spouse_father_name || '';
-        document.getElementById('ep-spouse-mother').value = r.member.spouse_mother_name || '';
-        document.getElementById('ep-email').value = r.member.email || '';
-        loadMemoryAndPulse();
-        showToast(`Welcome ${r.member.member_name}!`);
-      } catch (e) { showToast(e.message); }
-    }
-    async function saveMemberProfile() {
-      if (!loggedInMember) return;
-      try {
-        const r = await apiFetch(`/api/members/${loggedInMember.member_code}/profile`, {
-          method: 'PUT',
-          body: JSON.stringify({
-            mobile_number: document.getElementById('ep-mobile').value,
-            current_city: document.getElementById('ep-city').value,
-            spouse_name: document.getElementById('ep-spouse').value,
-            spouse_father_name: document.getElementById('ep-spouse-father').value,
-            spouse_mother_name: document.getElementById('ep-spouse-mother').value,
-            email: document.getElementById('ep-email').value,
-          }),
-        });
-        loggedInMember = r.member; showToast('Profile saved'); loadAll();
-      } catch (e) { showToast(e.message); }
-    }
+    async function deleteMember(code) { if (confirm(`Delete ${code}?`)) try { await apiFetch(`/api/admin/members/${code}`, { method: 'DELETE' }); loadAll(); } catch (e) { showToast(e.message); } }
+    async function sendNamasteNudge() { try { const r = await apiFetch('/api/namaste', { method: 'POST', body: JSON.stringify({ from_user_id: currentUserId(), from_name: currentUserName(), to_member_code: selectedCode, message: '🙏 जय जिनेन्द्र!' }) }); showToast(`🙏 जय जिनेन्द्र sent to ${r.nudge.to_name}!`); } catch (e) { showToast(e.message); } }
 
-    // ---- THREE.JS 3D SCENES (Galaxy + Thread + Heatmap, Banyan, Avatar, WebAR) ----
+    // ---- THREE.JS UNIFIED 3D STAGE (GALAXY / BANYAN / DNA) + 3D BHATJI ROBOT ----
     function makeTextSprite(THREE, text, color = '#f8fafc') {
-      const c = document.createElement('canvas'); c.width = 512; c.height = 128;
-      const ctx = c.getContext('2d');
-      ctx.fillStyle = 'rgba(14,17,23,0.8)'; ctx.beginPath(); ctx.roundRect(40, 26, 432, 76, 36); ctx.fill();
-      ctx.strokeStyle = color; ctx.lineWidth = 4; ctx.stroke();
-      ctx.fillStyle = color; ctx.font = 'bold 34px Inter, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillText(text.slice(0, 24), 256, 65);
-      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), transparent: true }));
-      sp.scale.set(3.2, 0.8, 1); return sp;
+      const c = document.createElement('canvas'); c.width = 512; c.height = 112;
+      const ctx = c.getContext('2d'); ctx.fillStyle = 'rgba(7,11,20,0.84)'; ctx.beginPath(); ctx.roundRect(30, 18, 452, 76, 36); ctx.fill();
+      ctx.strokeStyle = color; ctx.lineWidth = 4; ctx.stroke(); ctx.fillStyle = color; ctx.font = 'bold 30px Noto Sans Devanagari, Outfit, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(text.slice(0, 22), 256, 56);
+      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), transparent: true })); sp.scale.set(3.2, 0.72, 1); return sp;
+    }
+    function makePhotoSprite(THREE, dataUrl, ringColor = '#f59e0b') {
+      const c = document.createElement('canvas'); c.width = 192; c.height = 192;
+      const ctx = c.getContext('2d'), tex = new THREE.CanvasTexture(c), img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = () => { ctx.save(); ctx.beginPath(); ctx.arc(96, 96, 84, 0, Math.PI * 2); ctx.clip(); ctx.drawImage(img, 12, 12, 168, 168); ctx.restore(); ctx.strokeStyle = ringColor; ctx.lineWidth = 10; ctx.beginPath(); ctx.arc(96, 96, 84, 0, Math.PI * 2); ctx.stroke(); tex.needsUpdate = true; };
+      img.src = dataUrl;
+      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true })); sp.scale.set(1.75, 1.75, 1); return sp;
     }
 
-    let scenesBooted = false;
-    let gxScene, gxCam, gxCtrl, gxNodes = {}, gxEdges = [], gxSprites = {}, gxThreadGroup = null, gxPulseOrb = null, gxThreadPts = [], gxThreadProg = 0;
+    let scenesBooted = false, gxScene, gxCam, gxCtrl, gxRen, gxGroup, gxNodes = {}, gxEdges = [], gxSprites = {}, gxThreadGroup = null, gxPulseOrb = null, gxThreadPts = [], gxThreadProg = 0;
 
-    window.initThreeScenes = function initThreeScenes(rebuildGalaxy = false) {
+    window.initThreeScenes = function initThreeScenes(rebuildAll = false) {
       if (!window.THREE_MOD || !allMembers.length) return;
       const { THREE, OrbitControls } = window.THREE_MOD;
       const GEN_COLORS = [0xf59e0b, 0x3b82f6, 0x10b981, 0xa855f7, 0xec4899, 0x38bdf8];
 
-      // 1) GALAXY
       const gxBox = document.getElementById('galaxy-canvas-box');
       if (!scenesBooted) {
-        gxScene = new THREE.Scene();
-        gxCam = new THREE.PerspectiveCamera(52, gxBox.clientWidth / gxBox.clientHeight, 0.1, 300);
-        gxCam.position.set(0, 14, 27);
-        const ren = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-        ren.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-        ren.setSize(gxBox.clientWidth, gxBox.clientHeight);
-        gxBox.appendChild(ren.domElement);
-        gxCtrl = new OrbitControls(gxCam, ren.domElement);
-        gxCtrl.enableDamping = true;
-        gxScene.add(new THREE.AmbientLight(0xffffff, 0.9));
-        gxScene.add(new THREE.PointLight(0xf59e0b, 3, 90));
-
+        gxScene = new THREE.Scene(); gxCam = new THREE.PerspectiveCamera(52, gxBox.clientWidth / gxBox.clientHeight, 0.1, 350);
+        gxCam.position.set(0, 18, 36);
+        gxRen = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+        gxRen.setPixelRatio(Math.min(window.devicePixelRatio, 2)); gxRen.setSize(gxBox.clientWidth, gxBox.clientHeight);
+        gxBox.appendChild(gxRen.domElement);
+        gxCtrl = new OrbitControls(gxCam, gxRen.domElement); gxCtrl.enableDamping = true;
+        gxScene.add(new THREE.AmbientLight(0xffffff, 0.95), new THREE.PointLight(0xf59e0b, 3, 120));
         const sGeo = new THREE.BufferGeometry(), sPos = [];
-        for (let i = 0; i < 1500; i++) sPos.push((Math.random() - 0.5) * 150, (Math.random() - 0.5) * 150, (Math.random() - 0.5) * 150);
+        for (let i = 0; i < 1600; i++) sPos.push((Math.random() - 0.5) * 180, (Math.random() - 0.5) * 180, (Math.random() - 0.5) * 180);
         sGeo.setAttribute('position', new THREE.Float32BufferAttribute(sPos, 3));
-        gxScene.add(new THREE.Points(sGeo, new THREE.PointsMaterial({ color: 0x93c5fd, size: 0.25 })));
-
-        gxThreadGroup = new THREE.Group();
-        gxScene.add(gxThreadGroup);
+        gxScene.add(new THREE.Points(sGeo, new THREE.PointsMaterial({ color: 0x93c5fd, size: 0.28 })));
+        gxGroup = new THREE.Group(); gxScene.add(gxGroup);
+        gxThreadGroup = new THREE.Group(); gxScene.add(gxThreadGroup);
 
         const ray = new THREE.Raycaster(), ptr = new THREE.Vector2();
-        ren.domElement.addEventListener('pointerdown', (ev) => {
-          const rect = ren.domElement.getBoundingClientRect();
-          ptr.x = ((ev.clientX - rect.left) / rect.width) * 2 - 1;
-          ptr.y = -((ev.clientY - rect.top) / rect.height) * 2 + 1;
+        gxRen.domElement.addEventListener('pointerdown', (ev) => {
+          const rect = gxRen.domElement.getBoundingClientRect();
+          ptr.x = ((ev.clientX - rect.left) / rect.width) * 2 - 1; ptr.y = -((ev.clientY - rect.top) / rect.height) * 2 + 1;
           ray.setFromCamera(ptr, gxCam);
           const hits = ray.intersectObjects(Object.values(gxNodes));
           if (hits.length) selectMemberEverywhere(hits[0].object.userData.member_code, true);
         });
-
         window.focusGalaxyMember = (code) => {
           Object.entries(gxNodes).forEach(([c, mesh]) => {
             const hot = (popularityMap[c] || 0) > 0;
-            mesh.scale.setScalar(c === code ? 1.55 : (hot ? 1.2 : 1.0));
+            if (mesh.isMesh) mesh.scale.setScalar(c === code ? 1.55 : (hot ? 1.25 : 1.0));
           });
-          gxEdges.forEach(ln => {
-            const linked = ln.userData.from === code || ln.userData.to === code;
-            ln.material.color.setHex(linked ? 0xf59e0b : 0x3b82f6);
-            ln.material.opacity = linked ? 1.0 : 0.22;
-          });
+          gxEdges.forEach(ln => { const linked = ln.userData.from === code || ln.userData.to === code; ln.material.color.setHex(linked ? 0xf59e0b : 0x3b82f6); ln.material.opacity = linked ? 1.0 : 0.22; });
           if (gxNodes[code]) gxCtrl.target.lerp(gxNodes[code].position, 0.65);
         };
-        window.filterGalaxyNodes = (allowedSet) => {
-          Object.entries(gxNodes).forEach(([c, mesh]) => {
-            const ok = allowedSet.has(c);
-            mesh.material.opacity = ok ? 1.0 : 0.15;
-            if (gxSprites[c]) gxSprites[c].material.opacity = ok ? 1.0 : 0.2;
-          });
+        window.filterGalaxyNodes = (allowed) => {
+          Object.entries(gxNodes).forEach(([c, mesh]) => { const ok = allowed.has(c); if (mesh.material) mesh.material.opacity = ok ? 1.0 : 0.14; if (gxSprites[c]) gxSprites[c].material.opacity = ok ? 1.0 : 0.18; });
         };
         window.animateGoldenThread = (pathCodes) => {
           while (gxThreadGroup.children.length) gxThreadGroup.remove(gxThreadGroup.children[0]);
-          gxThreadPts = pathCodes.map(c => gxNodes[c]?.position.clone()).filter(Boolean);
-          if (gxThreadPts.length < 2) return;
-          const curve = new THREE.CatmullRomCurve3(gxThreadPts);
-          const tube = new THREE.Mesh(
-            new THREE.TubeGeometry(curve, 64, 0.12, 8, false),
-            new THREE.MeshBasicMaterial({ color: 0xfbbf24 })
-          );
-          gxThreadGroup.add(tube);
-          gxPulseOrb = new THREE.Mesh(
-            new THREE.SphereGeometry(0.36, 16, 16),
-            new THREE.MeshBasicMaterial({ color: 0xffffff })
-          );
-          gxThreadGroup.add(gxPulseOrb);
-          gxThreadProg = 0;
+          gxThreadPts = pathCodes.map(c => gxNodes[c]?.position.clone()).filter(Boolean); if (gxThreadPts.length < 2) return;
+          gxThreadGroup.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(gxThreadPts), 64, 0.14, 8, false), new THREE.MeshBasicMaterial({ color: 0xfbbf24 })));
+          gxPulseOrb = new THREE.Mesh(new THREE.SphereGeometry(0.4, 16, 16), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+          gxThreadGroup.add(gxPulseOrb); gxThreadProg = 0;
         };
-        window.resetGalaxyCamera = () => { gxCam.position.set(0, 14, 27); gxCtrl.target.set(0, 0, 0); };
-        window.resizeGalaxy = () => {
-          if (!gxBox.clientWidth) return;
-          gxCam.aspect = gxBox.clientWidth / gxBox.clientHeight;
-          gxCam.updateProjectionMatrix();
-          ren.setSize(gxBox.clientWidth, gxBox.clientHeight);
-        };
+        window.resetGalaxyCamera = () => { gxCam.position.set(0, 18, 36); gxCtrl.target.set(0, 0, 0); };
+        window.resizeGalaxy = () => { if (!gxBox.clientWidth) return; gxCam.aspect = gxBox.clientWidth / gxBox.clientHeight; gxCam.updateProjectionMatrix(); gxRen.setSize(gxBox.clientWidth, gxBox.clientHeight); };
         (function anim() {
           requestAnimationFrame(anim);
-          if (gxPulseOrb && gxThreadPts.length >= 2) {
-            gxThreadProg = (gxThreadProg + 0.008) % 1;
-            const curve = new THREE.CatmullRomCurve3(gxThreadPts);
-            gxPulseOrb.position.copy(curve.getPointAt(gxThreadProg));
-          }
-          gxCtrl.update();
-          ren.render(gxScene, gxCam);
+          if (gxPulseOrb && gxThreadPts.length >= 2) { gxThreadProg = (gxThreadProg + 0.008) % 1; gxPulseOrb.position.copy(new THREE.CatmullRomCurve3(gxThreadPts).getPointAt(gxThreadProg)); }
+          gxCtrl.update(); gxRen.render(gxScene, gxCam);
         })();
       }
 
-      if (rebuildGalaxy || !Object.keys(gxNodes).length) {
-        Object.values(gxNodes).forEach(m => gxScene.remove(m));
-        Object.values(gxSprites).forEach(s => gxScene.remove(s));
-        gxEdges.forEach(e => gxScene.remove(e));
+      if (rebuildAll || !Object.keys(gxNodes).length) {
+        while (gxGroup.children.length) gxGroup.remove(gxGroup.children[0]);
         gxNodes = {}; gxSprites = {}; gxEdges = [];
-
-        const byGen = {};
-        allMembers.forEach(m => (byGen[m.generation] = byGen[m.generation] || []).push(m));
+        const byGen = {}; allMembers.forEach(m => (byGen[m.generation] = byGen[m.generation] || []).push(m));
         Object.entries(byGen).forEach(([gStr, list]) => {
-          const g = Number(gStr), rad = g === 0 ? 0 : 4.2 + g * 3.5;
+          const g = Number(gStr), rad = g === 0 ? 0 : 4.8 + g * 4.2;
           list.forEach((m, idx) => {
-            const ang = (idx / Math.max(list.length, 1)) * Math.PI * 2 + g * 0.5;
-            const x = Math.cos(ang) * rad, z = Math.sin(ang) * rad, y = (g === 0 ? 1.5 : 0) + Math.sin(idx * 1.4) * 1.1;
+            const ang = (idx / Math.max(list.length, 1)) * Math.PI * 2 + g * 0.45;
+            const x = Math.cos(ang) * rad, z = Math.sin(ang) * rad, y = (g === 0 ? 2.0 : 0) + Math.sin(idx * 1.3) * 1.4;
             const heat = popularityMap[m.member_code] || 0;
-            const mesh = new THREE.Mesh(
-              new THREE.SphereGeometry(g === 0 ? 1.25 : 0.72, 24, 24),
-              new THREE.MeshStandardMaterial({
-                color: GEN_COLORS[g % GEN_COLORS.length],
-                emissive: heat > 0 ? 0xf59e0b : GEN_COLORS[g % GEN_COLORS.length],
-                emissiveIntensity: heat > 0 ? 0.95 : 0.55,
-                transparent: true, opacity: 1,
-              })
-            );
-            mesh.position.set(x, y, z); mesh.userData = { member_code: m.member_code };
-            gxScene.add(mesh); gxNodes[m.member_code] = mesh;
-            const sp = makeTextSprite(THREE, `${m.member_name}${heat > 0 ? ' 🔥' : ''}`, g === 0 ? '#fcd34d' : '#e2e8f0');
-            sp.position.set(x, y + 1.25, z); gxScene.add(sp); gxSprites[m.member_code] = sp;
+            const mesh = new THREE.Mesh(new THREE.SphereGeometry(g === 0 ? 1.35 : 0.72, 20, 20), new THREE.MeshStandardMaterial({ color: GEN_COLORS[g % GEN_COLORS.length], emissive: heat > 0 ? 0xf59e0b : GEN_COLORS[g % GEN_COLORS.length], emissiveIntensity: heat > 0 ? 1.15 : 0.55, transparent: true, opacity: 1 }));
+            mesh.position.set(x, y, z); mesh.userData = { member_code: m.member_code }; gxGroup.add(mesh); gxNodes[m.member_code] = mesh;
+            const sp = m.profile_pic_url ? makePhotoSprite(THREE, m.profile_pic_url) : makeTextSprite(THREE, m.member_name, g === 0 ? '#fcd34d' : '#e2e8f0');
+            sp.position.set(x, y + (m.profile_pic_url ? 1.35 : 1.18), z); gxGroup.add(sp); gxSprites[m.member_code] = sp;
           });
         });
         allMembers.forEach(m => {
           if (m.parent_code && gxNodes[m.parent_code] && gxNodes[m.member_code]) {
-            const ln = new THREE.Line(
-              new THREE.BufferGeometry().setFromPoints([gxNodes[m.parent_code].position, gxNodes[m.member_code].position]),
-              new THREE.LineBasicMaterial({ color: 0x3b82f6, transparent: true, opacity: 0.35 })
-            );
-            ln.userData = { from: m.parent_code, to: m.member_code };
-            gxScene.add(ln); gxEdges.push(ln);
+            const ln = new THREE.Line(new THREE.BufferGeometry().setFromPoints([gxNodes[m.parent_code].position, gxNodes[m.member_code].position]), new THREE.LineBasicMaterial({ color: 0x3b82f6, transparent: true, opacity: 0.32 }));
+            ln.userData = { from: m.parent_code, to: m.member_code }; gxGroup.add(ln); gxEdges.push(ln);
           }
         });
       }
 
-      // 2) BANYAN, 3) AVATAR, 4) WEBAR (boot once)
       if (!scenesBooted) {
-        // Banyan
-        const bnBox = document.getElementById('banyan-canvas-box');
-        const bnScene = new THREE.Scene(), bnCam = new THREE.PerspectiveCamera(48, 1.5, 0.1, 200);
-        bnCam.position.set(0, 6, 17);
-        const bnRen = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-        bnRen.setSize(bnBox.clientWidth || 640, bnBox.clientHeight || 420);
-        bnBox.appendChild(bnRen.domElement);
-        const bnCtrl = new OrbitControls(bnCam, bnRen.domElement); bnCtrl.enableDamping = true; bnCtrl.autoRotate = true; bnCtrl.autoRotateSpeed = 0.6;
-        bnScene.add(new THREE.AmbientLight(0xffffff, 0.85), new THREE.PointLight(0xfbbf24, 3.5, 60));
-        const bark = new THREE.MeshStandardMaterial({ color: 0x78350f });
-        bnScene.add(new THREE.Mesh(new THREE.CylinderGeometry(0.75, 1.35, 6, 14), bark));
-        const canopy = new THREE.Mesh(new THREE.SphereGeometry(4.6, 18, 14), new THREE.MeshStandardMaterial({ color: 0x065f46, transparent: true, opacity: 0.42 }));
-        canopy.scale.set(1.3, 0.65, 1.3); canopy.position.y = 4.2; bnScene.add(canopy);
-        const leaves = [];
-        allMembers.forEach((m, idx) => {
-          const phi = Math.acos(1 - 2 * ((idx + 0.5) / allMembers.length)), theta = Math.PI * (1 + Math.sqrt(5)) * idx, r = 4.6 + m.generation * 0.35;
-          const x = r * Math.sin(phi) * Math.cos(theta) * 1.15, y = 3.2 + Math.abs(r * Math.cos(phi)) * 0.72, z = r * Math.sin(phi) * Math.sin(theta) * 1.15;
-          const leaf = new THREE.Mesh(new THREE.OctahedronGeometry(0.5, 0), new THREE.MeshStandardMaterial({ color: 0xfbbf24, emissive: 0xd97706, emissiveIntensity: 0.75 }));
-          leaf.position.set(x, y, z); leaf.userData = { member_code: m.member_code }; bnScene.add(leaf); leaves.push(leaf);
-        });
-        let particles = null;
-        window.triggerBanyanBurst = (origin = new THREE.Vector3(0, 4, 0)) => {
-          if (particles) bnScene.remove(particles);
-          const pGeo = new THREE.BufferGeometry(), pts = [], vels = [];
-          for (let i = 0; i < 110; i++) { pts.push(origin.x, origin.y, origin.z); vels.push((Math.random() - 0.5) * 0.25, Math.random() * 0.25, (Math.random() - 0.5) * 0.25); }
-          pGeo.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
-          particles = new THREE.Points(pGeo, new THREE.PointsMaterial({ color: 0xfde047, size: 0.28, transparent: true, opacity: 1 }));
-          particles.userData = { vels, life: 55 }; bnScene.add(particles);
-        };
-        const bRay = new THREE.Raycaster(), bPtr = new THREE.Vector2();
-        bnRen.domElement.addEventListener('pointerdown', (ev) => {
-          const rect = bnRen.domElement.getBoundingClientRect();
-          bPtr.x = ((ev.clientX - rect.left) / rect.width) * 2 - 1; bPtr.y = -((ev.clientY - rect.top) / rect.height) * 2 + 1;
-          bRay.setFromCamera(bPtr, bnCam);
-          const hits = bRay.intersectObjects(leaves);
-          if (hits.length) { window.triggerBanyanBurst(hits[0].object.position); selectMemberEverywhere(hits[0].object.userData.member_code, true); }
-        });
-        window.resizeBanyan = () => { if (bnBox.clientWidth) { bnCam.aspect = bnBox.clientWidth / bnBox.clientHeight; bnCam.updateProjectionMatrix(); bnRen.setSize(bnBox.clientWidth, bnBox.clientHeight); } };
-        (function animB() {
-          requestAnimationFrame(animB);
-          leaves.forEach(l => l.rotation.y += 0.015);
-          if (particles) {
-            const p = particles.geometry.attributes.position, v = particles.userData.vels;
-            for (let i = 0; i < p.count; i++) p.setXYZ(i, p.getX(i) + v[i * 3], p.getY(i) + v[i * 3 + 1], p.getZ(i) + v[i * 3 + 2]);
-            p.needsUpdate = true; particles.material.opacity *= 0.96;
-            if (--particles.userData.life <= 0) { bnScene.remove(particles); particles = null; }
-          }
-          bnCtrl.update(); bnRen.render(bnScene, bnCam);
+        const bhBox = document.getElementById('bhat-canvas-box'), bhScene = new THREE.Scene(), bhCam = new THREE.PerspectiveCamera(42, 1.5, 0.1, 100);
+        bhCam.position.set(0, 1.45, 5.6);
+        bhCam.lookAt(0, 1.28, 0);
+        const bhRen = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+        bhRen.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        bhRen.setSize(bhBox.clientWidth || 640, bhBox.clientHeight || 420);
+        bhRen.domElement.style.position = 'relative';
+        bhRen.domElement.style.zIndex = '2';
+        bhBox.appendChild(bhRen.domElement);
+        const fbSvg = document.getElementById('bhat-fallback-svg'); if (fbSvg) fbSvg.style.display = 'none';
+        bhScene.add(new THREE.AmbientLight(0xffffff, 1.1)); const kl = new THREE.DirectionalLight(0xfef3c7, 2.0); kl.position.set(3, 6, 5); bhScene.add(kl);
+        const rg = new THREE.Group(); bhScene.add(rg);
+        const robBody = new THREE.MeshStandardMaterial({ color: 0x1e3a8a, metalness: 0.45, roughness: 0.25 }), goldM = new THREE.MeshStandardMaterial({ color: 0xf59e0b, metalness: 0.5, roughness: 0.25 });
+        const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.68, 0.92, 10, 20), robBody); torso.position.set(0, 0.65, 0); rg.add(torso);
+        const head = new THREE.Mesh(new THREE.SphereGeometry(0.66, 24, 24), new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.35, roughness: 0.3 })); head.position.y = 1.95; rg.add(head);
+        const visor = new THREE.Mesh(new THREE.BoxGeometry(0.86, 0.28, 0.35), new THREE.MeshStandardMaterial({ color: 0x0f172a })); visor.position.set(0, 1.98, 0.46); rg.add(visor);
+        const eyeL = new THREE.Mesh(new THREE.SphereGeometry(0.08, 12, 12), new THREE.MeshBasicMaterial({ color: 0x38bdf8 })); eyeL.position.set(-0.22, 1.98, 0.63);
+        const eyeR = eyeL.clone(); eyeR.position.x = 0.22; rg.add(eyeL, eyeR);
+        const tilak = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.14, 0.06), new THREE.MeshBasicMaterial({ color: 0xf59e0b })); tilak.position.set(0, 2.24, 0.61); rg.add(tilak);
+        const mouthBar = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.06, 0.1), new THREE.MeshBasicMaterial({ color: 0xfbbf24 })); mouthBar.position.set(0, 1.72, 0.6); rg.add(mouthBar);
+        const pagdi = new THREE.Mesh(new THREE.TorusGeometry(0.56, 0.21, 14, 28), goldM); pagdi.rotation.x = Math.PI / 2; pagdi.position.y = 2.46; rg.add(pagdi);
+        const auraRing = new THREE.Mesh(new THREE.RingGeometry(1.15, 1.32, 48), new THREE.MeshBasicMaterial({ color: 0x38bdf8, side: THREE.DoubleSide, transparent: true, opacity: 0.45 }));
+        auraRing.rotation.x = Math.PI / 2; auraRing.position.y = -0.25; rg.add(auraRing);
+        const armR = new THREE.Mesh(new THREE.CapsuleGeometry(0.16, 0.62, 6, 12), robBody); armR.position.set(0.88, 0.85, 0); armR.rotation.z = -0.35; rg.add(armR);
+        const armL = new THREE.Mesh(new THREE.CapsuleGeometry(0.16, 0.62, 6, 12), robBody); armL.position.set(-0.88, 0.85, 0); armL.rotation.z = 0.35; rg.add(armL);
+        const aiCore = new THREE.Mesh(new THREE.OctahedronGeometry(0.22, 0), new THREE.MeshBasicMaterial({ color: 0x38bdf8, wireframe: true }));
+        aiCore.position.set(0, 0.78, 0.72); rg.add(aiCore);
+        let bhatWaveUntil = 0, bhatTalking = false;
+        window.updateBhatHoloMember = () => {};
+        window.triggerBhatWave = (ms = 3500) => { bhatWaveUntil = performance.now() + ms; };
+        window.setBhatTalking = (flag) => { bhatTalking = flag; };
+        window.resizeBhat = () => { if (bhBox.clientWidth && bhBox.clientHeight) { bhCam.aspect = bhBox.clientWidth / bhBox.clientHeight; bhCam.updateProjectionMatrix(); bhRen.setSize(bhBox.clientWidth, bhBox.clientHeight); } };
+        (function animBh() {
+          requestAnimationFrame(animBh); const now = performance.now();
+          const energy = bhatTalking && window.getAudioEnergy ? window.getAudioEnergy() : 0;
+          rg.rotation.y = Math.sin(now * 0.0011) * 0.28; rg.position.y = Math.sin(now * 0.0022) * 0.08;
+          head.rotation.x = bhatTalking ? Math.sin(now * 0.008) * 0.06 : 0;
+          const active = bhatTalking || now < bhatWaveUntil;
+          const mouthAmp = bhatTalking ? (energy > 0.05 ? (1 + energy * 4.2) : (1 + Math.abs(Math.sin(now * 0.025)) * 2.6)) : 1;
+          mouthBar.scale.y = mouthAmp;
+          mouthBar.material.color.setHex(bhatTalking ? 0x34d399 : 0xfbbf24);
+          aiCore.rotation.y = now * 0.0025;
+          aiCore.material.color.setHex(bhatTalking ? 0x34d399 : 0x38bdf8);
+          auraRing.scale.setScalar(bhatTalking ? (1.05 + energy * 0.35 + Math.sin(now * 0.01) * 0.05) : 1.0);
+          auraRing.material.opacity = bhatTalking ? 0.85 : 0.35;
+          armR.rotation.z = active ? (-1.2 + Math.sin(now * 0.012) * 0.45) : -0.35;
+          armL.rotation.z = bhatTalking ? (0.45 + Math.sin(now * 0.009) * 0.2) : 0.35;
+          bhRen.render(bhScene, bhCam);
         })();
-
-        // Avatar
-        const avBox = document.getElementById('avatar-canvas-box');
-        const avScene = new THREE.Scene(), avCam = new THREE.PerspectiveCamera(42, 1.5, 0.1, 100);
-        avCam.position.set(0, 1.8, 6.2);
-        const avRen = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-        avRen.setSize(avBox.clientWidth || 640, avBox.clientHeight || 420);
-        avBox.appendChild(avRen.domElement);
-        avScene.add(new THREE.AmbientLight(0xffffff, 1));
-        const kl = new THREE.DirectionalLight(0xfffbeb, 1.8); kl.position.set(3, 6, 5); avScene.add(kl);
-        const cg = new THREE.Group(); avScene.add(cg);
-        const skin = new THREE.MeshStandardMaterial({ color: 0xf1c27d }), bm = new THREE.MeshStandardMaterial({ color: 0x2563eb });
-        const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.62, 0.85, 8, 16), bm); body.position.y = 0.6; cg.add(body);
-        const head = new THREE.Mesh(new THREE.SphereGeometry(0.68, 24, 24), skin); head.position.y = 1.85; cg.add(head);
-        const eyeL = new THREE.Mesh(new THREE.SphereGeometry(0.11, 12, 12), new THREE.MeshBasicMaterial({ color: 0x111827 })); eyeL.position.set(-0.24, 1.92, 0.58);
-        const eyeR = eyeL.clone(); eyeR.position.x = 0.24; cg.add(eyeL, eyeR);
-        const mouth = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.04, 8, 16, Math.PI), new THREE.MeshBasicMaterial({ color: 0x991b1b }));
-        mouth.position.set(0, 1.66, 0.61); mouth.rotation.z = Math.PI; cg.add(mouth);
-        const turban = new THREE.Mesh(new THREE.TorusGeometry(0.56, 0.2, 12, 24), new THREE.MeshStandardMaterial({ color: 0xf59e0b }));
-        turban.rotation.x = Math.PI / 2; turban.position.y = 2.38; cg.add(turban);
-        const armR = new THREE.Mesh(new THREE.CapsuleGeometry(0.16, 0.6, 6, 12), bm); armR.position.set(0.82, 0.85, 0); armR.rotation.z = -0.35; cg.add(armR);
-        const armL = new THREE.Mesh(new THREE.CapsuleGeometry(0.16, 0.6, 6, 12), bm); armL.position.set(-0.82, 0.85, 0); armL.rotation.z = 0.35; cg.add(armL);
-        let waveUntil = 0;
-        window.triggerAvatarWave = (ms = 4000) => { waveUntil = Date.now() + ms; };
-        window.updateAvatarAppearance = (m) => { bm.color.setHex(GEN_COLORS[m.generation % GEN_COLORS.length]); turban.visible = m.generation <= 2; };
-        avRen.domElement.addEventListener('pointerdown', () => avatarWaveAndSpeak());
-        window.resizeAvatar = () => { if (avBox.clientWidth) { avCam.aspect = avBox.clientWidth / avBox.clientHeight; avCam.updateProjectionMatrix(); avRen.setSize(avBox.clientWidth, avBox.clientHeight); } };
-        (function animA() {
-          requestAnimationFrame(animA);
-          const now = Date.now(), wv = now < waveUntil;
-          cg.position.y = Math.sin(now * 0.003) * 0.07;
-          cg.rotation.y = Math.sin(now * 0.0015) * 0.22;
-          if (wv) { armR.position.y = 1.35; armR.rotation.z = -2.3 + Math.sin(now * 0.018) * 0.55; mouth.scale.y = 1 + Math.abs(Math.sin(now * 0.025)) * 1.4; }
-          else { armR.position.y = 0.85; armR.rotation.z = -0.35; mouth.scale.y = 1; }
-          avRen.render(avScene, avCam);
-        })();
-
-        // WebAR
-        const arW = document.getElementById('ar-canvas-wrap');
-        const arScene = new THREE.Scene(), arCam = new THREE.PerspectiveCamera(48, 1.5, 0.1, 100); arCam.position.set(0, 2.5, 11);
-        const arRen = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
-        arRen.setSize(arW.clientWidth || 640, arW.clientHeight || 420); arW.appendChild(arRen.domElement);
-        const arCtrl = new OrbitControls(arCam, arRen.domElement); arCtrl.enableDamping = true;
-        const hg = new THREE.Group(); arScene.add(hg);
-        const hRing = new THREE.Mesh(new THREE.TorusGeometry(3.2, 0.05, 8, 64), new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.7 }));
-        hRing.rotation.x = Math.PI / 2; hRing.position.y = -2.2; hg.add(hRing);
-        allMembers.forEach((m, idx) => {
-          const g = m.generation, ang = (idx / allMembers.length) * Math.PI * 2, rad = g === 0 ? 0 : 1 + g * 0.72;
-          const orb = new THREE.Mesh(new THREE.SphereGeometry(g === 0 ? 0.34 : 0.22, 14, 14), new THREE.MeshBasicMaterial({ color: g === 0 ? 0xfbbf24 : 0x38bdf8 }));
-          orb.position.set(Math.cos(ang) * rad, 2.2 - g * 0.85, Math.sin(ang) * rad); hg.add(orb);
-        });
-        window.setHologramScale = (v) => hg.scale.setScalar(Number(v));
-        window.setHologramY = (v) => { hg.position.y = Number(v); };
-        window.renderWebARSnapshot = () => arRen.render(arScene, arCam);
-        window.resizeWebAR = () => { if (arW.clientWidth) { arCam.aspect = arW.clientWidth / arW.clientHeight; arCam.updateProjectionMatrix(); arRen.setSize(arW.clientWidth, arW.clientHeight); } };
-        (function animAR() { requestAnimationFrame(animAR); hg.rotation.y += 0.008; arCtrl.update(); arRen.render(arScene, arCam); })();
+        scenesBooted = true;
+        if (window.resizeBhat) window.resizeBhat();
+        if (window.resizeGalaxy) window.resizeGalaxy();
       }
-
-      scenesBooted = true;
     };
 
-    window.addEventListener('three-ready', () => { if (allMembers.length) window.initThreeScenes(true); });
-    window.addEventListener('resize', () => {
-      if (window.resizeGalaxy) window.resizeGalaxy();
-      if (window.resizeBanyan) window.resizeBanyan();
-      if (window.resizeAvatar) window.resizeAvatar();
-      if (window.resizeWebAR) window.resizeWebAR();
-    });
-
+    window.addEventListener('three-ready', () => window.initThreeScenes(true));
+    window.addEventListener('resize', () => { if (window.resizeGalaxy) window.resizeGalaxy(); if (window.resizeBhat) window.resizeBhat(); });
     loadAll();
   </script>
 </body>

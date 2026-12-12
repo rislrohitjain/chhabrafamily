@@ -17,8 +17,8 @@ from dnd_tree_component import render_dnd_tree
 load_dotenv()
 
 st.set_page_config(
-    page_title="Chhabra Family Tree & Lineage Portal",
-    page_icon=":material/account_tree:",
+    page_title="छाबड़ा परिवार वंशावली पोर्टल",
+    page_icon="🌳",
     layout="wide",
 )
 
@@ -37,7 +37,7 @@ _settings = db.get_settings() if st.session_state.get("schema_initialized") else
     "admin_mobile": "8946919241",
     "ollama_base_url": "http://localhost:11434",
     "ollama_model": "llama3.1:latest",
-    "default_language": "en",
+    "default_language": "hi",
     "voice_gender": "female",
     "voice_rate": "+0%",
     "github_repo": "",
@@ -68,37 +68,37 @@ TEXT = {
         "tab_admin": "Superadmin Tree Setup & Manager",
         "tab_member": "Member Mobile Login & Profile Editor",
         "tab_dir": "Family Tree & Directory",
-        "seed_btn": "Seed 22 Chhabra Family Members (CHB-01 to CHB-22)",
+        "seed_btn": "Seed 71 Chhabra Family Members (CHB-01 to CHB-71)",
         "overwrite_lbl": "Overwrite tree-structure columns on re-seed (preserves custom mobiles & profiles)",
         "dnd_title": "Interactive Drag & Drop Family Tree",
         "dnd_desc": "Drag any member card onto another member card to change their parent and recalculate lineage in PostgreSQL.",
         "add_edit_title": "Add, Edit or Delete Family Member (with Wife & In-Laws)",
-        "settings_title": "Backend Admin Settings (Ollama, Indian Voice, GitHub & Vercel)",
+        "settings_title": "Backend Admin Settings (Ollama, Indian Voice, Engineer Supervision & Deploy)",
         "login_title": "Mobile Number OTP Login",
         "profile_title": "My Lineage & Self-Service Profile Editor",
         "dir_title": "Filterable Family Directory",
         "hier_title": "Indented Parent-Child Hierarchy",
         "cte_title": "PostgreSQL Recursive CTE (WITH RECURSIVE) View",
-        "ai_title": "Bilingual Family AI Assistant (English / Hindi) & Indian Voice",
+        "ai_title": "BhatJi (भाटजी) Bilingual AI & Natural Indian Voice",
     },
     "hi": {
         "title": "छाबड़ा परिवार वंश वृक्ष एवं सदस्य पोर्टल",
-        "subtitle": "खण्डेला (सीकर, राजस्थान) • PostgreSQL + FastAPI (:7006) + Ollama AI + भारतीय आवाज़",
+        "subtitle": "खण्डेला (सीकर, राजस्थान) • PostgreSQL + FastAPI (:7006) + भाटजी AI + भारतीय आवाज़",
         "tab_admin": "सुपरएडमिन ट्री सेटअप व प्रबंधन",
         "tab_member": "सदस्य मोबाइल लॉगिन व प्रोफ़ाइल संपादक",
         "tab_dir": "परिवार वृक्ष एवं निर्देशिका",
-        "seed_btn": "सभी 22 छाबड़ा परिवार सदस्य सीड करें (CHB-01 से CHB-22)",
+        "seed_btn": "सभी 71 छाबड़ा परिवार सदस्य सीड करें (CHB-01 से CHB-71)",
         "overwrite_lbl": "री-सीड पर ट्री संरचना अपडेट करें (कस्टम मोबाइल व प्रोफ़ाइल सुरक्षित रहेंगे)",
         "dnd_title": "इंटरैक्टिव ड्रैग एंड ड्रॉप परिवार वृक्ष",
         "dnd_desc": "किसी भी सदस्य कार्ड को खींचकर दूसरे सदस्य पर छोड़ें — डेटाबेस में माता-पिता व पीढ़ी स्वतः अपडेट होगी।",
         "add_edit_title": "सदस्य जोड़ें, संपादित करें या हटाएं (पत्नी व ससुराल विवरण सहित)",
-        "settings_title": "बैकएंड एडमिन सेटिंग्स (Ollama, भारतीय आवाज़, GitHub व Vercel)",
+        "settings_title": "बैकएंड एडमिन सेटिंग्स (Ollama, भारतीय आवाज़, Engineer Supervision)",
         "login_title": "मोबाइल नंबर OTP लॉगिन",
         "profile_title": "मेरा वंश क्रम व स्वयं-सेवा प्रोफ़ाइल संपादक",
         "dir_title": "फ़िल्टर करने योग्य परिवार निर्देशिका",
         "hier_title": "इंडेंटेड माता-पिता-संतान वंश क्रम",
         "cte_title": "PostgreSQL रिकर्सिव CTE (WITH RECURSIVE) दृश्य",
-        "ai_title": "द्विभाषी परिवार AI सहायक (हिंदी / अंग्रेज़ी) व भारतीय आवाज़",
+        "ai_title": "भाटजी (BhatJi) AI वंशावलीकार व प्राकृतिक भारतीय आवाज़",
     },
 }
 
@@ -119,7 +119,7 @@ def run_async_tts(text: str, lang: str, voice_gender: str, rate: str = "+0%") ->
 
 def t(key: str) -> str:
     lang = st.session_state["lang"]
-    if lang == "hi":
+    if lang in ("hi", "raj", "mwr"):
         return TEXT["hi"][key]
     return TEXT["en"][key]
 
@@ -132,9 +132,9 @@ with st.sidebar:
     st.markdown("### :material/translate: Language / भाषा")
     selected_lang = st.segmented_control(
         "Interface & AI Language",
-        options=["en", "hi", "hinglish"],
-        format_func=lambda x: "English" if x == "en" else ("हिंदी" if x == "hi" else "Hinglish"),
-        default=st.session_state["lang"] if st.session_state["lang"] in ("en", "hi", "hinglish") else "hinglish",
+        options=["hi", "raj", "mwr", "hinglish", "en"],
+        format_func=lambda x: {"hi": "हिंदी", "raj": "राजस्थानी", "mwr": "मारवाड़ी", "hinglish": "Hinglish", "en": "English"}.get(x, x),
+        default=st.session_state["lang"] if st.session_state["lang"] in ("hi", "raj", "mwr", "hinglish", "en") else "hi",
         key="sidebar_lang_ctrl",
     )
     if selected_lang and selected_lang != st.session_state["lang"]:
@@ -185,8 +185,11 @@ with st.sidebar:
 # Page Header & KPI Strip
 # ---------------------------------------------------------------------------
 
+if str(_settings.get("under_engineer_supervision", "false")).lower() == "true":
+    st.warning(_settings.get("engineer_supervision_text", "🛠️ Site Under Supervision of Engineers"))
+
 st.title(f":material/account_tree: {t('title')}")
-st.caption(t("subtitle"))
+st.caption("🙏 जय जिनेन्द्र • महावीर भगवान की जय हो • 🛕 ओरल माता (ओरिल देवी) कुलदेवी • खण्डेला (सीकर, राजस्थान)")
 
 if st.session_state.get("db_error"):
     st.error(
@@ -349,6 +352,39 @@ with tab_admin:
                         break
 
             with st.form("admin_member_form"):
+                from datetime import date as _date
+
+                rel_opts = ["Son", "Daughter", "Spouse", "Father", "Mother", "Brother", "Sister", "Grandson", "Granddaughter", "Elder Son (Branch Head 1)", "Younger Son (Branch Head 2)", "मूल पुरुष (Patriarch)", "Relative"]
+                cur_rel = (editing_member or {}).get("relationship") or "Son"
+                if cur_rel not in rel_opts:
+                    rel_opts.append(cur_rel)
+
+                branch_opts = ["(Inherit from Parent)", "Patriarch Line", "Gopi Lal Ji Branch", "Ghessa Lal Ji Branch"]
+                cur_br = (editing_member or {}).get("primary_branch") or "(Inherit from Parent)"
+                if cur_br not in branch_opts:
+                    branch_opts.append(cur_br)
+
+                city_opts = ["", "Harsoli (Rajasthan)", "Kishangarh", "Jaipur", "Bhilwara", "Baran", "Silvassa (Silwasa)", "Pali", "Sahledipura", "Pachewar", "Khandela (Sikar, Rajasthan)", "Sikar", "Ajmer", "Kota", "Delhi / NCR", "Mumbai", "Ahmedabad", "Surat", "Other"]
+                cur_city = (editing_member or {}).get("current_city") or ""
+                if cur_city not in city_opts:
+                    city_opts.append(cur_city)
+
+                occ_opts = ["", "Business / व्यापार", "Service / Job", "Engineer", "Doctor", "CA / Finance", "Homemaker / गृहिणी", "Student / विद्यार्थी", "Retired", "Other"]
+                cur_occ = (editing_member or {}).get("occupation") or ""
+                if cur_occ not in occ_opts:
+                    occ_opts.append(cur_occ)
+
+                origin_opts = ["हरसोली (राजस्थान)", "खण्डेला (सीकर, राजस्थान)", "किशनगढ़ (राजस्थान)", "जयपुर (राजस्थान)", "Other"]
+                cur_origin = (editing_member or {}).get("ancestral_origin") or "हरसोली (राजस्थान)"
+                if cur_origin not in origin_opts:
+                    origin_opts.append(cur_origin)
+
+                cur_dob_str = (editing_member or {}).get("date_of_birth") or "1995-01-01"
+                try:
+                    cur_dob_val = _date.fromisoformat(cur_dob_str[:10])
+                except Exception:
+                    cur_dob_val = _date(1995, 1, 1)
+
                 r1c1, r1c2, r1c3, r1c4 = st.columns(4)
                 f_code = r1c1.text_input(
                     "Member Code",
@@ -356,16 +392,16 @@ with tab_admin:
                     disabled=editing_member is not None,
                 )
                 f_name = r1c2.text_input(
-                    "Member Name *",
+                    "Member Name (English) *",
                     value=(editing_member or {}).get("member_name") or "",
                 )
-                f_mobile = r1c3.text_input(
+                f_name_hi = r1c3.text_input(
+                    "Member Name (हिंदी)",
+                    value=(editing_member or {}).get("member_name_hi") or "",
+                )
+                f_mobile = r1c4.text_input(
                     "Mobile Number",
                     value=(editing_member or {}).get("mobile_number") or "",
-                )
-                f_rel = r1c4.text_input(
-                    "Relationship",
-                    value=(editing_member or {}).get("relationship") or "Son",
                 )
 
                 r2c1, r2c2, r2c3, r2c4 = st.columns(4)
@@ -375,14 +411,8 @@ with tab_admin:
                     options=["Male", "Female", "Other"],
                     index=["Male", "Female", "Other"].index((editing_member or {}).get("gender") or "Male"),
                 )
-                f_branch = r2c3.text_input(
-                    "Primary Branch (blank = inherit)",
-                    value=(editing_member or {}).get("primary_branch") or "",
-                )
-                f_sub = r2c4.text_input(
-                    "Sub Branch (blank = inherit)",
-                    value=(editing_member or {}).get("sub_branch") or "",
-                )
+                f_rel = r2c3.selectbox("Relationship", options=rel_opts, index=rel_opts.index(cur_rel))
+                f_branch = r2c4.selectbox("Primary Branch", options=branch_opts, index=branch_opts.index(cur_br))
 
                 st.markdown("**Family, Wife & In-Laws Details (पत्नी व ससुराल विवरण)**")
                 r3c1, r3c2, r3c3, r3c4 = st.columns(4)
@@ -404,27 +434,20 @@ with tab_admin:
                 )
 
                 r4c1, r4c2, r4c3, r4c4 = st.columns(4)
-                f_sp_origin = r4c1.text_input(
-                    "Wife's Parental City (मायका)",
-                    value=(editing_member or {}).get("spouse_origin") or "",
-                )
-                f_marriage = r4c2.text_input(
-                    "Marriage Date",
-                    value=(editing_member or {}).get("marriage_date") or "",
-                )
-                f_city = r4c3.text_input(
-                    "Current City",
-                    value=(editing_member or {}).get("current_city") or "",
-                )
-                f_occ = r4c4.text_input(
-                    "Occupation",
-                    value=(editing_member or {}).get("occupation") or "",
+                f_dob = r4c1.date_input("Date of Birth", value=cur_dob_val, min_value=_date(1900, 1, 1), max_value=_date(2030, 12, 31))
+                f_city = r4c2.selectbox("Current City", options=city_opts, index=city_opts.index(cur_city))
+                f_occ = r4c3.selectbox("Occupation", options=occ_opts, index=occ_opts.index(cur_occ))
+                f_approval = r4c4.selectbox(
+                    "Approval Status",
+                    options=["approved", "pending", "rejected"],
+                    index=["approved", "pending", "rejected"].index((editing_member or {}).get("approval_status") or "approved"),
                 )
 
-                f_origin = st.text_input(
-                    "Ancestral Origin",
-                    value=(editing_member or {}).get("ancestral_origin") or "खण्डेला (सीकर, राजस्थान)",
-                )
+                r5c1, r5c2, r5c3 = st.columns(3)
+                f_sp_origin = r5c1.selectbox("Wife's Parental City (मायका)", options=city_opts, index=city_opts.index((editing_member or {}).get("spouse_origin") or "") if (editing_member or {}).get("spouse_origin") in city_opts else 0)
+                f_marriage = r5c2.text_input("Marriage Date (YYYY-MM-DD)", value=(editing_member or {}).get("marriage_date") or "")
+                f_origin = r5c3.selectbox("Ancestral Origin", options=origin_opts, index=origin_opts.index(cur_origin))
+
                 f_bio = st.text_area(
                     "Bio / Family Notes",
                     value=(editing_member or {}).get("bio_notes") or "",
@@ -455,21 +478,23 @@ with tab_admin:
                                 {
                                     "member_code": f_code.strip().upper(),
                                     "member_name": f_name.strip(),
+                                    "member_name_hi": f_name_hi.strip(),
                                     "mobile_number": f_mobile.strip() or None,
-                                    "relationship": f_rel.strip(),
+                                    "relationship": f_rel,
                                     "parent_code": p_code,
                                     "gender": f_gender,
-                                    "primary_branch": f_branch.strip(),
-                                    "sub_branch": f_sub.strip(),
+                                    "primary_branch": "" if f_branch.startswith("(") else f_branch,
                                     "mother_name": f_mother.strip(),
                                     "spouse_name": f_spouse.strip(),
                                     "spouse_father_name": f_sp_father.strip(),
                                     "spouse_mother_name": f_sp_mother.strip(),
-                                    "spouse_origin": f_sp_origin.strip(),
+                                    "spouse_origin": f_sp_origin,
                                     "marriage_date": f_marriage.strip(),
-                                    "current_city": f_city.strip(),
-                                    "occupation": f_occ.strip(),
-                                    "ancestral_origin": f_origin.strip(),
+                                    "date_of_birth": f_dob.isoformat(),
+                                    "current_city": f_city,
+                                    "occupation": f_occ,
+                                    "approval_status": f_approval,
+                                    "ancestral_origin": f_origin,
                                     "bio_notes": f_bio.strip(),
                                 }
                             )
@@ -510,10 +535,10 @@ with tab_admin:
                     index=available_models.index(cur_model),
                 )
                 s_def_lang = sc5.selectbox(
-                    "Default Language (English / Hindi / Hinglish)",
-                    options=["en", "hi", "hinglish"],
-                    format_func=lambda x: "English (en)" if x == "en" else ("Hindi / हिंदी (hi)" if x == "hi" else "Hinglish"),
-                    index=["en", "hi", "hinglish"].index(settings.get("default_language", "en") if settings.get("default_language", "en") in ("en", "hi", "hinglish") else "en"),
+                    "Default Language",
+                    options=["hi", "raj", "mwr", "hinglish", "en"],
+                    format_func=lambda x: {"hi": "हिंदी (hi)", "raj": "राजस्थानी (raj)", "mwr": "मारवाड़ी (mwr)", "hinglish": "Hinglish", "en": "English (en)"}.get(x, x),
+                    index=["hi", "raj", "mwr", "hinglish", "en"].index(settings.get("default_language", "hi") if settings.get("default_language", "hi") in ("hi", "raj", "mwr", "hinglish", "en") else "hi"),
                 )
                 s_voice_gender = sc6.selectbox(
                     "Default Indian Voice Gender",
@@ -527,6 +552,17 @@ with tab_admin:
                 s_github_repo = sc8.text_input("GitHub Repository URL", value=settings.get("github_repo", ""))
                 s_vercel_proj = sc9.text_input("Vercel Project Name", value=settings.get("vercel_project", ""))
 
+                se1, se2 = st.columns([1, 2])
+                s_eng_sup = se1.selectbox(
+                    "Site Under Supervision of Engineers",
+                    options=["false", "true"],
+                    index=1 if str(settings.get("under_engineer_supervision", "false")).lower() == "true" else 0,
+                )
+                s_eng_txt = se2.text_input(
+                    "Engineer Supervision Banner Text",
+                    value=settings.get("engineer_supervision_text", "🛠️ Site Under Supervision of Engineers"),
+                )
+
                 if st.form_submit_button("Save Backend Admin Settings", type="primary", icon=":material/save:"):
                     updated_cfg = db.update_settings(
                         {
@@ -539,6 +575,8 @@ with tab_admin:
                             "voice_rate": s_voice_rate,
                             "github_repo": s_github_repo,
                             "vercel_project": s_vercel_proj,
+                            "under_engineer_supervision": s_eng_sup,
+                            "engineer_supervision_text": s_eng_txt,
                         }
                     )
                     st.session_state["lang"] = updated_cfg["default_language"]
@@ -705,15 +743,14 @@ with tab_directory:
                 [
                     "member_code",
                     "member_name",
+                    "member_name_hi",
                     "generation",
                     "generation_title",
                     "father_name",
                     "relationship",
                     "spouse_name",
-                    "spouse_father_name",
-                    "spouse_mother_name",
                     "primary_branch",
-                    "sub_branch",
+                    "date_of_birth",
                     "mobile_number",
                     "current_city",
                 ]
@@ -795,7 +832,7 @@ with tab_directory:
         user_q = st.chat_input(placeholder=prompt_placeholder, key="family_ai_chat_input")
         if user_q:
             st.session_state["chat_history"].append({"role": "user", "content": user_q})
-            ai_res = services.ask_ollama_family_assistant(
+            ai_res = services.ask_bhat_assistant(
                 question=user_q,
                 language=st.session_state["lang"],
             )

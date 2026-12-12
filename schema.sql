@@ -29,6 +29,15 @@ CREATE TABLE IF NOT EXISTS family_members (
     spouse_mother_name VARCHAR(150) DEFAULT '',
     spouse_origin VARCHAR(200) DEFAULT '',
     marriage_date VARCHAR(30) DEFAULT '',
+    member_name_hi VARCHAR(150) DEFAULT '',
+    father_name_hi VARCHAR(150) DEFAULT '',
+    spouse_name_hi VARCHAR(150) DEFAULT '',
+    lineage_path_hi TEXT DEFAULT '',
+    approval_status VARCHAR(30) NOT NULL DEFAULT 'approved',
+    profile_pic_url TEXT DEFAULT '',
+    latitude DOUBLE PRECISION,
+    longitude DOUBLE PRECISION,
+    map_place_name VARCHAR(200) DEFAULT '',
     display_order INTEGER NOT NULL DEFAULT 0,
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
@@ -42,10 +51,20 @@ ALTER TABLE family_members ADD COLUMN IF NOT EXISTS spouse_father_name VARCHAR(1
 ALTER TABLE family_members ADD COLUMN IF NOT EXISTS spouse_mother_name VARCHAR(150) DEFAULT '';
 ALTER TABLE family_members ADD COLUMN IF NOT EXISTS spouse_origin VARCHAR(200) DEFAULT '';
 ALTER TABLE family_members ADD COLUMN IF NOT EXISTS marriage_date VARCHAR(30) DEFAULT '';
+ALTER TABLE family_members ADD COLUMN IF NOT EXISTS member_name_hi VARCHAR(150) DEFAULT '';
+ALTER TABLE family_members ADD COLUMN IF NOT EXISTS father_name_hi VARCHAR(150) DEFAULT '';
+ALTER TABLE family_members ADD COLUMN IF NOT EXISTS spouse_name_hi VARCHAR(150) DEFAULT '';
+ALTER TABLE family_members ADD COLUMN IF NOT EXISTS lineage_path_hi TEXT DEFAULT '';
+ALTER TABLE family_members ADD COLUMN IF NOT EXISTS approval_status VARCHAR(30) NOT NULL DEFAULT 'approved';
+ALTER TABLE family_members ADD COLUMN IF NOT EXISTS profile_pic_url TEXT DEFAULT '';
+ALTER TABLE family_members ADD COLUMN IF NOT EXISTS latitude DOUBLE PRECISION;
+ALTER TABLE family_members ADD COLUMN IF NOT EXISTS longitude DOUBLE PRECISION;
+ALTER TABLE family_members ADD COLUMN IF NOT EXISTS map_place_name VARCHAR(200) DEFAULT '';
 ALTER TABLE family_members ADD COLUMN IF NOT EXISTS display_order INTEGER NOT NULL DEFAULT 0;
 
 CREATE INDEX IF NOT EXISTS idx_family_members_parent_code ON family_members(parent_code);
 CREATE INDEX IF NOT EXISTS idx_family_members_generation ON family_members(generation);
+CREATE INDEX IF NOT EXISTS idx_family_members_approval_status ON family_members(approval_status);
 
 CREATE TABLE IF NOT EXISTS otp_sessions (
     id SERIAL PRIMARY KEY,

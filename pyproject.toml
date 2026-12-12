@@ -16,6 +16,7 @@ dependencies = [
     "gTTS>=2.5.4",
     "pandas>=2.2.0",
     "requests>=2.32.0",
+    "openpyxl>=3.1.0",
 ]
 
 [tool.uv]
