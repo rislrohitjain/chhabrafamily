@@ -278,9 +278,15 @@ def _detect_mentioned_members(text: str, members: list[dict[str, Any]]) -> list[
     """Find all family members mentioned in a query or answer (English, Hinglish, or Hindi), ordered by appearance."""
     import re
 
+    def _hi_pos(phrase: str, txt: str) -> int:
+        if not phrase:
+            return -1
+        m_hit = re.search(rf"(?<![\w\u0900-\u097f]){re.escape(phrase)}(?![\w\u0900-\u097f])", txt)
+        return m_hit.start() if m_hit else -1
+
     raw_q = (text or "").lower()
     norm_q = _normalize_fuzzy(raw_q)
-    hits: list[tuple[int, int, dict[str, Any]]] = []
+    hits: list[tuple[int, int, int, dict[str, Any]]] = []
     seen: set[str] = set()
 
     for m in members:
@@ -299,58 +305,66 @@ def _detect_mentioned_members(text: str, members: list[dict[str, Any]]) -> list[
         sp_norm = _normalize_fuzzy(sp_en)
 
         pos = -1
+        span_len = 0
         specificity = 0
         via_spouse = False
         if re.search(rf"\b{re.escape(code)}\b", raw_q):
-            pos = raw_q.find(code)
-            specificity = 100
+            pos, span_len, specificity = raw_q.find(code), len(code), 100
         elif base_en and len(base_en) >= 3 and re.search(rf"\b{re.escape(base_en)}\b", raw_q):
-            pos = raw_q.find(base_en)
-            specificity = 90 + len(base_en)
+            pos, span_len, specificity = raw_q.find(base_en), len(base_en), 90 + len(base_en)
         elif short_en and len(short_en) >= 3 and re.search(rf"\b{re.escape(short_en)}\b", raw_q):
-            pos = raw_q.find(short_en)
-            specificity = 80 + len(short_en)
-        elif base_hi and len(base_hi) >= 2 and base_hi in raw_q:
-            pos = raw_q.find(base_hi)
-            specificity = 85 + len(base_hi)
-        elif short_hi and len(short_hi) >= 2 and short_hi in raw_q:
-            pos = raw_q.find(short_hi)
-            specificity = 75 + len(short_hi)
+            pos, span_len, specificity = raw_q.find(short_en), len(short_en), 80 + len(short_en)
+        elif base_hi and len(base_hi) >= 2 and (p_ := _hi_pos(base_hi, raw_q)) != -1:
+            pos, span_len, specificity = p_, len(base_hi), 85 + len(base_hi)
+        elif short_hi and len(short_hi) >= 2 and (p_ := _hi_pos(short_hi, raw_q)) != -1:
+            pos, span_len, specificity = p_, len(short_hi), 75 + len(short_hi)
         elif norm_short and len(norm_short) >= 3 and re.search(rf"\b{re.escape(norm_short)}\b", norm_q):
-            pos = norm_q.find(norm_short)
-            specificity = 70 + len(norm_short)
+            pos, span_len, specificity = norm_q.find(norm_short), len(norm_short), 70 + len(norm_short)
         elif first_en and len(first_en) >= 4 and re.search(rf"\b{re.escape(first_en)}\b", raw_q):
-            pos = raw_q.find(first_en)
-            specificity = 40 + len(first_en)
+            pos, span_len, specificity = raw_q.find(first_en), len(first_en), 40 + len(first_en)
         elif sp_en and len(sp_en) >= 3 and re.search(rf"\b{re.escape(sp_en)}\b", raw_q):
-            pos = raw_q.find(sp_en)
-            specificity = 68 + len(sp_en)
-            via_spouse = True
-        elif sp_hi and len(sp_hi) >= 2 and sp_hi in raw_q:
-            pos = raw_q.find(sp_hi)
-            specificity = 68 + len(sp_hi)
-            via_spouse = True
+            pos, span_len, specificity, via_spouse = raw_q.find(sp_en), len(sp_en), 68 + len(sp_en), True
+        elif sp_hi and len(sp_hi) >= 2 and (p_ := _hi_pos(sp_hi, raw_q)) != -1:
+            pos, span_len, specificity, via_spouse = p_, len(sp_hi), 68 + len(sp_hi), True
         elif sp_short_en and len(sp_short_en) >= 4 and re.search(rf"\b{re.escape(sp_short_en)}\b", raw_q):
-            pos = raw_q.find(sp_short_en)
-            specificity = 55 + len(sp_short_en)
-            via_spouse = True
-        elif sp_short_hi and len(sp_short_hi) >= 3 and sp_short_hi in raw_q:
-            pos = raw_q.find(sp_short_hi)
-            specificity = 55 + len(sp_short_hi)
-            via_spouse = True
+            pos, span_len, specificity, via_spouse = raw_q.find(sp_short_en), len(sp_short_en), 55 + len(sp_short_en), True
+        elif sp_short_hi and len(sp_short_hi) >= 3 and (p_ := _hi_pos(sp_short_hi, raw_q)) != -1:
+            pos, span_len, specificity, via_spouse = p_, len(sp_short_hi), 55 + len(sp_short_hi), True
         elif sp_norm and len(sp_norm) >= 4 and re.search(rf"\b{re.escape(sp_norm)}\b", norm_q):
-            pos = norm_q.find(sp_norm)
-            specificity = 50 + len(sp_norm)
-            via_spouse = True
+            pos, span_len, specificity, via_spouse = norm_q.find(sp_norm), len(sp_norm), 50 + len(sp_norm), True
+
+        # Disambiguate homonyms & married couples (e.g. 'प्रेम चंद और मधु देवी', 'शुभम और मोनिका', 'अंकित और नेहा')
+        spouse_span: tuple[int, int] | None = None
+        if pos != -1 and not via_spouse:
+            for cand in (sp_en, sp_hi, sp_short_en, sp_short_hi):
+                if not cand or len(cand) < 2:
+                    continue
+                cp = _hi_pos(cand, raw_q) if any("\u0900" <= c <= "\u097f" for c in cand) else (raw_q.find(cand) if re.search(rf"\b{re.escape(cand)}\b", raw_q) else -1)
+                if cp != -1:
+                    specificity += 50
+                    spouse_span = (cp, cp + len(cand))
+                    break
 
         if pos != -1 and m["member_code"] not in seen:
             seen.add(m["member_code"])
-            node = dict(m, _matched_via_spouse=True) if via_spouse else m
-            hits.append((pos, -specificity, node))
+            node = dict(m, _matched_via_spouse=True) if via_spouse else dict(m)
+            if spouse_span:
+                node["_consumed_sp_span"] = spouse_span
+            hits.append((pos, -specificity, span_len, node))
 
-    # Prefer earlier appearance and higher specificity when multiple members match overlapping text
-    hits.sort(key=lambda x: (x[0], x[1]))
-    return [m for _, _, m in hits]
+    hits.sort(key=lambda x: (-1 if x[1] <= -120 else x[0], x[1]))
+    # Suppress weaker overlapping matches swallowed by a stronger primary or coupled-spouse span
+    used_spans: list[tuple[int, int]] = []
+    out_nodes: list[dict[str, Any]] = []
+    for pos, neg_sp, slen, node in hits:
+        s_end = pos + max(slen, 1)
+        if any(pos < ue and s_end > us for us, ue in used_spans):
+            continue
+        used_spans.append((pos, s_end))
+        if node.get("_consumed_sp_span"):
+            used_spans.append(node.pop("_consumed_sp_span"))
+        out_nodes.append(node)
+    return out_nodes
 
 
 def _clean_name(m: dict[str, Any], language: str) -> str:
@@ -465,17 +479,20 @@ _KIN_STEP_MAP: dict[str, str] = {
     "mama": "mama", "mamaji": "mama", "मामा": "mama", "मामाजी": "mama",
     "mausi": "mausi", "masi": "mausi", "मौसी": "mausi", "मौसीजी": "mausi",
     "beta": "son", "bete": "son", "beto": "son", "son": "son", "sons": "son", "putra": "son", "ladka": "son", "ladke": "son",
-    "बेटा": "son", "बेटे": "son", "पुत्र": "son", "लड़का": "son", "लड़के": "son",
-    "beti": "daughter", "betiyan": "daughter", "daughter": "daughter", "daughters": "daughter", "putri": "daughter", "ladki": "daughter",
-    "बेटी": "daughter", "बेटियाँ": "daughter", "पुत्री": "daughter", "लड़की": "daughter",
-    "bachche": "kids", "bache": "kids", "santaan": "kids", "santan": "kids", "children": "kids", "kids": "kids", "बच्चे": "kids", "संतान": "kids",
-    "pota": "pota", "pote": "pota", "potte": "pota", "पोता": "pota", "पोते": "pota",
-    "poti": "poti", "पोती": "poti",
-    "bhanja": "bhanja", "bhanje": "bhanja", "भांजा": "bhanja", "भांजे": "bhanja",
-    "bhanji": "bhanji", "भांजी": "bhanji",
+    "बेटा": "son", "बेटे": "son", "बेटों": "son", "पुत्र": "son", "लड़का": "son", "लड़के": "son",
+    "beti": "daughter", "betiyan": "daughter", "betiyon": "daughter", "daughter": "daughter", "daughters": "daughter", "putri": "daughter", "ladki": "daughter",
+    "बेटी": "daughter", "बेटियाँ": "daughter", "बेटियां": "daughter", "बेटियों": "daughter", "पुत्री": "daughter", "लड़की": "daughter",
+    "bachche": "kids", "bachcho": "kids", "bache": "kids", "santaan": "kids", "santan": "kids", "children": "kids", "kids": "kids", "parivar": "kids", "family": "kids",
+    "बच्चे": "kids", "बच्चों": "kids", "संतान": "kids", "संतानों": "kids", "परिवार": "kids",
+    "बहनें": "sister", "बहनों": "sister",
+    "pota": "pota", "pote": "pota", "potte": "pota", "पोता": "pota", "पोते": "pota", "पोतों": "pota",
+    "poti": "poti", "पोती": "poti", "पोतियाँ": "poti", "पोतियों": "poti",
+    "bhanja": "bhanja", "bhanje": "bhanja", "भांजा": "bhanja", "भांजे": "bhanja", "भांजों": "bhanja",
+    "bhanji": "bhanji", "भांजी": "bhanji", "भांजियाँ": "bhanji", "भांजियों": "bhanji",
     "bhatija": "bhatija", "bhatije": "bhatija", "भतीजा": "bhatija", "भतीजे": "bhatija",
     "bhatiji": "bhatiji", "भतीजी": "bhatiji",
-    "wife": "spouse", "patni": "spouse", "biwi": "spouse", "पत्नी": "spouse", "husband": "spouse", "pati": "spouse", "पति": "spouse",
+    "damad": "damad", "jamai": "damad", "दामाद": "damad", "जवाई": "damad",
+    "wife": "spouse", "patni": "spouse", "biwi": "spouse", "पत्नी": "spouse", "पत्नियों": "spouse", "husband": "spouse", "pati": "spouse", "पति": "spouse", "पतियों": "spouse", "जीवनसाथी": "spouse",
 }
 
 _KIN_STEP_RE = re.compile(
@@ -602,6 +619,10 @@ def _step_kin_once(current: list[dict[str, Any]], step: str, members: list[dict[
                     for ch in children_of.get(br["member_code"], []):
                         if ch.get("gender") == "Female":
                             _add(ch)
+        elif step == "damad":
+            for c in kids:
+                if c.get("gender") == "Female" and (c.get("spouse_name_hi") or c.get("spouse_name")):
+                    str_vals.append(c.get("spouse_name_hi") or c["spouse_name"])
         elif step == "spouse":
             sp = m.get("spouse_name_hi") or m.get("spouse_name") or ""
             if sp:
@@ -617,15 +638,21 @@ def _resolve_kinship_chain(
 ) -> tuple[str, list[str]] | None:
     """Resolve multi-hop Hindi/Hinglish possessive chains like 'arpit ke dada ke bhai ke bete'."""
     q_low = (question or "").lower()
-    raw_tokens = [m.group(1).lower() for m in _KIN_STEP_RE.finditer(q_low)]
+    matches = list(_KIN_STEP_RE.finditer(q_low))
     steps: list[str] = []
-    for t in raw_tokens:
-        mapped = _KIN_STEP_MAP.get(t)
+    for m in matches:
+        mapped = _KIN_STEP_MAP.get(m.group(1).lower())
         if mapped:
             steps.append(mapped)
-    # Require >= 2 hops and a possessive/chain connector so 1-hop questions use tailored single-intent phrasing
+    # Require >= 2 hops connected ONLY by possessive connectors (ke/ki/ka/के/की/का), never sibling lists like 'भांजी और भांजे'
     if len(steps) < 2 or not re.search(r"\b(ke|ki|ka|of|s)\b|(के|की|का)", q_low):
         return None
+    for idx in range(len(matches) - 1):
+        between = q_low[matches[idx].end():matches[idx + 1].start()]
+        if re.search(r"\b(?:aur|and|ya|or|va)\b|और|तथा|या|एवं|\bव\b", between):
+            return None
+        if not re.search(r"\b(?:ke|ki|ka|of|ra|ri|ro)\b|के|की|का|रा|री|रो", between):
+            return None
 
     cur_nodes = [target]
     str_results: list[str] = []
@@ -732,7 +759,7 @@ def _resolve_session_member(
 _TRAVERSAL_STEPS: set[str] = {
     "father", "mother", "dada", "nana", "pardada",
     "brother", "sister", "paternal_uncle", "paternal_aunt", "mama", "mausi",
-    "son", "daughter", "kids", "pota", "poti", "bhanja", "bhanji", "bhatija", "bhatiji",
+    "son", "daughter", "kids", "pota", "poti", "bhanja", "bhanji", "bhatija", "bhatiji", "damad",
 }
 
 MCP_TOOL_REGISTRY: list[dict[str, Any]] = [
@@ -790,6 +817,7 @@ def mcp_traverse_kinship(member_codes: list[str], relation_step: str, language: 
         "count": len(all_nodes),
         "member_codes": [x["member_code"] for x in all_nodes],
         "names": [_clean_name(x, language) for x in all_nodes],
+        "text_values": list(dict.fromkeys(tv for g in grouped for tv in g.get("text_values", []))),
         "grouped": grouped,
     }
 
@@ -827,8 +855,12 @@ def mcp_extract_attributes(member_codes: list[str], fields: list[str], language:
             elif fl in ("mother", "mata"):
                 item["mother"] = mother
             elif fl in ("inlaws", "sasur", "saas"):
-                sf = m.get("spouse_father_name") or ""
-                sm = m.get("spouse_mother_name") or ""
+                if m.get("_matched_via_spouse"):
+                    sf = (m.get("father_name_hi") if is_hi else m.get("father_name")) or m.get("father_name") or ""
+                    sm = mother
+                else:
+                    sf = m.get("spouse_father_name") or ""
+                    sm = m.get("spouse_mother_name") or ""
                 item["inlaws"] = f"ससुर: {sf or '-'}, सास: {sm or '-'}" if is_hi else f"Father-in-law: {sf or '-'}, Mother-in-law: {sm or '-'}"
         rows.append(item)
     return {"fields": fields, "items": rows}
@@ -908,6 +940,7 @@ def _step_label_hi(step: str) -> str:
         "bhanji": "भांजी",
         "bhatija": "भतीजे",
         "bhatiji": "भतीजी",
+        "damad": "दामाद",
     }.get(step, step)
 
 
@@ -943,31 +976,62 @@ def _run_n_level_agentic_query(
 ) -> tuple[str, list[str], list[dict[str, Any]]] | None:
     """Decompose and execute N-level compound kinship/attribute queries using MCP graph tools."""
     q_norm = _normalize_hinglish_typos(question)
-    clauses = _split_n_level_clauses(q_norm)
-    if len(clauses) < 2:
+    if any(k in q_norm for k in ("rishta", "relation", "related", "आपस", "रिश्ता", "रिश्ते", "संबंध")):
+        return None
+    if re.search(r"\b(bhanja|bhanji|bhanje|bhatija|bhatiji)\b|भांजा|भांजे|भांजी|भतीजा|भतीजी", q_norm) and not re.search(r"\b(mobile|phone|wife|husband|naam|unke|unki|their)\b|मोबाइल|नंबर|पत्नी|पति|उनके|उनकी", q_norm):
         return None
 
+    clauses = _split_n_level_clauses(q_norm)
     mentioned = _resolve_session_member(
         question, members, last_member_code=last_member_code, history=history, user_id=user_id
     )
     if not mentioned:
         return None
 
+    child_intro_drop_son = False
+    if len(mentioned) >= 2 and mentioned[1].get("parent_code") == mentioned[0]["member_code"] and re.search(r"\b(beta|beti|putra|putri|son|daughter)\b|बेटा|बेटी|पुत्र|पुत्री", q_norm):
+        mentioned = [mentioned[1]]
+        child_intro_drop_son = True
+
+    if len(clauses) < 2 and not child_intro_drop_son:
+        return None
+
     is_hi = language in ("hi", "raj", "mwr")
     root = mentioned[0]
+    multi_subjects = len(mentioned) >= 2 and not re.search(r"\b(unke|unka|unki|their)\b|उनके|उनका|उनकी", clauses[0])
+    if multi_subjects and len(mentioned) == 2 and mentioned[0].get("member_name", "").split()[0] == mentioned[1].get("member_name", "").split()[0]:
+        multi_subjects = False
+        mentioned = [mentioned[0]]
+
     by_code = {m["member_code"]: m for m in members}
-    cursor: list[dict[str, Any]] = [root]
-    highlight_codes: list[str] = [root["member_code"]]
-    trace: list[dict[str, Any]] = [{"tool": "resolve_person", "args": {"query": question[:60]}, "codes": [root["member_code"]]}]
+    cursor: list[dict[str, Any]] = list(mentioned) if multi_subjects else [root]
+    highlight_codes: list[str] = [x["member_code"] for x in cursor[:6]]
+    trace: list[dict[str, Any]] = [{"tool": "resolve_person", "args": {"query": question[:60]}, "codes": list(highlight_codes)}]
     parts: list[str] = []
     last_listed_names = False
     made_tool_progress = False
 
     for c_idx, clause in enumerate(clauses):
-        # 1) Extract traversal steps in clause (ignore 'spouse' here because spouse is an attribute)
-        raw_steps = [_KIN_STEP_MAP[m.group(1).lower()] for m in _KIN_STEP_RE.finditer(clause) if m.group(1).lower() in _KIN_STEP_MAP]
+        # 1) Extract traversal steps in clause (skip intro descriptors placed BEFORE target name in Devanagari/Hindi like 'रा मोटा बेटा मिथुन जी री पत्नी')
+        root_hi_s = (root.get("member_name_hi") or "").lower().split("(")[0].replace(" जी", "").strip()
+        root_en_s = (root.get("member_name") or "").lower().split("(")[0].strip()
+        root_in_clause_pos = -1
+        for nm_cand in (root_hi_s, root_en_s, root_en_s.split()[0] if root_en_s else ""):
+            if nm_cand and len(nm_cand) >= 3 and nm_cand in clause:
+                root_in_clause_pos = clause.find(nm_cand)
+                break
+        raw_steps = []
+        for km in _KIN_STEP_RE.finditer(clause):
+            k_word = km.group(1).lower()
+            if k_word not in _KIN_STEP_MAP:
+                continue
+            if root_in_clause_pos != -1 and km.end() <= root_in_clause_pos and not re.search(r"\bof\b", clause):
+                continue
+            raw_steps.append(_KIN_STEP_MAP[k_word])
+        if child_intro_drop_son:
+            raw_steps = [s for s in raw_steps if s not in ("son", "daughter")]
         trav_steps = [s for s in raw_steps if s in _TRAVERSAL_STEPS]
-        # Combine 'son' + 'daughter' in same clause into 'kids'
+        # Combine 'son' + 'daughter' in same clause into 'kids' unless explicitly asking both separately via 'damad'
         if "son" in trav_steps and "daughter" in trav_steps:
             trav_steps = ["kids"] + [s for s in trav_steps if s not in ("son", "daughter")]
         # Collapse duplicate consecutive steps
@@ -976,9 +1040,9 @@ def _run_n_level_agentic_query(
             if not dedup_steps or dedup_steps[-1] != s:
                 dedup_steps.append(s)
 
-        # 2) Detect attribute requests in clause (supports Hindi singular + plural forms like पत्नियों)
+        # 2) Detect attribute requests in clause (supports Hindi singular + plural forms like पत्नियों/पतियों)
         attr_fields: list[str] = []
-        if re.search(r"\b(?:wife|wives|patni|patniyon|patniya|biwi|husband|husbands|pati|spouse)\b|पत्नी|पत्नि|पति|जीवनसाथी", clause):
+        if re.search(r"\b(?:wife|wives|patni|patniyon|patniya|biwi|husband|husbands|pati|spouse)\b|पत्नी|पत्नियों|पत्नि|पति|पतियों|जीवनसाथी", clause):
             attr_fields.append("spouse")
         if re.search(r"\b(?:sasur|saas|inlaws?)\b|ससुर|सास", clause):
             attr_fields.append("inlaws")
@@ -992,10 +1056,16 @@ def _run_n_level_agentic_query(
             attr_fields.append("occupation")
         if re.search(r"\b(?:generation|peedhi|pidhi)\b|पीढ़ी", clause):
             attr_fields.append("generation")
+        if attr_fields and "spouse" in attr_fields and "inlaws" in attr_fields:
+            attr_fields = [f for f in attr_fields if f != "spouse"]
         asks_name_only = bool(re.search(r"\b(?:naam|name|names|kaun|kon)\b|नाम|कौन", clause)) and not dedup_steps and not attr_fields
 
         if not dedup_steps and not attr_fields and not asks_name_only:
             continue
+
+        has_backref = bool(re.search(r"\b(?:unke|unka|unki|unhe|inke|inka|inki|inhe|their|sabhi)\b|उनके|उनका|उनकी|उन्हें|इनके|इनका|इनकी|इन्हें|जिनके|सभी|तीनों", clause))
+        if c_idx > 0 and not has_backref:
+            cursor = list(mentioned) if multi_subjects else [root]
 
         # Execute traversal hops across active cursor
         if dedup_steps:
@@ -1005,11 +1075,16 @@ def _run_n_level_agentic_query(
                 trace.append({"tool": "traverse_kinship", "args": {"step": st, "from_count": len(cursor)}, "out_count": res["count"], "codes": res["member_codes"]})
                 new_cursor = [by_code[c] for c in res["member_codes"] if c in by_code]
                 is_final_hop = st_idx == len(dedup_steps) - 1
-                if is_final_hop:
+                if is_final_hop or len(dedup_steps) >= 2:
                     subj_name = _clean_name(cursor[0], language) if len(cursor) == 1 else ""
                     lbl_hi = _step_label_hi(st)
-                    if res["count"] == 0:
+                    text_vals = res.get("text_values") or []
+                    if res["count"] == 0 and text_vals:
+                        txt = f"{subj_name + ' के ' if subj_name else ''}{lbl_hi}: {', '.join(text_vals)}।" if is_hi else f"{st}: {', '.join(text_vals)}."
+                        parts.append(txt)
+                    elif res["count"] == 0:
                         txt = f"{subj_name + ' के ' if subj_name else ''}कोई {lbl_hi} नहीं है (0)।" if is_hi else f"0 {st} found."
+                        parts.append(txt)
                     elif prev_len > 1 and any(len(g["targets"]) > 0 for g in res["grouped"]):
                         grp_txts = [
                             f"{g['from_name']} ({', '.join(t['name'] for t in g['targets'])})"
@@ -1017,16 +1092,19 @@ def _run_n_level_agentic_query(
                             if g["targets"]
                         ]
                         txt = f"{lbl_hi} ({res['count']}): " + ", ".join(grp_txts) + "।"
+                        parts.append(txt)
                     else:
                         names_str = ", ".join(res["names"])
                         if is_hi:
                             txt = f"{subj_name + ' के ' if subj_name else ''}{res['count']} {lbl_hi} हैं: {names_str}।"
                         else:
                             txt = f"{subj_name + ': ' if subj_name else ''}{res['count']} {st}: {names_str}."
-                    parts.append(txt)
+                        parts.append(txt)
                     last_listed_names = res["count"] > 0
-                cursor = new_cursor
-                highlight_codes.extend(res["member_codes"][:8])
+                if not (len(dedup_steps) >= 2 and not is_final_hop):
+                    if new_cursor:
+                        cursor = new_cursor
+                    highlight_codes.extend(res["member_codes"][:8])
                 made_tool_progress = True
                 if not cursor:
                     break
@@ -1039,6 +1117,17 @@ def _run_n_level_agentic_query(
 
         # Extract requested attributes for every member in active cursor
         if attr_fields and cursor:
+            inlaw_only = attr_fields == ["inlaws"] and len(cursor) == 1 and cursor[0].get("_matched_via_spouse")
+            if inlaw_only:
+                m0 = cursor[0]
+                by_c = {mm["member_code"]: mm for mm in members}
+                p0 = by_c.get(m0.get("parent_code") or "")
+                sf = (m0.get("father_name_hi") if is_hi else m0.get("father_name")) or m0.get("father_name") or ""
+                sm = ((p0.get("spouse_name_hi") if is_hi else p0.get("spouse_name")) or p0.get("spouse_name") or "") if p0 else (m0.get("mother_name") or "")
+                sp_nm = _clean_name(m0, language)
+                parts.append(f"{sp_nm} जी के ससुर जी {sf} और सास जी {sm or '-'} हैं।" if is_hi else f"{sp_nm}'s father-in-law is {sf} and mother-in-law is {sm or '-'}.")
+                made_tool_progress = True
+                continue
             attr_res = mcp_extract_attributes([x["member_code"] for x in cursor], attr_fields, language=language)
             trace.append({"tool": "extract_member_attributes", "args": {"fields": attr_fields, "count": len(cursor)}, "items": attr_res["items"]})
             for fld in attr_fields:
@@ -1107,13 +1196,19 @@ def _answer_indian_kinship_question(
             return rule_ans, []
         return None
 
-    # 0) Two-member relationship question in Hindi / Hinglish / English
-    if len(mentioned) >= 2 and (
-        any(k in q for k in ("rishta", "relation", "related", "connect", "path", "kadi", "lagta", "lagti", "lagte", "लगता", "लगती", "लगते", "रिश्ता", "रिश्ते", "संबंध", "कौन", "क्या"))
-        or re.search(r"\b(aur|and|to|se)\b|और|से|↔", q)
-    ):
-        a, b = mentioned[0], mentioned[1]
+    # 0) Explicit 2- or 3-member relationship question (requires actual relation keywords)
+    if len(mentioned) >= 2 and any(k in q for k in ("rishta", "relation", "related", "connect", "path", "kadi", "lagta", "lagti", "lagte", "लगता", "लगती", "लगते", "रिश्ता", "रिश्ते", "संबंध", "आपस")):
         try:
+            if len(mentioned) >= 3:
+                anchor = mentioned[-1]
+                rels = []
+                hl: list[str] = []
+                for tgt in mentioned[:-1]:
+                    r = db.compute_relation_path(anchor["member_code"], tgt["member_code"], language=language)
+                    rels.append(r["summary"])
+                    hl.extend(r.get("path_codes", []))
+                return " | ".join(rels), list(dict.fromkeys(hl))
+            a, b = mentioned[0], mentioned[1]
             rel = db.compute_relation_path(a["member_code"], b["member_code"], language=language)
             return rel["summary"], rel.get("path_codes", [])
         except Exception:
@@ -1233,10 +1328,10 @@ def _answer_indian_kinship_question(
         ans = f"{name} के {len(bt)} भतीजे, {len(bti)} भतीजी, {len(bj)} भांजे व {len(bji)} भांजी हैं: {_join(comb) or 'कोई नहीं'}।" if is_hi else f"{name}: {len(bt)} bhatija, {len(bti)} bhatiji, {len(bj)} bhanja, {len(bji)} bhanji."
         return ans, [m["member_code"]] + [x["member_code"] for x in comb[:6]]
 
-    # 5) Children (Son vs Daughter vs All Kids)
-    wants_son = _has(("son", "sons", "beta", "bete", "beto", "putra", "ladka", "ladke"), ("बेटा", "बेटे", "पुत्र", "लड़का"))
-    wants_daughter = _has(("daughter", "daughters", "beti", "betiyan", "betiyo", "putri", "ladki"), ("बेटी", "बेटियाँ", "बेटियां", "पुत्री", "लड़की"))
-    wants_all_kids = _has(("children", "kids", "bachche", "bache", "santaan", "santan", "aulad"), ("बच्चे", "संतान", "औलाद"))
+    # 5) Children (Son vs Daughter vs All Kids / Family)
+    wants_son = _has(("son", "sons", "beta", "bete", "beto", "putra", "ladka", "ladke"), ("बेटा", "बेटे", "बेटों", "पुत्र", "लड़का"))
+    wants_daughter = _has(("daughter", "daughters", "beti", "betiyan", "betiyon", "betiyo", "putri", "ladki"), ("बेटी", "बेटियाँ", "बेटियां", "बेटियों", "पुत्री", "लड़की"))
+    wants_all_kids = _has(("children", "kids", "bachche", "bachcho", "bache", "santaan", "santan", "aulad", "parivar", "family"), ("बच्चे", "बच्चों", "संतान", "संतानों", "औलाद", "परिवार"))
     if wants_son or wants_daughter or wants_all_kids:
         sons, daughters = kin["sons"], kin["daughters"]
         if wants_son and not (wants_daughter or wants_all_kids):
@@ -1381,6 +1476,9 @@ def _answer_indian_kinship_question(
         return ans, [m["member_code"]]
 
     if _has(("generation", "peedhi", "pidhi"), ("पीढ़ी",)):
+        if len(mentioned) >= 2:
+            items = [f"{_clean_name(x, language)} ({x.get('generation_title') or 'Gen ' + str(x.get('generation', ''))})" for x in mentioned]
+            return (f"पीढ़ी विवरण: {', '.join(items)}।" if is_hi else f"Generations: {', '.join(items)}."), [x["member_code"] for x in mentioned]
         gt = m.get("generation_title") or f"Gen {m.get('generation', '')}"
         ans = f"{name} छाबड़ा परिवार की {gt} में हैं।" if is_hi else f"{name} belongs to {gt}."
         return ans, [m["member_code"]]
@@ -1415,7 +1513,23 @@ def _deterministic_fallback_answer(
     )
     highlight_path: list[str] = []
 
-    # 0) Kuldevi / Oral Mata / Harsoli village / family cities / Bhat tradition questions
+    # 0) Kuldevi / Oral Mata -> Bhat tradition -> Harsoli hometown & cities
+    if any(k in q for k in ("oral", "oril", "kuldevi", "ओरल", "ओरिल", "कुलदेवी")):
+        if language == "raj":
+            return "महावीर भगवान की जय हो! खम्मा घणी सा! ओरल माता (ओरिल देवी) खंडेलवाल दिगंबर जैन समाज के छाबड़ा गोत्र री कुलदेवी हैं, अर इणां रो पवित्र मंदिर सीकर/हरसोली क्षेत्र राजस्थान में पूज्य है।", ["CHB-01"]
+        if language == "mwr":
+            return "खम्मा घणी सा! ओरल माता (ओरिल देवी) खंडेलवाल दिगंबर जैन समाज रा छाबड़ा गोत्र री कुलदेवी छै, जिनका दर्शन-पूजन सीकर/हरसोली क्षेत्र राजस्थान में होते हैं।", ["CHB-01"]
+        if language == "hi":
+            return "🙏 ओरल माता (ओरिल देवी) खंडेलवाल दिगंबर जैन समाज के छाबड़ा गोत्र की कुलदेवी हैं। इनका पावन स्थान राजस्थान (हरसोली / सीकर क्षेत्र) में पूजनीय है।", ["CHB-01"]
+        if language == "hinglish":
+            return "Oral Mata (Oril Devi) Khandelwal Digambar Jain Samaj ke Chhabra Gotra ki Kuldevi hain, aur unka pavitra sthan Rajasthan (Harsoli / Sikar region) mein pujaniya hai.", ["CHB-01"]
+        return "Oral Mata (Oril Devi) is the revered Kuldevi of the Chhabra Gotra (Khandelwal Digambar Jain Samaj), worshipped in the Harsoli / Sikar region of Rajasthan.", ["CHB-01"]
+
+    if any(k in q for k in ("parampara", "tradition", "परंपरा", "भाट", "bhat", "bahi", "बही")) and not mentioned:
+        if language in ("hi", "raj", "mwr"):
+            return "राजस्थान में बही भाट (राव भाट) पारंपरिक वंशावलीकार और इतिहासकार होते हैं, जो सदियों से हस्तलिखित बहियों (पोथियों) में परिवार की पीढ़ियों, पूर्वजों, गोत्र, जन्म व विवाह का प्रमाणिक रिकॉर्ड सहेजते आ रहे हैं।", ["CHB-01"]
+        return "In Rajasthan's Bahi Bhat (Rao Bhat) tradition, traditional genealogists preserve multi-generation family lineages, ancestors, births, marriages, and migration histories in handwritten Bahi ledgers.", ["CHB-01"]
+
     if any(k in q for k in ("harsoli", "hometown", "home town", "village", "gaav", "gaon", "gaam", "kahan", "rehte", "rehta", "city", "cities", "settled", "kishangarh", "bhilwara", "baran", "silwasa", "silvassa", "pali", "sahledipura", "pachewar", "हरसोली", "गांव", "गाँव", "कहाँ", "कहां", "निवास", "शहर")) and not mentioned:
         if language in ("hi", "raj", "mwr"):
             return (
