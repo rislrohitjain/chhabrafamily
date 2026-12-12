@@ -38,15 +38,15 @@ _settings = db.get_settings() if st.session_state.get("schema_initialized") else
     "ollama_base_url": "http://localhost:11434",
     "ollama_model": "llama3.1:latest",
     "default_language": "hi",
-    "voice_gender": "female",
-    "voice_rate": "+0%",
+    "voice_gender": "male",
+    "voice_rate": "+2%",
     "github_repo": "",
     "vercel_project": "",
 }
 
 for k, v in {
-    "lang": _settings.get("default_language", "en"),
-    "voice_gender": _settings.get("voice_gender", "female"),
+    "lang": _settings.get("default_language", "hi"),
+    "voice_gender": _settings.get("voice_gender", "male"),
     "admin_authenticated": False,
     "admin_otp_preview": "",
     "member_auth": None,
@@ -144,8 +144,8 @@ with st.sidebar:
     st.markdown("### :material/record_voice_over: Indian Voice / भारतीय आवाज़")
     selected_voice = st.segmented_control(
         "Indian TTS Voice Gender",
-        options=["female", "male"],
-        format_func=lambda x: "Indian Female" if x == "female" else "Indian Male",
+        options=["male", "female"],
+        format_func=lambda x: "Indian Male" if x == "male" else "Indian Female",
         default=st.session_state["voice_gender"],
         key="sidebar_voice_ctrl",
     )
@@ -542,9 +542,9 @@ with tab_admin:
                 )
                 s_voice_gender = sc6.selectbox(
                     "Default Indian Voice Gender",
-                    options=["female", "male"],
-                    format_func=lambda x: "Indian Female (Neerja / Swara)" if x == "female" else "Indian Male (Prabhat / Madhur)",
-                    index=0 if settings.get("voice_gender", "female") == "female" else 1,
+                    options=["male", "female"],
+                    format_func=lambda x: "Indian Male (Madhur / Prabhat)" if x == "male" else "Indian Female (Swara / Neerja)",
+                    index=0 if settings.get("voice_gender", "male") == "male" else 1,
                 )
 
                 sc7, sc8, sc9 = st.columns(3)

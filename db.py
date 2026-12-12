@@ -324,7 +324,7 @@ def update_settings(updates: dict[str, str]) -> dict[str, str]:
             if key == "default_language" and val not in ("en", "hi", "hinglish", "raj", "mwr"):
                 val = "hi"
             if key == "voice_gender" and val not in ("male", "female"):
-                val = "female"
+                val = "male"
             _MEM_SETTINGS[key] = str(val).strip()
         _save_local_snapshot()
         return get_settings()
@@ -337,7 +337,7 @@ def update_settings(updates: dict[str, str]) -> dict[str, str]:
                 if key == "default_language" and val not in ("en", "hi", "hinglish", "raj", "mwr"):
                     val = "hi"
                 if key == "voice_gender" and val not in ("male", "female"):
-                    val = "female"
+                    val = "male"
                 cur.execute(
                     """
                     INSERT INTO app_settings (setting_key, setting_value, updated_at)

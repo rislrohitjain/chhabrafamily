@@ -214,7 +214,7 @@
   <main class="bhat-shell">
     <section class="stage-box" id="bhat-canvas-box">
       <div class="svg-avatar-layer" id="bhat-fallback-svg">
-        <img src="/static/bhatji-safa.png" alt="BhatJi Safa AI" style="height:min(280px,76%);width:auto;object-fit:contain;filter:drop-shadow(0 0 26px rgba(245,158,11,0.55));" />
+        <img src="/static/bhatji-safa.png" alt="BhatJi Safa AI" style="height:min(330px,88%);width:auto;object-fit:contain;filter:drop-shadow(0 0 28px rgba(245,158,11,0.62));" />
       </div>
 
       <div class="stage-hud">
@@ -278,7 +278,7 @@
       ['hi', 'raj', 'mwr', 'hinglish', 'en'].forEach(l => document.getElementById('lang-' + l).classList.toggle('active', currentLang === l));
     }
     function setVoiceGender(gender) {
-      currentVoiceGender = gender === 'male' ? 'male' : 'female';
+      currentVoiceGender = gender === 'female' ? 'female' : 'male';
       document.getElementById('voice-female').classList.toggle('active', currentVoiceGender === 'female');
       document.getElementById('voice-male').classList.toggle('active', currentVoiceGender === 'male');
     }
@@ -471,12 +471,24 @@
         };
         audio.onended = resumeMicAfterTalk;
         audio.onpause = () => { if (audio.ended || audio.paused) resumeMicAfterTalk(); };
-        await audio.play();
+        try {
+          await audio.play();
+        } catch (playErr) {
+          bhatTalking = false;
+          setBhatStatus('✨ भाटजी Live • स्क्रीन टच करते ही बोलेंगे');
+          updateDockUi();
+        }
       } catch (_) {
         if (window.speechSynthesis) {
           try {
             const u = new SpeechSynthesisUtterance(text);
             u.lang = currentLang === 'en' ? 'en-IN' : 'hi-IN';
+            const voices = window.speechSynthesis.getVoices() || [];
+            const pref = currentVoiceGender !== 'female'
+              ? voices.find(v => /madhur|prabhat|ravi|hemant|male/i.test(v.name) && /hi|in/i.test(v.lang)) || voices.find(v => /male|david|mark/i.test(v.name))
+              : voices.find(v => /swara|neerja|kalpana|heera|female/i.test(v.name) && /hi|in/i.test(v.lang));
+            if (pref) u.voice = pref;
+            if (currentVoiceGender !== 'female') u.pitch = 0.88;
             u.onend = () => {
               bhatTalking = false; setBhatStatus('✨ भाटजी Live • आपकी बारी'); updateDockUi();
               if (liveVoiceMode && liveActivated && !isQueryRunning) setTimeout(startListening, 220);
@@ -597,9 +609,9 @@
       const THREE = window.THREE_MOD, box = document.getElementById('bhat-canvas-box');
       if (!THREE || !box) return;
       const scene = new THREE.Scene();
-      const cam = new THREE.PerspectiveCamera(42, Math.max(box.clientWidth, 1) / Math.max(box.clientHeight, 1), 0.1, 100);
-      cam.position.set(0, 1.45, 5.4);
-      cam.lookAt(0, 1.28, 0);
+      const cam = new THREE.PerspectiveCamera(40, Math.max(box.clientWidth, 1) / Math.max(box.clientHeight, 1), 0.1, 100);
+      cam.position.set(0, 1.48, 3.85);
+      cam.lookAt(0, 1.48, 0);
 
       const ren = new THREE.WebGLRenderer({ antialias: true, alpha: true });
       ren.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
@@ -615,20 +627,20 @@
       const safaTex = loader.load('/static/bhatji-safa.png', () => { const fbEl = document.getElementById('bhat-fallback-svg'); if (fbEl) fbEl.style.display = 'none'; });
       safaTex.colorSpace = THREE.SRGBColorSpace;
       const holoPlane = new THREE.Mesh(
-        new THREE.PlaneGeometry(2.15, 3.22),
+        new THREE.PlaneGeometry(2.42, 3.1),
         new THREE.MeshBasicMaterial({ map: safaTex, transparent: true, alphaTest: 0.08, side: THREE.DoubleSide })
       );
-      holoPlane.position.set(0, 1.38, 0.15);
+      holoPlane.position.set(0, 1.48, 0.15);
       rg.add(holoPlane);
 
-      const outerHalo = new THREE.Mesh(new THREE.TorusGeometry(1.52, 0.032, 16, 64), new THREE.MeshBasicMaterial({ color: 0xf59e0b, transparent: true, opacity: 0.72 }));
-      outerHalo.position.set(0, 1.4, -0.2); rg.add(outerHalo);
-      const innerHalo = new THREE.Mesh(new THREE.TorusGeometry(1.3, 0.02, 14, 56), new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.65 }));
-      innerHalo.position.set(0, 1.4, -0.25); rg.add(innerHalo);
+      const outerHalo = new THREE.Mesh(new THREE.TorusGeometry(1.58, 0.034, 16, 64), new THREE.MeshBasicMaterial({ color: 0xf59e0b, transparent: true, opacity: 0.72 }));
+      outerHalo.position.set(0, 1.48, -0.2); rg.add(outerHalo);
+      const innerHalo = new THREE.Mesh(new THREE.TorusGeometry(1.36, 0.022, 14, 56), new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.65 }));
+      innerHalo.position.set(0, 1.48, -0.25); rg.add(innerHalo);
       const auraRing = new THREE.Mesh(new THREE.RingGeometry(1.18, 1.42, 48), new THREE.MeshBasicMaterial({ color: 0x38bdf8, side: THREE.DoubleSide, transparent: true, opacity: 0.55 }));
-      auraRing.rotation.x = Math.PI / 2; auraRing.position.y = -0.28; rg.add(auraRing);
-      const aiCore = new THREE.Mesh(new THREE.OctahedronGeometry(0.18, 0), new THREE.MeshBasicMaterial({ color: 0x38bdf8, wireframe: true }));
-      aiCore.position.set(1.38, 2.25, 0.1); rg.add(aiCore);
+      auraRing.rotation.x = Math.PI / 2; auraRing.position.y = -0.1; rg.add(auraRing);
+      const aiCore = new THREE.Mesh(new THREE.OctahedronGeometry(0.16, 0), new THREE.MeshBasicMaterial({ color: 0x38bdf8, wireframe: true }));
+      aiCore.position.set(1.28, 2.38, 0.1); rg.add(aiCore);
 
       function resize() {
         if (!box.clientWidth || !box.clientHeight) return;
@@ -666,7 +678,7 @@
         allMembers = res.members || [];
         const settings = await fetch('/api/admin/settings').then(r => r.json());
         setLanguage(settings.default_language || 'hi');
-        setVoiceGender(settings.voice_gender || 'male');
+        setVoiceGender(settings.voice_gender === 'female' ? 'female' : 'male');
       } catch (_) {}
       if (window.THREE_MOD) bootThreeAvatar();
       updateDockUi();

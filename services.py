@@ -104,13 +104,13 @@ def _has_devanagari(text: str) -> bool:
     return any("\u0900" <= ch <= "\u097f" for ch in text)
 
 
-def resolve_indian_voice(language: str, voice_gender: str, text: str = "") -> str:
+def resolve_indian_voice(language: str, voice_gender: str = "male", text: str = "") -> str:
     """Return Microsoft Edge neural Indian voice ID for 'en'|'hi'|'raj'|'mwr'|'hinglish' and gender."""
     if language in ("hi", "raj", "mwr") or (language == "hinglish" and _has_devanagari(text)):
         lang = "hi"
     else:
         lang = "en"
-    gender = "male" if voice_gender == "male" else "female"
+    gender = "female" if voice_gender == "female" else "male"
     return INDIAN_VOICES[(lang, gender)]
 
 
@@ -186,13 +186,22 @@ async def synthesize_indian_speech(
                     buffer.write(chunk["data"])
             return buffer.getvalue()
 
-        audio_bytes = await asyncio.wait_for(_edge_stream(), timeout=6.0)
+        audio_bytes = await asyncio.wait_for(_edge_stream(), timeout=8.0)
         if audio_bytes:
             return audio_bytes, "audio/mpeg"
     except Exception:
         pass
 
-    # Tier 2: gTTS Indian accent (tld='co.in' / lang='hi')
+    # Tier 2 (Male preference on Windows): Offline Windows SAPI Male voice before gTTS female fallback
+    if voice_gender != "female" and os.name == "nt":
+        try:
+            wav_bytes = await asyncio.to_thread(_windows_sapi_wav_bytes, clean_text, "male")
+            if wav_bytes:
+                return wav_bytes, "audio/wav"
+        except Exception:
+            pass
+
+    # Tier 3: gTTS Indian accent (tld='co.in' / lang='hi')
     try:
         gtts_bytes = await asyncio.to_thread(_gtts_indian_bytes, clean_text, language)
         if gtts_bytes:
@@ -200,7 +209,7 @@ async def synthesize_indian_speech(
     except Exception:
         pass
 
-    # Tier 3: Offline Windows SAPI WAV fallback
+    # Tier 4: Offline Windows SAPI WAV fallback
     wav_bytes = await asyncio.to_thread(_windows_sapi_wav_bytes, clean_text, voice_gender)
     return wav_bytes, "audio/wav"
 
