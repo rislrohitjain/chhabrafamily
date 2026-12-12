@@ -59,6 +59,7 @@
     .workspace { flex: 1; min-height: 0; display: flex; position: relative; }
     .viewport {
       flex: 1; min-width: 0; overflow: auto; padding: 24px 24px 60px; cursor: grab;
+      -webkit-overflow-scrolling: touch; touch-action: pan-x pan-y;
       background-image: radial-gradient(rgba(148, 163, 184, 0.1) 1px, transparent 1px);
       background-size: 24px 24px;
     }
@@ -138,9 +139,30 @@
     .badge-gold { background: rgba(245, 158, 11, 0.2); color: #fcd34d; border-color: rgba(245, 158, 11, 0.45); }
 
     @media (max-width: 780px) {
-      .drawer { position: fixed; inset: auto 0 0 0; width: 100%; max-width: 100%; max-height: 62dvh; border-left: 0; border-top: 1px solid #f59e0b; z-index: 25; border-radius: 16px 16px 0 0; }
-      header { padding: 8px 10px; }
+      .drawer {
+        position: fixed; inset: auto 0 0 0; width: 100%; max-width: 100%; max-height: 68dvh;
+        border-left: 0; border-top: 1px solid #f59e0b; z-index: 25; border-radius: 16px 16px 0 0;
+        padding-bottom: calc(16px + env(safe-area-inset-bottom));
+      }
+      header { padding: 8px 10px; gap: 7px; }
       .brand p { display: none; }
+      .toolbar {
+        width: 100%; flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch;
+        scrollbar-width: none; padding-bottom: 2px;
+      }
+      .toolbar::-webkit-scrollbar { display: none; }
+      .toolbar > *, .toolbar .btn, .toolbar input, .toolbar select { flex-shrink: 0; min-height: 38px; }
+      .viewport { padding: 14px 10px 70px; }
+      .node-card { min-width: 116px; max-width: 142px; padding: 6px 8px; }
+      .org-tree li { padding: 18px 4px 0 4px; }
+      .list-branch { margin-left: 12px; padding-left: 8px; }
+    }
+    @media (max-width: 480px) {
+      .brand-badge { width: 32px; height: 32px; font-size: 16px; }
+      .brand h1 { font-size: 0.94rem; }
+      .node-card { min-width: 106px; max-width: 130px; }
+      .node-title { font-size: 0.75rem; }
+      .node-hi { font-size: 0.7rem; }
     }
   </style>
 </head>
@@ -168,6 +190,7 @@
       <button class="btn" onclick="collapseDeep()">➖ Compact</button>
       <button class="btn" onclick="setZoom(zoom + 0.12)">🔍+</button>
       <button class="btn" onclick="setZoom(zoom - 0.12)">🔍−</button>
+      <button class="btn" onclick="fitTree()" title="स्क्रीन में फिट करें">⌖ Fit</button>
       <button class="btn" onclick="setZoom(1)">↻</button>
       <a class="btn btn-gold" href="/bhat" target="_blank" rel="noopener">🤖 BhatJi</a>
       <a class="btn btn-primary" href="/">← Portal</a>
@@ -213,8 +236,19 @@
     let searchMatches = new Set();
 
     function setZoom(z) {
-      zoom = Math.max(0.35, Math.min(1.8, Number(z.toFixed(2))));
+      zoom = Math.max(0.28, Math.min(1.8, Number(z.toFixed(2))));
       document.getElementById('zoom-stage').style.transform = `scale(${zoom})`;
+    }
+    function fitTree() {
+      if (viewMode !== 'org') { setZoom(1); return; }
+      const rootEl = document.getElementById('tree-root');
+      const vpEl = document.getElementById('viewport');
+      if (!rootEl || !vpEl) return;
+      rootEl.style.width = 'max-content';
+      const naturalW = rootEl.scrollWidth || 1;
+      const availW = Math.max(260, vpEl.clientWidth - 28);
+      setZoom(Math.min(1, availW / naturalW));
+      vpEl.scrollLeft = 0;
     }
     function setMode(m) {
       viewMode = m;
@@ -335,7 +369,9 @@
       allMembers.forEach(m => { byCode[m.member_code] = m; });
       allMembers.forEach(m => { if (m.parent_code) (childrenOf[m.parent_code] = childrenOf[m.parent_code] || []).push(m); });
       document.getElementById('tree-stats').textContent = `${allMembers.length} सदस्य • हरसोली (राजस्थान) • क्लिक करें या ब्रांच फैलाएँ`;
-      renderActiveTree();
+      if (window.innerWidth <= 780) collapseDeep();
+      else renderActiveTree();
+      if (window.innerWidth <= 780) requestAnimationFrame(fitTree);
     }
     boot();
   </script>

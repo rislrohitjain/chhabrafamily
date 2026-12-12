@@ -146,8 +146,14 @@
     .input-row .btn { min-height: 44px; min-width: 44px; }
 
     @media (max-width: 900px) {
-      header { padding: 7px 10px; }
+      header { padding: 7px 10px; gap: 7px; }
       .brand p { display: none; }
+      .controls {
+        max-width: 100%; overflow-x: auto; flex-wrap: nowrap; -webkit-overflow-scrolling: touch;
+        scrollbar-width: none; padding-bottom: 2px;
+      }
+      .controls::-webkit-scrollbar { display: none; }
+      .controls > * { flex-shrink: 0; }
       .bhat-shell {
         grid-template-columns: 1fr;
         grid-template-rows: clamp(220px, 38dvh, 340px) minmax(0, 1fr);
@@ -155,6 +161,21 @@
       }
       .chat-panel { padding: 10px; }
       .hud-chip { font-size: 0.7rem; padding: 4px 9px; }
+    }
+    @media (max-width: 520px) {
+      .brand-badge { width: 32px; height: 32px; font-size: 16px; }
+      .brand h1 { font-size: 0.96rem; }
+      .bhat-shell {
+        grid-template-rows: clamp(195px, 33dvh, 270px) minmax(0, 1fr);
+        gap: 7px; padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+      }
+      .stage-hud { top: 7px; left: 7px; right: 7px; gap: 5px; }
+      .stage-hud .btn-sm { padding: 4px 8px; font-size: 0.7rem; }
+      .live-voice-dock { bottom: 8px; right: 8px; padding: 7px 11px; font-size: 0.74rem; gap: 6px; }
+      .chat-panel { padding: 8px; border-radius: 14px; }
+      .chat-log { padding: 8px; font-size: 0.85rem; }
+      .input-row { margin-top: 7px; gap: 5px; }
+      .input-row input { font-size: 0.88rem; padding: 8px 10px; }
     }
   </style>
 </head>
