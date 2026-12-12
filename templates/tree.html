@@ -11,56 +11,65 @@
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #070b14;
-      --card: rgba(15, 23, 42, 0.94);
-      --border: rgba(148, 163, 184, 0.24);
+      --bg: #050814;
+      --card: rgba(15, 23, 42, 0.9);
+      --border: rgba(148, 163, 184, 0.22);
       --text: #f8fafc;
       --muted: #94a3b8;
       --gold: #f59e0b;
-      --line: #3b82f6;
+      --rose: #ec4899;
+      --line: rgba(96, 165, 250, 0.48);
     }
-    * { box-sizing: border-box; }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html, body {
       margin: 0; padding: 0; width: 100%; height: 100dvh; overflow: hidden;
       font-family: 'Noto Sans Devanagari', 'Outfit', system-ui, sans-serif;
-      background: radial-gradient(circle at top, #172554 0%, #070b14 58%, #020617 100%);
+      background:
+        radial-gradient(circle at 12% 8%, rgba(236, 72, 153, 0.14), transparent 34%),
+        radial-gradient(circle at 86% 6%, rgba(245, 158, 11, 0.14), transparent 36%),
+        radial-gradient(circle at top, #172554 0%, #070b14 58%, #020617 100%);
       color: var(--text); display: flex; flex-direction: column;
     }
+
     header {
       flex-shrink: 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
-      padding: 9px 14px; background: rgba(7, 11, 20, 0.96); border-bottom: 1px solid var(--border);
+      padding: 9px 14px; background: rgba(7, 11, 20, 0.94); backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--border); box-shadow: 0 8px 28px rgba(0, 0, 0, 0.4);
     }
-    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
     .brand-badge {
-      width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; font-weight: 800; color: #fff;
-      background: linear-gradient(135deg, #f59e0b, #ea580c 55%, #2563eb); flex-shrink: 0;
+      width: 38px; height: 38px; border-radius: 11px; display: grid; place-items: center; font-weight: 800; color: #fff;
+      background: linear-gradient(135deg, #f59e0b, #ec4899 58%, #2563eb); flex-shrink: 0;
+      box-shadow: 0 0 18px rgba(245, 158, 11, 0.36);
     }
-    .brand h1 { margin: 0; font-size: clamp(0.95rem, 2vw, 1.15rem); color: #fcd34d; }
-    .brand p { margin: 0; font-size: 0.72rem; color: var(--muted); }
-    .toolbar {
-      display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
-    }
+    .brand h1 { margin: 0; font-size: clamp(0.95rem, 2vw, 1.15rem); color: #fcd34d; line-height: 1.2; }
+    .brand p { margin: 2px 0 0; font-size: 0.72rem; color: #cbd5e1; }
+
+    .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
     input, select {
-      background: #0b1120; border: 1px solid var(--border); color: var(--text);
-      padding: 6px 10px; border-radius: 9px; font-size: 0.8rem; font-family: inherit;
+      background: rgba(11, 17, 32, 0.95); border: 1px solid var(--border); color: var(--text);
+      padding: 6px 10px; border-radius: 10px; font-size: 0.8rem; font-family: inherit;
     }
+    input:focus, select:focus { outline: none; border-color: #60a5fa; }
     .btn {
-      border: 1px solid var(--border); background: #1e293b; color: #f8fafc; padding: 6px 10px;
-      border-radius: 9px; cursor: pointer; font-weight: 600; font-size: 0.77rem; text-decoration: none;
-      display: inline-flex; align-items: center; gap: 4px; white-space: nowrap;
+      border: 1px solid var(--border); background: rgba(30, 41, 59, 0.9); color: #f8fafc; padding: 6px 10px;
+      border-radius: 10px; cursor: pointer; font-weight: 600; font-size: 0.77rem; text-decoration: none;
+      display: inline-flex; align-items: center; justify-content: center; gap: 4px; white-space: nowrap;
+      transition: transform 0.12s, border-color 0.15s;
     }
+    .btn:hover { transform: translateY(-1px); border-color: #60a5fa; }
     .btn-primary { background: linear-gradient(135deg, #2563eb, #1d4ed8); border-color: #60a5fa; }
     .btn-gold { background: linear-gradient(135deg, #f59e0b, #d97706); border-color: #fcd34d; color: #070b14; }
     .btn-emerald { background: linear-gradient(135deg, #10b981, #059669); border-color: #34d399; }
     .pill-group { display: inline-flex; background: #0b1120; border: 1px solid var(--border); border-radius: 999px; padding: 2px; }
-    .pill-btn { border: 0; background: transparent; color: var(--muted); padding: 4px 9px; border-radius: 999px; cursor: pointer; font-size: 0.74rem; font-weight: 600; }
-    .pill-btn.active { background: #2563eb; color: #fff; }
+    .pill-btn { border: 0; background: transparent; color: var(--muted); padding: 4px 10px; border-radius: 999px; cursor: pointer; font-size: 0.74rem; font-weight: 600; white-space: nowrap; }
+    .pill-btn.active { background: linear-gradient(135deg, #2563eb, #ec4899); color: #fff; }
 
     .workspace { flex: 1; min-height: 0; display: flex; position: relative; }
     .viewport {
-      flex: 1; min-width: 0; overflow: auto; padding: 24px 24px 60px; cursor: grab;
+      flex: 1; min-width: 0; overflow: auto; padding: 22px 24px 72px; cursor: grab;
       -webkit-overflow-scrolling: touch; touch-action: pan-x pan-y;
-      background-image: radial-gradient(rgba(148, 163, 184, 0.1) 1px, transparent 1px);
+      background-image: radial-gradient(rgba(148, 163, 184, 0.11) 1px, transparent 1px);
       background-size: 24px 24px;
     }
     .viewport:active { cursor: grabbing; }
@@ -68,101 +77,175 @@
 
     /* Visual Hierarchy Tree Connectors */
     .org-tree ul {
-      padding-top: 22px; position: relative; display: flex; justify-content: center;
+      padding-top: 24px; position: relative; display: flex; justify-content: center;
       margin: 0; padding-left: 0; list-style: none;
     }
     .org-tree li {
       text-align: center; list-style-type: none; position: relative;
-      padding: 22px 8px 0 8px;
+      padding: 24px 8px 0 8px;
     }
     .org-tree li::before, .org-tree li::after {
       content: ''; position: absolute; top: 0; right: 50%;
-      border-top: 2px solid rgba(96, 165, 250, 0.45); width: 50%; height: 22px;
+      border-top: 2px solid var(--line); width: 50%; height: 24px;
     }
-    .org-tree li::after { right: auto; left: 50%; border-left: 2px solid rgba(96, 165, 250, 0.45); }
+    .org-tree li::after { right: auto; left: 50%; border-left: 2px solid var(--line); }
     .org-tree li:only-child::after, .org-tree li:only-child::before { display: none; }
     .org-tree li:only-child { padding-top: 0; }
     .org-tree li:first-child::before, .org-tree li:last-child::after { border: 0 none; }
-    .org-tree li:last-child::before { border-right: 2px solid rgba(96, 165, 250, 0.45); border-radius: 0 8px 0 0; }
-    .org-tree li:first-child::after { border-radius: 8px 0 0 0; }
+    .org-tree li:last-child::before { border-right: 2px solid var(--line); border-radius: 0 9px 0 0; }
+    .org-tree li:first-child::after { border-radius: 9px 0 0 0; }
     .org-tree ul ul::before {
       content: ''; position: absolute; top: 0; left: 50%;
-      border-left: 2px solid rgba(96, 165, 250, 0.45); width: 0; height: 22px;
+      border-left: 2px solid var(--line); width: 0; height: 24px;
     }
 
-    /* Node Card */
+    /* Couple Pairing Container */
+    .node-cluster { display: inline-flex; flex-direction: column; align-items: center; gap: 4px; position: relative; }
+    .couple-wrap {
+      display: inline-flex; align-items: stretch; justify-content: center; gap: 14px; position: relative;
+      padding: 4px; border-radius: 17px;
+      background: rgba(15, 23, 42, 0.42); border: 1px solid rgba(148, 163, 184, 0.14);
+    }
+    .couple-wrap.has-spouse::before {
+      content: ''; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+      width: 24px; height: 2px; background: linear-gradient(90deg, #f59e0b, #ec4899); z-index: 0;
+    }
+    .marriage-ring {
+      position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+      z-index: 2; width: 22px; height: 22px; border-radius: 50%;
+      background: #0f172a; border: 1.5px solid #f472b6; color: #fbcfe8;
+      display: grid; place-items: center; font-size: 0.66rem;
+      box-shadow: 0 0 12px rgba(236, 72, 153, 0.55); pointer-events: none;
+    }
+
+    /* Node Cards */
     .node-card {
       display: inline-flex; flex-direction: column; align-items: center; gap: 3px;
-      min-width: 144px; max-width: 175px; padding: 8px 10px; border-radius: 13px;
-      background: var(--card); border: 1.5px solid var(--border);
-      cursor: pointer; position: relative; transition: transform 0.15s, border-color 0.15s, box-shadow 0.15s;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+      min-width: 126px; max-width: 152px; padding: 8px 9px; border-radius: 13px;
+      background: linear-gradient(160deg, rgba(15, 23, 42, 0.96), rgba(30, 41, 59, 0.88));
+      border: 1.5px solid var(--border); cursor: pointer; position: relative; z-index: 1;
+      transition: transform 0.15s, border-color 0.15s, box-shadow 0.15s, opacity 0.2s;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
     }
     .node-card:hover { transform: translateY(-2px); border-color: #fcd34d; }
-    .node-card.selected { border-color: #f59e0b; box-shadow: 0 0 22px rgba(245, 158, 11, 0.55); }
-    .node-card.matched { border-color: #10b981; box-shadow: 0 0 24px rgba(16, 185, 129, 0.72); background: rgba(6, 78, 59, 0.55); }
-    .node-gen-0 { border-color: #f59e0b; background: linear-gradient(145deg, rgba(120, 53, 15, 0.6), rgba(15, 23, 42, 0.95)); }
+    .node-card.selected { border-color: #f59e0b !important; box-shadow: 0 0 24px rgba(245, 158, 11, 0.62); }
+    .node-card.matched { border-color: #10b981 !important; box-shadow: 0 0 26px rgba(16, 185, 129, 0.78); background: linear-gradient(155deg, rgba(6, 78, 59, 0.85), rgba(15, 23, 42, 0.96)); }
+    .node-card.dimmed { opacity: 0.26; }
+
+    .node-gen-0 { border-color: #f59e0b; background: linear-gradient(145deg, rgba(120, 53, 15, 0.68), rgba(15, 23, 42, 0.96)); }
     .node-gen-1 { border-color: #3b82f6; }
     .node-gen-2 { border-color: #10b981; }
-    .node-gen-3 { border-color: #a855f7; }
-    .node-gen-4 { border-color: #ec4899; }
-    .node-gen-5 { border-color: #38bdf8; }
-    .node-pic { width: 42px; height: 42px; border-radius: 50%; object-fit: cover; border: 2px solid #fcd34d; }
-    .node-title { font-weight: 700; font-size: 0.81rem; color: #fff; line-height: 1.2; }
-    .node-hi { font-size: 0.76rem; color: #fcd34d; font-weight: 600; }
-    .node-sub { font-size: 0.67rem; color: var(--muted); }
-    .node-spouse { font-size: 0.68rem; color: #f9a8d4; }
+    .node-gen-3 { border-color: #8b5cf6; }
+    .node-gen-4 { border-color: #38bdf8; }
+    .node-gen-5 { border-color: #a855f7; }
+
+    .node-female {
+      border-color: #ec4899 !important;
+      background: linear-gradient(155deg, rgba(131, 24, 67, 0.48), rgba(15, 23, 42, 0.95));
+    }
+    .spouse-card.wife {
+      border-color: #f472b6;
+      background: linear-gradient(155deg, rgba(157, 23, 77, 0.52), rgba(30, 27, 75, 0.92));
+    }
+    .spouse-card.husband {
+      border-color: #38bdf8;
+      background: linear-gradient(155deg, rgba(12, 74, 110, 0.52), rgba(15, 23, 42, 0.95));
+    }
+
+    .node-avatar {
+      width: 40px; height: 40px; border-radius: 50%; object-fit: cover;
+      border: 2px solid #fcd34d; display: grid; place-items: center;
+      font-weight: 800; font-size: 0.92rem; color: #fff;
+      background: linear-gradient(135deg, #2563eb, #1e40af); flex-shrink: 0;
+    }
+    .node-female .node-avatar, .spouse-card.wife .node-avatar {
+      border-color: #f9a8d4;
+      background: linear-gradient(135deg, #db2777, #9333ea);
+    }
+    .spouse-card.husband .node-avatar {
+      border-color: #7dd3fc;
+      background: linear-gradient(135deg, #0284c7, #4f46e5);
+    }
+    .role-pill {
+      font-size: 0.62rem; font-weight: 700; padding: 1px 7px; border-radius: 999px;
+      background: rgba(59, 130, 246, 0.22); color: #93c5fd; border: 1px solid rgba(59, 130, 246, 0.4);
+    }
+    .role-pill.female {
+      background: rgba(236, 72, 153, 0.22); color: #f9a8d4; border-color: rgba(236, 72, 153, 0.48);
+    }
+    .role-pill.gold {
+      background: rgba(245, 158, 11, 0.22); color: #fde68a; border-color: rgba(245, 158, 11, 0.5);
+    }
+    .node-title { font-weight: 700; font-size: 0.79rem; color: #fff; line-height: 1.2; word-break: break-word; }
+    .node-hi { font-size: 0.75rem; color: #fcd34d; font-weight: 600; line-height: 1.25; }
+    .spouse-card.wife .node-hi { color: #fbcfe8; }
+    .node-sub { font-size: 0.66rem; color: var(--muted); }
     .toggle-btn {
-      margin-top: 3px; border: 1px solid rgba(96, 165, 250, 0.45); background: #0f172a; color: #93c5fd;
-      border-radius: 999px; padding: 1px 8px; font-size: 0.67rem; font-weight: 700; cursor: pointer;
+      margin-top: 2px; border: 1px solid rgba(96, 165, 250, 0.5); background: #0f172a; color: #93c5fd;
+      border-radius: 999px; padding: 2px 9px; font-size: 0.68rem; font-weight: 700; cursor: pointer;
     }
     .toggle-btn:hover { background: #2563eb; color: #fff; }
 
-    /* Indented List View */
-    .list-tree { max-width: 900px; margin: 0 auto; text-align: left; }
-    .list-branch { margin-left: 22px; border-left: 1.5px dashed rgba(96, 165, 250, 0.35); padding-left: 12px; }
+    /* Indented Card-List View */
+    .list-tree { max-width: 960px; margin: 0 auto; text-align: left; }
+    .list-branch { margin-left: 20px; border-left: 1.5px dashed rgba(96, 165, 250, 0.36); padding-left: 12px; }
     .list-row {
       display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
-      background: var(--card); border: 1px solid var(--border); border-radius: 11px;
-      padding: 8px 12px; margin: 6px 0; cursor: pointer;
+      background: var(--card); border: 1px solid var(--border); border-radius: 13px;
+      padding: 9px 12px; margin: 7px 0; cursor: pointer; transition: border-color 0.15s;
     }
     .list-row:hover { border-color: #fcd34d; }
+    .list-row.female-row { border-left: 3px solid #ec4899; }
     .list-row.matched { border-color: #10b981; background: rgba(6, 78, 59, 0.5); }
+    .list-spouse-btn {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 3px 9px; border-radius: 999px; font-size: 0.76rem; font-weight: 600; cursor: pointer;
+      background: rgba(236, 72, 153, 0.18); border: 1px solid rgba(244, 114, 182, 0.5); color: #fbcfe8;
+    }
+    .list-spouse-btn.husband {
+      background: rgba(56, 189, 248, 0.16); border-color: rgba(56, 189, 248, 0.45); color: #bae6fd;
+    }
 
     /* Detail Drawer */
     .drawer {
-      width: 330px; max-width: 92vw; flex-shrink: 0; background: rgba(10, 16, 30, 0.97);
+      width: 340px; max-width: 94vw; flex-shrink: 0; background: rgba(10, 16, 30, 0.98);
       border-left: 1px solid var(--border); padding: 15px; overflow-y: auto; display: none;
+      backdrop-filter: blur(20px);
     }
     .drawer.open { display: block; }
     .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.7rem; font-weight: 700; background: rgba(37, 99, 235, 0.25); color: #93c5fd; border: 1px solid rgba(59, 130, 246, 0.4); }
     .badge-gold { background: rgba(245, 158, 11, 0.2); color: #fcd34d; border-color: rgba(245, 158, 11, 0.45); }
+    .badge-rose { background: rgba(236, 72, 153, 0.22); color: #f9a8d4; border-color: rgba(236, 72, 153, 0.5); }
 
-    @media (max-width: 780px) {
-      .drawer {
-        position: fixed; inset: auto 0 0 0; width: 100%; max-width: 100%; max-height: 68dvh;
-        border-left: 0; border-top: 1px solid #f59e0b; z-index: 25; border-radius: 16px 16px 0 0;
-        padding-bottom: calc(16px + env(safe-area-inset-bottom));
-      }
+    @media (max-width: 900px) {
       header { padding: 8px 10px; gap: 7px; }
-      .brand p { display: none; }
+      .brand p { font-size: 0.68rem; }
       .toolbar {
         width: 100%; flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch;
         scrollbar-width: none; padding-bottom: 2px;
       }
       .toolbar::-webkit-scrollbar { display: none; }
       .toolbar > *, .toolbar .btn, .toolbar input, .toolbar select { flex-shrink: 0; min-height: 38px; }
-      .viewport { padding: 14px 10px 70px; }
-      .node-card { min-width: 116px; max-width: 142px; padding: 6px 8px; }
+    }
+    @media (max-width: 780px) {
+      .drawer {
+        position: fixed; inset: auto 0 0 0; width: 100%; max-width: 100%; max-height: 70dvh;
+        border-left: 0; border-top: 1.5px solid #f59e0b; z-index: 25; border-radius: 18px 18px 0 0;
+        padding-bottom: calc(18px + env(safe-area-inset-bottom));
+      }
+      .viewport { padding: 14px 10px 76px; }
+      .couple-wrap { gap: 10px; padding: 3px; }
+      .node-card { min-width: 104px; max-width: 128px; padding: 6px 7px; }
+      .node-avatar { width: 34px; height: 34px; font-size: 0.82rem; }
       .org-tree li { padding: 18px 4px 0 4px; }
-      .list-branch { margin-left: 12px; padding-left: 8px; }
+      .list-branch { margin-left: 11px; padding-left: 8px; }
     }
     @media (max-width: 480px) {
       .brand-badge { width: 32px; height: 32px; font-size: 16px; }
-      .brand h1 { font-size: 0.94rem; }
-      .node-card { min-width: 106px; max-width: 130px; }
-      .node-title { font-size: 0.75rem; }
-      .node-hi { font-size: 0.7rem; }
+      .brand h1 { font-size: 0.92rem; }
+      .node-card { min-width: 96px; max-width: 118px; }
+      .node-title { font-size: 0.72rem; }
+      .node-hi { font-size: 0.68rem; }
     }
   </style>
 </head>
@@ -172,26 +255,31 @@
       <div class="brand-badge">छ</div>
       <div>
         <h1>🌳 छाबड़ा जैन परिवार — इंटरैक्टिव वंशावली</h1>
-        <p id="tree-stats">Loading 71 members • हरसोली (राजस्थान)</p>
+        <p id="tree-stats">Loading members • हरसोली (राजस्थान)</p>
       </div>
     </div>
     <div class="toolbar">
-      <input id="search-in" placeholder="🔍 नाम / हिंदी / शहर..." oninput="applySearch()" style="width:170px;" />
+      <input id="search-in" placeholder="🔍 नाम / सिंड्रेला / शहर..." oninput="applySearch()" style="width:170px;" />
+      <div class="pill-group" title="फ़िल्टर">
+        <button class="pill-btn active" id="flt-all" onclick="setFilterMode('all')">👥 सभी</button>
+        <button class="pill-btn" id="flt-female" onclick="setFilterMode('female')">👩 महिलाएँ/बहुएँ</button>
+        <button class="pill-btn" id="flt-couples" onclick="setFilterMode('couples')">💍 जोड़े</button>
+      </div>
       <select id="branch-sel" onchange="renderActiveTree()">
         <option value="all">सभी शाखाएँ</option>
         <option value="Gopi Lal Ji Branch">Gopi Lal Ji Branch</option>
         <option value="Ghessa Lal Ji Branch">Ghessa Lal Ji Branch</option>
       </select>
       <div class="pill-group">
-        <button class="pill-btn active" id="mode-org" onclick="setMode('org')">🌲 Chart</button>
-        <button class="pill-btn" id="mode-list" onclick="setMode('list')">📋 List</button>
+        <button class="pill-btn active" id="mode-org" onclick="setMode('org')">🌲 वृक्ष</button>
+        <button class="pill-btn" id="mode-list" onclick="setMode('list')">🪪 कार्ड</button>
       </div>
       <button class="btn" onclick="expandAll()">➕ All</button>
-      <button class="btn" onclick="collapseDeep()">➖ Compact</button>
+      <button class="btn" onclick="collapseDeep()">➖ Gen 1-2</button>
       <button class="btn" onclick="setZoom(zoom + 0.12)">🔍+</button>
       <button class="btn" onclick="setZoom(zoom - 0.12)">🔍−</button>
       <button class="btn" onclick="fitTree()" title="स्क्रीन में फिट करें">⌖ Fit</button>
-      <button class="btn" onclick="setZoom(1)">↻</button>
+      <button class="btn" onclick="setZoom(1)">100%</button>
       <a class="btn btn-gold" href="/bhat" target="_blank" rel="noopener">🤖 BhatJi</a>
       <a class="btn btn-primary" href="/">← Portal</a>
     </div>
@@ -210,14 +298,15 @@
         <button class="btn" onclick="document.getElementById('detail-drawer').classList.remove('open')">✕</button>
       </div>
       <div style="display:flex;gap:11px;align-items:center;margin-bottom:10px;">
-        <img id="d-pic" class="node-pic" style="width:58px;height:58px;display:none;" alt="Photo" />
+        <img id="d-pic" class="node-avatar" style="width:58px;height:58px;display:none;" alt="Photo" />
+        <div id="d-avatar-fb" class="node-avatar" style="width:58px;height:58px;font-size:1.3rem;">छ</div>
         <div>
           <h2 id="d-name" style="margin:0;font-size:1.05rem;"></h2>
           <div id="d-hi" style="color:#fcd34d;font-weight:700;font-size:0.88rem;"></div>
           <div id="d-gen" style="font-size:0.75rem;color:var(--muted);"></div>
         </div>
       </div>
-      <div id="d-info" style="font-size:0.82rem;line-height:1.65;background:#0b1120;border:1px solid var(--border);border-radius:11px;padding:10px;margin-bottom:10px;"></div>
+      <div id="d-info" style="font-size:0.82rem;line-height:1.68;background:#0b1120;border:1px solid var(--border);border-radius:12px;padding:11px;margin-bottom:11px;"></div>
       <div style="display:flex;gap:7px;flex-wrap:wrap;">
         <a class="btn btn-primary" id="d-call" href="#">📞 Call</a>
         <a class="btn btn-emerald" id="d-wa" href="#" target="_blank" rel="noopener">💬 WhatsApp</a>
@@ -230,13 +319,18 @@
     let byCode = {};
     let childrenOf = {};
     let collapsed = new Set();
-    let selectedCode = '';
+    let selectedKey = '';
     let viewMode = 'org';
+    let filterMode = 'all';
     let zoom = 1;
     let searchMatches = new Set();
 
+    function isFemaleMember(m) {
+      return (m.gender || '').toLowerCase() === 'female' || (m.relationship || '').toLowerCase().includes('daughter');
+    }
+
     function setZoom(z) {
-      zoom = Math.max(0.28, Math.min(1.8, Number(z.toFixed(2))));
+      zoom = Math.max(0.24, Math.min(1.8, Number(z.toFixed(2))));
       document.getElementById('zoom-stage').style.transform = `scale(${zoom})`;
     }
     function fitTree() {
@@ -254,6 +348,12 @@
       viewMode = m;
       document.getElementById('mode-org').classList.toggle('active', m === 'org');
       document.getElementById('mode-list').classList.toggle('active', m === 'list');
+      if (m === 'list') setZoom(1);
+      renderActiveTree();
+    }
+    function setFilterMode(f) {
+      filterMode = f;
+      ['all', 'female', 'couples'].forEach(k => document.getElementById('flt-' + k).classList.toggle('active', k === f));
       renderActiveTree();
     }
     function expandAll() { collapsed.clear(); renderActiveTree(); }
@@ -268,14 +368,19 @@
       else collapsed.add(code);
       renderActiveTree();
     }
+
     function applySearch() {
       const q = document.getElementById('search-in').value.toLowerCase().trim();
       searchMatches.clear();
       if (q) {
         allMembers.forEach(m => {
-          const hay = [m.member_code, m.member_name, m.member_name_hi, m.spouse_name, m.spouse_name_hi, m.current_city, m.mobile_number].join(' ').toLowerCase();
-          if (hay.includes(q)) {
-            searchMatches.add(m.member_code);
+          const hayM = [m.member_code, m.member_name, m.member_name_hi, m.father_name, m.current_city, m.mobile_number].join(' ').toLowerCase();
+          const haySp = [m.spouse_name, m.spouse_name_hi, m.spouse_father_name, m.spouse_mother_name, m.spouse_origin].join(' ').toLowerCase();
+          const hitM = hayM.includes(q);
+          const hitSp = Boolean(m.spouse_name && haySp.includes(q));
+          if (hitM) searchMatches.add(m.member_code);
+          if (hitSp) searchMatches.add(`${m.member_code}__SPOUSE`);
+          if (hitM || hitSp) {
             let cur = m;
             while (cur && cur.parent_code) { collapsed.delete(cur.parent_code); cur = byCode[cur.parent_code]; }
           }
@@ -283,26 +388,29 @@
       }
       renderActiveTree();
       if (searchMatches.size) {
-        const first = document.querySelector(`[data-code="${[...searchMatches][0]}"]`);
+        const first = document.querySelector(`[data-key="${[...searchMatches][0]}"]`);
         if (first) first.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'center' });
       }
     }
 
     function openDetail(code) {
-      selectedCode = code;
+      selectedKey = code;
       const m = byCode[code]; if (!m) return;
-      document.getElementById('d-code').textContent = `${m.member_code} • Gen ${m.generation}`;
+      const fem = isFemaleMember(m);
+      document.getElementById('d-code').className = `badge ${fem ? 'badge-rose' : 'badge-gold'}`;
+      document.getElementById('d-code').textContent = `${m.member_code} • ${fem ? '♀ पुत्री / महिला' : '♂ सदस्य'}`;
       document.getElementById('d-name').textContent = m.member_name;
       document.getElementById('d-hi').textContent = m.member_name_hi || '';
       document.getElementById('d-gen').textContent = `${m.generation_title} • ${m.primary_branch}`;
-      const pic = document.getElementById('d-pic');
-      if (m.profile_pic_url) { pic.src = m.profile_pic_url; pic.style.display = 'block'; } else pic.style.display = 'none';
+      const pic = document.getElementById('d-pic'), fb = document.getElementById('d-avatar-fb');
+      if (m.profile_pic_url) { pic.src = m.profile_pic_url; pic.style.display = 'block'; fb.style.display = 'none'; }
+      else { pic.style.display = 'none'; fb.style.display = 'grid'; fb.textContent = (m.member_name_hi || m.member_name || 'छ').slice(0, 1); }
       const kids = childrenOf[m.member_code] || [];
       const kidsStr = kids.map(k => k.member_name_hi || k.member_name).join(', ') || '—';
       document.getElementById('d-info').innerHTML = `
         <div><strong>पिता:</strong> ${m.father_name_hi || m.father_name}</div>
         ${m.mother_name ? `<div><strong>माता:</strong> ${m.mother_name}</div>` : ''}
-        ${m.spouse_name ? `<div><strong>जीवनसाथी:</strong> ${m.spouse_name_hi || m.spouse_name}</div>` : ''}
+        ${m.spouse_name ? `<div><strong>${fem ? 'पति (Husband)' : 'पत्नी (Wife)'}:</strong> <a href="#" onclick="openSpouseDetail('${m.member_code}', event);return false;" style="color:#f9a8d4;font-weight:700;">💍 ${m.spouse_name_hi || m.spouse_name} (${m.spouse_name})</a></div>` : ''}
         <div><strong>जन्म तिथि:</strong> ${m.date_of_birth || '—'}</div>
         <div><strong>मोबाइल:</strong> ${m.mobile_number || '—'}</div>
         <div><strong>शहर:</strong> ${m.current_city || m.ancestral_origin || '—'}</div>
@@ -316,24 +424,112 @@
       renderActiveTree();
     }
 
+    function openSpouseDetail(memberCode, ev) {
+      if (ev) ev.stopPropagation();
+      const m = byCode[memberCode]; if (!m || !m.spouse_name) return;
+      selectedKey = `${memberCode}__SPOUSE`;
+      const isWife = !isFemaleMember(m);
+      document.getElementById('d-code').className = `badge ${isWife ? 'badge-rose' : 'badge-gold'}`;
+      document.getElementById('d-code').textContent = `${isWife ? '♀ पत्नी (बहू)' : '♂ पति (दामाद)'} • ${m.member_code}`;
+      document.getElementById('d-name').textContent = m.spouse_name;
+      document.getElementById('d-hi').textContent = m.spouse_name_hi || '';
+      document.getElementById('d-gen').textContent = `${m.generation_title} • ${m.primary_branch}`;
+      const pic = document.getElementById('d-pic'), fb = document.getElementById('d-avatar-fb');
+      pic.style.display = 'none'; fb.style.display = 'grid';
+      fb.textContent = (m.spouse_name_hi || m.spouse_name || 'प').slice(0, 1);
+      const kids = childrenOf[m.member_code] || [];
+      const kidsStr = kids.map(k => k.member_name_hi || k.member_name).join(', ') || '—';
+      document.getElementById('d-info').innerHTML = `
+        <div><strong>जीवनसाथी (${isWife ? 'पति' : 'पत्नी'}):</strong> <a href="#" onclick="openDetail('${m.member_code}');return false;" style="color:#93c5fd;font-weight:700;">${m.member_name_hi || m.member_name} (${m.member_name})</a></div>
+        <div><strong>ससुर / सास:</strong> ${m.father_name_hi || m.father_name}${m.mother_name ? ` व ${m.mother_name}` : ''}</div>
+        ${m.spouse_father_name ? `<div><strong>मायका (पिता):</strong> ${m.spouse_father_name}</div>` : ''}
+        ${m.spouse_mother_name ? `<div><strong>मायका (माता):</strong> ${m.spouse_mother_name}</div>` : ''}
+        ${m.spouse_origin ? `<div><strong>मूल स्थान:</strong> ${m.spouse_origin}</div>` : ''}
+        <div><strong>शहर:</strong> ${m.current_city || m.ancestral_origin || '—'}</div>
+        <div><strong>संतान (${kids.length}):</strong> ${kidsStr}</div>
+        <div style="margin-top:5px;color:#fde68a;font-size:0.75rem;"><strong>वंशावली:</strong> ${m.lineage_path_hi || m.lineage_path}</div>`;
+      const mob = String(m.mobile_number || '9000000001').replace(/\D/g, '');
+      const wa = mob.length === 10 ? '91' + mob : mob;
+      document.getElementById('d-call').href = `tel:${mob}`;
+      document.getElementById('d-wa').href = `https://wa.me/${wa}?text=${encodeURIComponent('🙏 जय जिनेन्द्र! ' + (m.spouse_name_hi || m.spouse_name))}`;
+      document.getElementById('detail-drawer').classList.add('open');
+      renderActiveTree();
+    }
+
+    function cardDimmed(isFemale, hasSpouse) {
+      if (filterMode === 'female') return !isFemale;
+      if (filterMode === 'couples') return !hasSpouse;
+      return false;
+    }
+
     function renderOrgSubtree(m) {
       const kids = childrenOf[m.member_code] || [];
       const isCol = collapsed.has(m.member_code);
-      const cls = ['node-card', `node-gen-${m.generation % 6}`, selectedCode === m.member_code ? 'selected' : '', searchMatches.has(m.member_code) ? 'matched' : ''].join(' ');
-      const picHtml = m.profile_pic_url ? `<img class="node-pic" src="${m.profile_pic_url}" alt="${m.member_name}" />` : '';
-      const spHtml = m.spouse_name ? `<div class="node-spouse">💍 ${m.spouse_name_hi || m.spouse_name}</div>` : '';
-      const togHtml = kids.length ? `<button class="toggle-btn" onclick="toggleNode('${m.member_code}', event)">${isCol ? `+ ${kids.length}` : `− ${kids.length}`}</button>` : '';
+      const fem = isFemaleMember(m);
+      const hasSp = Boolean(m.spouse_name);
+      const spIsWife = !fem;
+      const mDim = cardDimmed(fem, hasSp);
+      const spDim = hasSp ? cardDimmed(spIsWife, true) : false;
+
+      const mCls = [
+        'node-card', `node-gen-${m.generation % 6}`, fem ? 'node-female' : '',
+        selectedKey === m.member_code ? 'selected' : '',
+        searchMatches.has(m.member_code) ? 'matched' : '',
+        mDim ? 'dimmed' : '',
+      ].filter(Boolean).join(' ');
+
+      const avatarHtml = m.profile_pic_url
+        ? `<img class="node-avatar" src="${m.profile_pic_url}" alt="${m.member_name}" />`
+        : `<div class="node-avatar">${(m.member_name_hi || m.member_name || 'छ').slice(0, 1)}</div>`;
+      const roleBadge = m.generation === 0
+        ? `<span class="role-pill gold">👑 मूल पुरुष</span>`
+        : (fem ? `<span class="role-pill female">♀ पुत्री</span>` : `<span class="role-pill">♂ ${m.member_code}</span>`);
+
+      const memberCard = `
+        <div class="${mCls}" data-key="${m.member_code}" onclick="openDetail('${m.member_code}')">
+          ${avatarHtml}
+          ${roleBadge}
+          <div class="node-title">${m.member_name}</div>
+          <div class="node-hi">${m.member_name_hi || ''}</div>
+          <div class="node-sub">${m.current_city || `Gen ${m.generation}`}</div>
+        </div>`;
+
+      let spouseCard = '';
+      if (hasSp) {
+        const spKey = `${m.member_code}__SPOUSE`;
+        const spCls = [
+          'node-card', 'spouse-card', spIsWife ? 'wife' : 'husband',
+          selectedKey === spKey ? 'selected' : '',
+          searchMatches.has(spKey) ? 'matched' : '',
+          spDim ? 'dimmed' : '',
+        ].filter(Boolean).join(' ');
+        const spInit = (m.spouse_name_hi || m.spouse_name || 'प').slice(0, 1);
+        spouseCard = `
+          <div class="marriage-ring" title="जीवनसाथी">💍</div>
+          <div class="${spCls}" data-key="${spKey}" onclick="openSpouseDetail('${m.member_code}', event)">
+            <div class="node-avatar">${spInit}</div>
+            <span class="role-pill ${spIsWife ? 'female' : ''}">${spIsWife ? '♀ पत्नी' : '♂ पति'}</span>
+            <div class="node-title">${m.spouse_name}</div>
+            <div class="node-hi">${m.spouse_name_hi || ''}</div>
+            <div class="node-sub">${m.current_city || `Gen ${m.generation}`}</div>
+          </div>`;
+      }
+
+      const togHtml = kids.length ? `<button class="toggle-btn" onclick="toggleNode('${m.member_code}', event)">${isCol ? `+ ${kids.length} संतान` : `− ${kids.length}`}</button>` : '';
       const childrenHtml = (!isCol && kids.length) ? `<ul>${kids.map(renderOrgSubtree).join('')}</ul>` : '';
-      return `<li><div class="${cls}" data-code="${m.member_code}" onclick="openDetail('${m.member_code}')">${picHtml}<div class="node-title">${m.member_name}</div><div class="node-hi">${m.member_name_hi || ''}</div>${spHtml}<div class="node-sub">${m.current_city || `Gen ${m.generation}`}</div>${togHtml}</div>${childrenHtml}</li>`;
+      return `<li><div class="node-cluster"><div class="couple-wrap ${hasSp ? 'has-spouse' : ''}">${memberCard}${spouseCard}</div>${togHtml}</div>${childrenHtml}</li>`;
     }
 
     function renderListSubtree(m, isRoot) {
       const kids = childrenOf[m.member_code] || [];
       const isCol = collapsed.has(m.member_code);
-      const cls = ['list-row', searchMatches.has(m.member_code) ? 'matched' : ''].join(' ');
+      const fem = isFemaleMember(m);
+      const hasSp = Boolean(m.spouse_name);
+      const cls = ['list-row', fem ? 'female-row' : '', searchMatches.has(m.member_code) ? 'matched' : ''].filter(Boolean).join(' ');
+      const spBtn = hasSp ? `<button class="list-spouse-btn ${fem ? 'husband' : ''}" data-key="${m.member_code}__SPOUSE" onclick="openSpouseDetail('${m.member_code}', event)">${fem ? '♂ पति:' : '♀ पत्नी:'} ${m.spouse_name_hi || m.spouse_name} (${m.spouse_name})</button>` : '';
       const tog = kids.length ? `<button class="toggle-btn" onclick="toggleNode('${m.member_code}', event)">${isCol ? `+ ${kids.length}` : `− ${kids.length}`}</button>` : '';
       const body = (!isCol && kids.length) ? kids.map(k => renderListSubtree(k, false)).join('') : '';
-      return `<div class="${isRoot ? '' : 'list-branch'}"><div class="${cls}" data-code="${m.member_code}" onclick="openDetail('${m.member_code}')"><div><span class="badge">${m.member_code}</span> <strong>${m.member_name}</strong> <span style="color:#fcd34d;">(${m.member_name_hi || ''})</span> ${m.spouse_name ? `<span style="color:#f9a8d4;font-size:0.78rem;">💍 ${m.spouse_name_hi || m.spouse_name}</span>` : ''}</div><div style="display:flex;align-items:center;gap:6px;"><span style="font-size:0.75rem;color:#94a3b8;">Gen ${m.generation}</span>${tog}</div></div>${body}</div>`;
+      return `<div class="${isRoot ? '' : 'list-branch'}"><div class="${cls}" data-key="${m.member_code}" onclick="openDetail('${m.member_code}')"><div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap;"><span class="badge ${fem ? 'badge-rose' : ''}">${fem ? '♀' : '♂'} ${m.member_code}</span> <strong>${m.member_name}</strong> <span style="color:#fcd34d;">(${m.member_name_hi || ''})</span> ${spBtn}</div><div style="display:flex;align-items:center;gap:6px;"><span style="font-size:0.75rem;color:#94a3b8;">${m.current_city || ''} • Gen ${m.generation}</span>${tog}</div></div>${body}</div>`;
     }
 
     function renderActiveTree() {
@@ -356,7 +552,7 @@
     const vp = document.getElementById('viewport');
     let dragging = false, sx = 0, sy = 0, sl = 0, st = 0;
     vp.addEventListener('pointerdown', e => {
-      if (e.target.closest('.node-card, .list-row, button')) return;
+      if (e.target.closest('.node-card, .list-row, .list-spouse-btn, button')) return;
       dragging = true; sx = e.clientX; sy = e.clientY; sl = vp.scrollLeft; st = vp.scrollTop;
     });
     window.addEventListener('pointermove', e => { if (dragging) { vp.scrollLeft = sl - (e.clientX - sx); vp.scrollTop = st - (e.clientY - sy); } });
@@ -368,10 +564,11 @@
       byCode = {}; childrenOf = {};
       allMembers.forEach(m => { byCode[m.member_code] = m; });
       allMembers.forEach(m => { if (m.parent_code) (childrenOf[m.parent_code] = childrenOf[m.parent_code] || []).push(m); });
-      document.getElementById('tree-stats').textContent = `${allMembers.length} सदस्य • हरसोली (राजस्थान) • क्लिक करें या ब्रांच फैलाएँ`;
-      if (window.innerWidth <= 780) collapseDeep();
-      else renderActiveTree();
-      if (window.innerWidth <= 780) requestAnimationFrame(fitTree);
+      const spouseCount = allMembers.filter(m => m.spouse_name).length;
+      const femaleCount = allMembers.filter(m => isFemaleMember(m)).length + allMembers.filter(m => m.spouse_name && !isFemaleMember(m)).length;
+      document.getElementById('tree-stats').textContent = `${allMembers.length} वंशज + ${spouseCount} जीवनसाथी (${allMembers.length + spouseCount} कुल) • ♀ ${femaleCount} महिलाएँ/बहुएँ • हरसोली`;
+      renderActiveTree();
+      if (window.innerWidth <= 780) setZoom(0.68);
     }
     boot();
   </script>
