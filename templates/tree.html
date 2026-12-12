@@ -274,8 +274,9 @@
         <button class="pill-btn active" id="mode-org" onclick="setMode('org')">🌲 वृक्ष</button>
         <button class="pill-btn" id="mode-list" onclick="setMode('list')">🪪 कार्ड</button>
       </div>
-      <button class="btn" onclick="expandAll()">➕ All</button>
-      <button class="btn" onclick="collapseDeep()">➖ Gen 1-2</button>
+      <button class="btn" onclick="expandAll()" title="पूरा ट्री खोलें">➕ Expand All</button>
+      <button class="btn" onclick="collapseAll()" title="पूरा ट्री समेटें">➖ Collapse All</button>
+      <button class="btn" onclick="collapseDeep()" title="केवल पीढ़ी 1-2">🌿 Gen 1-2</button>
       <button class="btn" onclick="setZoom(zoom + 0.12)">🔍+</button>
       <button class="btn" onclick="setZoom(zoom - 0.12)">🔍−</button>
       <button class="btn" onclick="fitTree()" title="स्क्रीन में फिट करें">⌖ Fit</button>
@@ -357,6 +358,11 @@
       renderActiveTree();
     }
     function expandAll() { collapsed.clear(); renderActiveTree(); }
+    function collapseAll() {
+      collapsed.clear();
+      allMembers.forEach(m => { if ((childrenOf[m.member_code] || []).length) collapsed.add(m.member_code); });
+      renderActiveTree();
+    }
     function collapseDeep() {
       collapsed.clear();
       allMembers.forEach(m => { if (m.generation >= 3 && (childrenOf[m.member_code] || []).length) collapsed.add(m.member_code); });
@@ -570,6 +576,11 @@
       renderActiveTree();
       if (window.innerWidth <= 780) setZoom(0.68);
     }
+    try {
+      const bc = new BroadcastChannel('chhabra_tree');
+      bc.onmessage = () => boot();
+    } catch (_) {}
+    window.addEventListener('storage', (e) => { if (e.key === 'chhabra_tree_updated') boot(); });
     boot();
   </script>
 </body>

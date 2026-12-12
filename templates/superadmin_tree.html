@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>🛡️ SuperAdmin Tree Editor — छाबड़ा जैन परिवार</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="alternate icon" href="/favicon.ico" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #050814;
+      --card: rgba(15, 23, 42, 0.92);
+      --border: rgba(148, 163, 184, 0.24);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --gold: #f59e0b;
+      --line: rgba(96, 165, 250, 0.48);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100dvh; overflow: hidden;
+      font-family: 'Noto Sans Devanagari', 'Outfit', system-ui, sans-serif;
+      background:
+        radial-gradient(circle at 10% 8%, rgba(245, 158, 11, 0.14), transparent 34%),
+        radial-gradient(circle at 88% 8%, rgba(236, 72, 153, 0.14), transparent 36%),
+        radial-gradient(circle at top, #172554 0%, #070b14 58%, #020617 100%);
+      color: var(--text); display: flex; flex-direction: column;
+    }
+    header {
+      flex-shrink: 0; display: flex; flex-direction: column; gap: 7px;
+      padding: 8px 14px; background: rgba(7, 11, 20, 0.96); backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--border);
+    }
+    .top-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+    .brand { display: flex; align-items: center; gap: 9px; }
+    .brand-badge {
+      width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; font-weight: 800; color: #fff;
+      background: linear-gradient(135deg, #f59e0b, #ec4899 60%, #2563eb); flex-shrink: 0;
+    }
+    .brand h1 { margin: 0; font-size: clamp(0.92rem, 2vw, 1.1rem); color: #fcd34d; }
+    .brand p { margin: 1px 0 0; font-size: 0.7rem; color: #cbd5e1; }
+    .admin-bar { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    input, select, textarea {
+      background: #0b1120; border: 1px solid var(--border); color: var(--text);
+      padding: 6px 9px; border-radius: 9px; font-size: 0.79rem; font-family: inherit;
+    }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: #60a5fa; }
+    .btn {
+      border: 1px solid var(--border); background: #1e293b; color: #f8fafc; padding: 6px 10px;
+      border-radius: 9px; cursor: pointer; font-weight: 600; font-size: 0.76rem; text-decoration: none;
+      display: inline-flex; align-items: center; justify-content: center; gap: 4px; white-space: nowrap;
+    }
+    .btn-primary { background: linear-gradient(135deg, #2563eb, #1d4ed8); border-color: #60a5fa; }
+    .btn-gold { background: linear-gradient(135deg, #f59e0b, #d97706); border-color: #fcd34d; color: #070b14; }
+    .btn-emerald { background: linear-gradient(135deg, #10b981, #059669); border-color: #34d399; }
+    .btn-danger { background: rgba(239, 68, 68, 0.22); border-color: rgba(239, 68, 68, 0.55); color: #fca5a5; }
+    .badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 0.7rem; font-weight: 700; background: rgba(37, 99, 235, 0.25); color: #93c5fd; border: 1px solid rgba(59, 130, 246, 0.45); }
+    .badge-gold { background: rgba(245, 158, 11, 0.2); color: #fcd34d; border-color: rgba(245, 158, 11, 0.5); }
+    .badge-green { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; border-color: rgba(16, 185, 129, 0.5); }
+    .pill-group { display: inline-flex; background: #0b1120; border: 1px solid var(--border); border-radius: 999px; padding: 2px; }
+    .pill-btn { border: 0; background: transparent; color: var(--muted); padding: 4px 9px; border-radius: 999px; cursor: pointer; font-size: 0.73rem; font-weight: 600; white-space: nowrap; }
+    .pill-btn.active { background: linear-gradient(135deg, #2563eb, #ec4899); color: #fff; }
+
+    .workspace { flex: 1; min-height: 0; display: flex; position: relative; }
+    .viewport {
+      flex: 1; min-width: 0; overflow: auto; padding: 20px 22px 72px; cursor: grab;
+      -webkit-overflow-scrolling: touch; touch-action: pan-x pan-y;
+      background-image: radial-gradient(rgba(148, 163, 184, 0.1) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+    .viewport:active { cursor: grabbing; }
+    .zoom-stage { transform-origin: top left; display: inline-block; min-width: 100%; }
+
+    .org-tree ul { padding-top: 22px; position: relative; display: flex; justify-content: center; margin: 0; padding-left: 0; list-style: none; }
+    .org-tree li { text-align: center; list-style-type: none; position: relative; padding: 22px 7px 0 7px; }
+    .org-tree li::before, .org-tree li::after { content: ''; position: absolute; top: 0; right: 50%; border-top: 2px solid var(--line); width: 50%; height: 22px; }
+    .org-tree li::after { right: auto; left: 50%; border-left: 2px solid var(--line); }
+    .org-tree li:only-child::after, .org-tree li:only-child::before { display: none; }
+    .org-tree li:only-child { padding-top: 0; }
+    .org-tree li:first-child::before, .org-tree li:last-child::after { border: 0 none; }
+    .org-tree li:last-child::before { border-right: 2px solid var(--line); border-radius: 0 8px 0 0; }
+    .org-tree li:first-child::after { border-radius: 8px 0 0 0; }
+    .org-tree ul ul::before { content: ''; position: absolute; top: 0; left: 50%; border-left: 2px solid var(--line); width: 0; height: 22px; }
+
+    .node-cluster { display: inline-flex; flex-direction: column; align-items: center; gap: 4px; position: relative; }
+    .couple-wrap { display: inline-flex; align-items: stretch; justify-content: center; gap: 12px; position: relative; padding: 4px; border-radius: 16px; background: rgba(15, 23, 42, 0.42); border: 1px solid rgba(148, 163, 184, 0.14); }
+    .couple-wrap.has-spouse::before { content: ''; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 22px; height: 2px; background: linear-gradient(90deg, #f59e0b, #ec4899); z-index: 0; }
+    .marriage-ring { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 2; width: 20px; height: 20px; border-radius: 50%; background: #0f172a; border: 1.5px solid #f472b6; display: grid; place-items: center; font-size: 0.62rem; pointer-events: none; }
+
+    .node-card {
+      display: inline-flex; flex-direction: column; align-items: center; gap: 3px;
+      min-width: 122px; max-width: 148px; padding: 7px 8px; border-radius: 13px;
+      background: var(--card); border: 1.5px solid var(--border); cursor: pointer; position: relative; z-index: 1;
+      transition: transform 0.15s, border-color 0.15s;
+    }
+    .node-card:hover { transform: translateY(-2px); border-color: #fcd34d; }
+    .node-card.selected { border-color: #f59e0b !important; box-shadow: 0 0 22px rgba(245, 158, 11, 0.65); }
+    .node-card.matched { border-color: #10b981 !important; box-shadow: 0 0 22px rgba(16, 185, 129, 0.78); }
+    .node-female { border-color: #ec4899 !important; background: linear-gradient(155deg, rgba(131, 24, 67, 0.48), rgba(15, 23, 42, 0.95)); }
+    .spouse-card.wife { border-color: #f472b6; background: linear-gradient(155deg, rgba(157, 23, 77, 0.5), rgba(30, 27, 75, 0.92)); }
+    .spouse-card.husband { border-color: #38bdf8; background: linear-gradient(155deg, rgba(12, 74, 110, 0.5), rgba(15, 23, 42, 0.95)); }
+    .node-avatar {
+      width: 36px; height: 36px; border-radius: 50%; object-fit: cover; border: 2px solid #fcd34d;
+      display: grid; place-items: center; font-weight: 800; font-size: 0.86rem; background: linear-gradient(135deg, #2563eb, #1e40af);
+    }
+    .node-female .node-avatar, .spouse-card.wife .node-avatar { border-color: #f9a8d4; background: linear-gradient(135deg, #db2777, #9333ea); }
+    .node-title { font-weight: 700; font-size: 0.77rem; color: #fff; line-height: 1.2; }
+    .node-hi { font-size: 0.72rem; color: #fcd34d; font-weight: 600; }
+    .node-sub { font-size: 0.64rem; color: var(--muted); }
+    .card-actions { display: flex; gap: 4px; margin-top: 3px; }
+    .mini-btn { border: 1px solid rgba(148,163,184,0.35); background: #0f172a; color: #e2e8f0; border-radius: 7px; padding: 2px 6px; font-size: 0.64rem; font-weight: 700; cursor: pointer; }
+    .mini-btn:hover { background: #2563eb; border-color: #60a5fa; }
+    .toggle-btn { margin-top: 2px; border: 1px solid rgba(96, 165, 250, 0.5); background: #0f172a; color: #93c5fd; border-radius: 999px; padding: 2px 9px; font-size: 0.66rem; font-weight: 700; cursor: pointer; }
+
+    .list-tree { max-width: 960px; margin: 0 auto; text-align: left; }
+    .list-branch { margin-left: 18px; border-left: 1.5px dashed rgba(96, 165, 250, 0.36); padding-left: 11px; }
+    .list-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 8px 11px; margin: 6px 0; cursor: pointer; }
+    .list-row.female-row { border-left: 3px solid #ec4899; }
+    .list-row.matched { border-color: #10b981; background: rgba(6, 78, 59, 0.45); }
+
+    /* Editor Drawer */
+    .drawer {
+      width: 400px; max-width: 96vw; flex-shrink: 0; background: rgba(10, 16, 30, 0.98);
+      border-left: 1.5px solid rgba(245, 158, 11, 0.45); padding: 14px; overflow-y: auto; display: none;
+    }
+    .drawer.open { display: block; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+    .form-grid label { display: block; font-size: 0.7rem; color: #93c5fd; margin-bottom: 2px; font-weight: 600; }
+    .form-grid input, .form-grid select { width: 100%; }
+    .full { grid-column: 1 / -1; }
+    .toast { position: fixed; bottom: 18px; left: 18px; z-index: 60; background: #0f172a; border: 1.5px solid #10b981; color: #6ee7b7; padding: 9px 14px; border-radius: 10px; font-size: 0.82rem; font-weight: 600; display: none; box-shadow: 0 10px 28px rgba(0,0,0,0.6); }
+
+    @media (max-width: 900px) {
+      header { padding: 7px 10px; }
+      .toolbar { width: 100%; flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; padding-bottom: 2px; }
+      .toolbar::-webkit-scrollbar { display: none; }
+      .toolbar > * { flex-shrink: 0; min-height: 36px; }
+    }
+    @media (max-width: 780px) {
+      .drawer {
+        position: fixed; inset: auto 0 0 0; width: 100%; max-width: 100%; max-height: 78dvh;
+        border-left: 0; border-top: 2px solid #f59e0b; z-index: 30; border-radius: 18px 18px 0 0;
+        padding-bottom: calc(18px + env(safe-area-inset-bottom));
+      }
+      .node-card { min-width: 102px; max-width: 126px; padding: 6px; }
+      .form-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="top-row">
+      <div class="brand">
+        <div class="brand-badge">🛡️</div>
+        <div>
+          <h1>SuperAdmin Tree Editor — छाबड़ा परिवार</h1>
+          <p id="tree-stats">Live PostgreSQL Sync • हर बदलाव यूज़र्स को तुरंत दिखेगा</p>
+        </div>
+      </div>
+      <div class="admin-bar">
+        <input id="sa-mob" value="8946919241" placeholder="Admin Mobile" style="width:118px;" />
+        <input id="sa-pin" type="password" placeholder="PIN (8946) / OTP" style="width:128px;" onkeydown="if(event.key==='Enter') unlockAdmin()" />
+        <button class="btn" onclick="reqOtp()">OTP</button>
+        <button class="btn btn-primary" onclick="unlockAdmin()">Unlock</button>
+        <span class="badge badge-gold" id="sa-badge">Locked</span>
+      </div>
+    </div>
+    <div class="toolbar">
+      <input id="search-in" placeholder="🔍 नाम / पत्नी / मोबाइल..." oninput="applySearch()" style="width:165px;" />
+      <select id="branch-sel" onchange="renderActiveTree()">
+        <option value="all">सभी शाखाएँ</option>
+        <option value="Gopi Lal Ji Branch">Gopi Lal Ji Branch</option>
+        <option value="Ghessa Lal Ji Branch">Ghessa Lal Ji Branch</option>
+      </select>
+      <div class="pill-group">
+        <button class="pill-btn active" id="mode-org" onclick="setMode('org')">🌲 वृक्ष</button>
+        <button class="pill-btn" id="mode-list" onclick="setMode('list')">🪪 लिस्ट</button>
+      </div>
+      <button class="btn btn-emerald" onclick="openEditor(null, 'CHB-01')">➕ Add Member</button>
+      <button class="btn" onclick="expandAll()">➕ Expand All</button>
+      <button class="btn" onclick="collapseAll()">➖ Collapse All</button>
+      <button class="btn" onclick="setZoom(zoom + 0.12)">🔍+</button>
+      <button class="btn" onclick="setZoom(zoom - 0.12)">🔍−</button>
+      <button class="btn" onclick="fitTree()">⌖ Fit</button>
+      <a class="btn btn-gold" href="/tree" target="_blank" rel="noopener">🌳 Public Tree ↗</a>
+      <a class="btn btn-primary" href="/">← Portal</a>
+    </div>
+  </header>
+
+  <div class="workspace">
+    <div class="viewport" id="viewport">
+      <div class="zoom-stage" id="zoom-stage">
+        <div id="tree-root" class="org-tree">Loading editable tree...</div>
+      </div>
+    </div>
+
+    <aside class="drawer" id="editor-drawer">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <span class="badge badge-gold" id="ed-title">✏️ Edit Member</span>
+        <button class="btn" onclick="closeEditor()">✕</button>
+      </div>
+      <div id="ed-lock-warn" style="display:none;background:rgba(245,158,11,0.16);border:1px solid #f59e0b;border-radius:10px;padding:8px 10px;font-size:0.77rem;color:#fde68a;margin-bottom:10px;">
+        🔒 सेव करने के लिए ऊपर Superadmin PIN (`8946`) डालकर <strong>Unlock</strong> दबाएँ।
+      </div>
+      <div class="form-grid">
+        <div><label>Member Code</label><input id="e-code" placeholder="Auto e.g. CHB-72" /></div>
+        <div><label>Approval Status</label><select id="e-approval"><option value="approved">approved</option><option value="pending">pending</option><option value="rejected">rejected</option></select></div>
+        <div><label>Name (English) *</label><input id="e-name" /></div>
+        <div><label>नाम (हिंदी)</label><input id="e-name-hi" /></div>
+        <div><label>Date of Birth (DOB)</label><input type="date" id="e-dob" /></div>
+        <div><label>Mobile Number</label><input id="e-mobile" placeholder="10-digit mobile" /></div>
+        <div><label>Gender</label><select id="e-gender"><option>Male</option><option>Female</option><option>Other</option></select></div>
+        <div><label>Relationship</label><select id="e-rel"><option>Son</option><option>Daughter</option><option>Patriarch (मूल पुरुष)</option><option>Branch Head</option><option>Sub-Branch</option><option>Lineage Member</option></select></div>
+        <div class="full"><label>Parent (Father / Mother in Tree)</label><select id="e-parent"></select></div>
+        <div><label>Mother Name</label><input id="e-mother" /></div>
+        <div><label>Primary Branch</label><select id="e-branch"><option value="">Auto (Inherit)</option><option value="Root">Root</option><option value="Gopi Lal Ji Branch">Gopi Lal Ji Branch</option><option value="Ghessa Lal Ji Branch">Ghessa Lal Ji Branch</option></select></div>
+        <div><label>Spouse (EN)</label><input id="e-spouse" /></div>
+        <div><label>जीवनसाथी (हिंदी)</label><input id="e-spouse-hi" /></div>
+        <div><label>Spouse Father</label><input id="e-sp-father" /></div>
+        <div><label>Spouse Mother</label><input id="e-sp-mother" /></div>
+        <div><label>Spouse Origin (मायका)</label><input id="e-sp-origin" /></div>
+        <div><label>Current City</label><input id="e-city" placeholder="Harsoli, Jaipur, Kishangarh..." /></div>
+        <div class="full"><label>Occupation</label><input id="e-occ" /></div>
+        <div class="full"><label>Profile Pic URL / Upload</label><div style="display:flex;gap:6px;"><input id="e-pic" placeholder="/static/... or URL" style="flex:1;" /><input type="file" id="e-pic-file" accept="image/*" style="width:110px;" onchange="handlePicUpload(event)" /></div></div>
+      </div>
+      <div style="display:flex;gap:7px;flex-wrap:wrap;">
+        <button class="btn btn-emerald" style="flex:1;" onclick="saveMember()">💾 Save & Publish Live</button>
+        <button class="btn btn-primary" id="e-add-child-btn" onclick="openChildFromEditor()">+ Child</button>
+        <button class="btn btn-danger" id="e-del-btn" onclick="deleteEditingMember()">🗑️</button>
+      </div>
+    </aside>
+  </div>
+  <div class="toast" id="toast"></div>
+
+  <script>
+    let allMembers = [], byCode = {}, childrenOf = {}, collapsed = new Set(), selectedKey = '', viewMode = 'org', zoom = 1, searchMatches = new Set();
+    let unlocked = localStorage.getItem('chhabra_super_unlocked') === '1';
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg; t.style.display = 'block';
+      clearTimeout(t._tm); t._tm = setTimeout(() => { t.style.display = 'none'; }, 3200);
+    }
+    function syncAdminBadge() {
+      const b = document.getElementById('sa-badge');
+      b.textContent = unlocked ? 'Unlocked ✓' : 'Locked';
+      b.className = `badge ${unlocked ? 'badge-green' : 'badge-gold'}`;
+      document.getElementById('ed-lock-warn').style.display = unlocked ? 'none' : 'block';
+    }
+    async function reqOtp() {
+      const mob = document.getElementById('sa-mob').value.trim();
+      const r = await fetch('/api/auth/request-otp', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ mobile_number: mob }) }).then(x => x.json());
+      if (r.otp_code) showToast(`OTP: ${r.otp_code}`);
+    }
+    async function unlockAdmin() {
+      const mob = document.getElementById('sa-mob').value.trim(), code = document.getElementById('sa-pin').value.trim();
+      const res = await fetch('/api/auth/admin-login', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ mobile_number: mob, code }) });
+      const data = await res.json();
+      if (res.ok && data.verified) {
+        unlocked = true; localStorage.setItem('chhabra_super_unlocked', '1');
+        syncAdminBadge(); showToast('✅ SuperAdmin Tree Unlocked!');
+      } else showToast(data.detail || 'Invalid PIN / OTP');
+    }
+
+    function isFemaleMember(m) { return (m.gender || '').toLowerCase() === 'female' || (m.relationship || '').toLowerCase().includes('daughter'); }
+    function setZoom(z) { zoom = Math.max(0.24, Math.min(1.8, Number(z.toFixed(2)))); document.getElementById('zoom-stage').style.transform = `scale(${zoom})`; }
+    function fitTree() {
+      if (viewMode !== 'org') { setZoom(1); return; }
+      const r = document.getElementById('tree-root'), v = document.getElementById('viewport');
+      r.style.width = 'max-content';
+      setZoom(Math.min(1, Math.max(260, v.clientWidth - 28) / (r.scrollWidth || 1)));
+      v.scrollLeft = 0;
+    }
+    function setMode(m) {
+      viewMode = m;
+      document.getElementById('mode-org').classList.toggle('active', m === 'org');
+      document.getElementById('mode-list').classList.toggle('active', m === 'list');
+      if (m === 'list') setZoom(1);
+      renderActiveTree();
+    }
+    function expandAll() { collapsed.clear(); renderActiveTree(); }
+    function collapseAll() { collapsed.clear(); allMembers.forEach(m => { if ((childrenOf[m.member_code] || []).length) collapsed.add(m.member_code); }); renderActiveTree(); }
+    function toggleNode(code, ev) { if (ev) ev.stopPropagation(); if (collapsed.has(code)) collapsed.delete(code); else collapsed.add(code); renderActiveTree(); }
+
+    function applySearch() {
+      const q = document.getElementById('search-in').value.toLowerCase().trim();
+      searchMatches.clear();
+      if (q) {
+        allMembers.forEach(m => {
+          const hayM = [m.member_code, m.member_name, m.member_name_hi, m.mobile_number, m.current_city].join(' ').toLowerCase();
+          const haySp = [m.spouse_name, m.spouse_name_hi].join(' ').toLowerCase();
+          if (hayM.includes(q)) searchMatches.add(m.member_code);
+          if (m.spouse_name && haySp.includes(q)) searchMatches.add(`${m.member_code}__SPOUSE`);
+          if (hayM.includes(q) || (m.spouse_name && haySp.includes(q))) {
+            let cur = m; while (cur && cur.parent_code) { collapsed.delete(cur.parent_code); cur = byCode[cur.parent_code]; }
+          }
+        });
+      }
+      renderActiveTree();
+      if (searchMatches.size) { const el = document.querySelector(`[data-key="${[...searchMatches][0]}"]`); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'center' }); }
+    }
+
+    function openEditor(code, defaultParent = null, focusSpouse = false) {
+      selectedKey = focusSpouse && code ? `${code}__SPOUSE` : (code || '');
+      const m = code ? byCode[code] : null;
+      document.getElementById('e-parent').innerHTML = '<option value="">(Root)</option>' + allMembers.map(x => `<option value="${x.member_code}">${x.member_code} — ${x.member_name} (${x.member_name_hi || ''})</option>`).join('');
+      document.getElementById('ed-title').textContent = m ? `✏️ Edit ${m.member_code} (${m.member_name})` : '➕ Add New Member';
+      document.getElementById('e-code').value = m ? m.member_code : '';
+      document.getElementById('e-code').disabled = Boolean(m);
+      document.getElementById('e-approval').value = m ? (m.approval_status || 'approved') : 'approved';
+      document.getElementById('e-name').value = m ? (m.member_name || '') : '';
+      document.getElementById('e-name-hi').value = m ? (m.member_name_hi || '') : '';
+      document.getElementById('e-dob').value = m ? (m.date_of_birth || '') : '';
+      document.getElementById('e-mobile').value = m ? (m.mobile_number || '') : '';
+      document.getElementById('e-gender').value = m ? (m.gender || 'Male') : 'Male';
+      document.getElementById('e-rel').value = m ? (m.relationship || 'Son') : 'Son';
+      document.getElementById('e-parent').value = m ? (m.parent_code || '') : (defaultParent || 'CHB-01');
+      document.getElementById('e-mother').value = m ? (m.mother_name || '') : '';
+      document.getElementById('e-branch').value = m ? (m.primary_branch || '') : '';
+      document.getElementById('e-spouse').value = m ? (m.spouse_name || '') : '';
+      document.getElementById('e-spouse-hi').value = m ? (m.spouse_name_hi || '') : '';
+      document.getElementById('e-sp-father').value = m ? (m.spouse_father_name || '') : '';
+      document.getElementById('e-sp-mother').value = m ? (m.spouse_mother_name || '') : '';
+      document.getElementById('e-sp-origin').value = m ? (m.spouse_origin || '') : '';
+      document.getElementById('e-city').value = m ? (m.current_city || '') : '';
+      document.getElementById('e-occ').value = m ? (m.occupation || '') : '';
+      document.getElementById('e-pic').value = m ? (m.profile_pic_url || '') : '';
+      document.getElementById('e-del-btn').style.display = m && m.member_code !== 'CHB-01' ? 'inline-flex' : 'none';
+      document.getElementById('e-add-child-btn').style.display = m ? 'inline-flex' : 'none';
+      document.getElementById('editor-drawer').classList.add('open');
+      syncAdminBadge();
+      if (focusSpouse) setTimeout(() => document.getElementById('e-spouse').focus(), 100);
+      renderActiveTree();
+    }
+    function closeEditor() { document.getElementById('editor-drawer').classList.remove('open'); }
+    function openChildFromEditor() { const pc = document.getElementById('e-code').value.trim(); if (pc) openEditor(null, pc, false); }
+
+    function handlePicUpload(ev) {
+      const f = ev.target.files?.[0]; if (!f) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const c = document.createElement('canvas');
+          const sc = Math.min(1, 300 / Math.max(img.width, img.height));
+          c.width = Math.round(img.width * sc); c.height = Math.round(img.height * sc);
+          c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+          document.getElementById('e-pic').value = c.toDataURL('image/jpeg', 0.82);
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(f);
+    }
+
+    async function saveMember() {
+      if (!unlocked) { showToast('🔒 पहले ऊपर Unlock बटन से Superadmin लॉगिन करें'); document.getElementById('sa-pin').focus(); return; }
+      const payload = {
+        member_code: document.getElementById('e-code').value.trim() || null,
+        member_name: document.getElementById('e-name').value.trim(),
+        member_name_hi: document.getElementById('e-name-hi').value.trim(),
+        date_of_birth: document.getElementById('e-dob').value.trim(),
+        mobile_number: document.getElementById('e-mobile').value.trim() || null,
+        gender: document.getElementById('e-gender').value,
+        relationship: document.getElementById('e-rel').value,
+        parent_code: document.getElementById('e-parent').value || null,
+        mother_name: document.getElementById('e-mother').value.trim(),
+        primary_branch: document.getElementById('e-branch').value || null,
+        spouse_name: document.getElementById('e-spouse').value.trim(),
+        spouse_name_hi: document.getElementById('e-spouse-hi').value.trim(),
+        spouse_father_name: document.getElementById('e-sp-father').value.trim(),
+        spouse_mother_name: document.getElementById('e-sp-mother').value.trim(),
+        spouse_origin: document.getElementById('e-sp-origin').value.trim(),
+        current_city: document.getElementById('e-city').value.trim(),
+        occupation: document.getElementById('e-occ').value.trim(),
+        profile_pic_url: document.getElementById('e-pic').value.trim(),
+        approval_status: document.getElementById('e-approval').value,
+      };
+      if (!payload.member_name) return showToast('Member Name (English) required!');
+      const res = await fetch('/api/admin/members', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(payload) });
+      const data = await res.json();
+      if (!res.ok) return showToast(data.detail || 'Save failed');
+      try { new BroadcastChannel('chhabra_tree').postMessage({ updated: true }); } catch (_) {}
+      localStorage.setItem('chhabra_tree_updated', String(Date.now()));
+      await boot();
+      openEditor(data.member.member_code, null, false);
+      showToast(`✅ ${data.member.member_name} (${data.member.member_code}) सेव हो गया!`);
+    }
+
+    async function deleteEditingMember() {
+      if (!unlocked) return showToast('🔒 Unlock Superadmin first');
+      const code = document.getElementById('e-code').value.trim();
+      if (!code || !confirm(`Delete member ${code}?`)) return;
+      const res = await fetch(`/api/admin/members/${code}`, { method: 'DELETE' });
+      if (!res.ok) return showToast('Delete failed');
+      closeEditor();
+      try { new BroadcastChannel('chhabra_tree').postMessage({ updated: true }); } catch (_) {}
+      localStorage.setItem('chhabra_tree_updated', String(Date.now()));
+      await boot();
+      showToast(`🗑️ ${code} हटाया गया`);
+    }
+
+    function renderOrgSubtree(m) {
+      const kids = childrenOf[m.member_code] || [], isCol = collapsed.has(m.member_code), fem = isFemaleMember(m), hasSp = Boolean(m.spouse_name), spIsWife = !fem;
+      const mCls = ['node-card', fem ? 'node-female' : '', selectedKey === m.member_code ? 'selected' : '', searchMatches.has(m.member_code) ? 'matched' : ''].filter(Boolean).join(' ');
+      const av = m.profile_pic_url ? `<img class="node-avatar" src="${m.profile_pic_url}" alt="${m.member_name}" />` : `<div class="node-avatar">${(m.member_name_hi || m.member_name || 'छ').slice(0,1)}</div>`;
+      const memberCard = `
+        <div class="${mCls}" data-key="${m.member_code}" onclick="openEditor('${m.member_code}', null, false)">
+          ${av}
+          <div class="node-title">${m.member_name}</div>
+          <div class="node-hi">${m.member_name_hi || ''}</div>
+          <div class="node-sub">${m.date_of_birth || '—'} • ${m.mobile_number || ''}</div>
+          <div class="card-actions">
+            <button class="mini-btn" onclick="event.stopPropagation();openEditor('${m.member_code}')">✏️ Edit</button>
+            <button class="mini-btn" onclick="event.stopPropagation();openEditor(null,'${m.member_code}')">+ Child</button>
+          </div>
+        </div>`;
+      let spouseCard = '';
+      if (hasSp) {
+        const spKey = `${m.member_code}__SPOUSE`;
+        const spCls = ['node-card', 'spouse-card', spIsWife ? 'wife' : 'husband', selectedKey === spKey ? 'selected' : '', searchMatches.has(spKey) ? 'matched' : ''].filter(Boolean).join(' ');
+        spouseCard = `
+          <div class="marriage-ring">💍</div>
+          <div class="${spCls}" data-key="${spKey}" onclick="openEditor('${m.member_code}', null, true)">
+            <div class="node-avatar">${(m.spouse_name_hi || m.spouse_name || 'प').slice(0,1)}</div>
+            <div class="node-title">${m.spouse_name}</div>
+            <div class="node-hi">${m.spouse_name_hi || ''}</div>
+            <div class="node-sub">${spIsWife ? '♀ पत्नी' : '♂ पति'}</div>
+            <div class="card-actions"><button class="mini-btn" onclick="event.stopPropagation();openEditor('${m.member_code}', null, true)">✏️ Edit</button></div>
+          </div>`;
+      }
+      const tog = kids.length ? `<button class="toggle-btn" onclick="toggleNode('${m.member_code}', event)">${isCol ? `+ ${kids.length}` : `− ${kids.length}`}</button>` : '';
+      const ch = (!isCol && kids.length) ? `<ul>${kids.map(renderOrgSubtree).join('')}</ul>` : '';
+      return `<li><div class="node-cluster"><div class="couple-wrap ${hasSp ? 'has-spouse' : ''}">${memberCard}${spouseCard}</div>${tog}</div>${ch}</li>`;
+    }
+
+    function renderListSubtree(m, isRoot) {
+      const kids = childrenOf[m.member_code] || [], isCol = collapsed.has(m.member_code), fem = isFemaleMember(m);
+      const cls = ['list-row', fem ? 'female-row' : '', searchMatches.has(m.member_code) ? 'matched' : ''].filter(Boolean).join(' ');
+      const tog = kids.length ? `<button class="toggle-btn" onclick="toggleNode('${m.member_code}', event)">${isCol ? `+ ${kids.length}` : `− ${kids.length}`}</button>` : '';
+      const body = (!isCol && kids.length) ? kids.map(k => renderListSubtree(k, false)).join('') : '';
+      return `<div class="${isRoot ? '' : 'list-branch'}"><div class="${cls}" data-key="${m.member_code}" onclick="openEditor('${m.member_code}')"><div><span class="badge">${m.member_code}</span> <strong>${m.member_name}</strong> <span style="color:#fcd34d;">(${m.member_name_hi || ''})</span> ${m.spouse_name ? `<span class="badge badge-gold">💍 ${m.spouse_name_hi || m.spouse_name}</span>` : ''} <span style="font-size:0.74rem;color:#94a3b8;">• 🎂 ${m.date_of_birth || '—'} • 📱 ${m.mobile_number || '—'}</span></div><div style="display:flex;gap:5px;align-items:center;"><button class="mini-btn" onclick="event.stopPropagation();openEditor('${m.member_code}')">✏️ Edit</button><button class="mini-btn" onclick="event.stopPropagation();openEditor(null,'${m.member_code}')">+ Child</button>${tog}</div></div>${body}</div>`;
+    }
+
+    function renderActiveTree() {
+      const rootEl = document.getElementById('tree-root'), br = document.getElementById('branch-sel').value;
+      const roots = br === 'all' ? allMembers.filter(m => !m.parent_code || !byCode[m.parent_code]) : allMembers.filter(m => m.primary_branch === br && (!m.parent_code || byCode[m.parent_code]?.primary_branch !== br));
+      if (!roots.length) { rootEl.innerHTML = '<p>No members found.</p>'; return; }
+      rootEl.className = viewMode === 'org' ? 'org-tree' : 'list-tree';
+      rootEl.innerHTML = viewMode === 'org' ? `<ul>${roots.map(renderOrgSubtree).join('')}</ul>` : roots.map(r => renderListSubtree(r, true)).join('');
+    }
+
+    const vp = document.getElementById('viewport');
+    let dragging = false, sx = 0, sy = 0, sl = 0, st = 0;
+    vp.addEventListener('pointerdown', e => { if (e.target.closest('.node-card, .list-row, button')) return; dragging = true; sx = e.clientX; sy = e.clientY; sl = vp.scrollLeft; st = vp.scrollTop; });
+    window.addEventListener('pointermove', e => { if (dragging) { vp.scrollLeft = sl - (e.clientX - sx); vp.scrollTop = st - (e.clientY - sy); } });
+    window.addEventListener('pointerup', () => { dragging = false; });
+
+    async function boot() {
+      const data = await fetch('/api/members?include_unapproved=true').then(r => r.json());
+      allMembers = data.members || []; byCode = {}; childrenOf = {};
+      allMembers.forEach(m => { byCode[m.member_code] = m; });
+      allMembers.forEach(m => { if (m.parent_code) (childrenOf[m.parent_code] = childrenOf[m.parent_code] || []).push(m); });
+      const spCount = allMembers.filter(m => m.spouse_name).length;
+      document.getElementById('tree-stats').textContent = `${allMembers.length} सदस्य + ${spCount} जीवनसाथी • किसी भी कार्ड पर क्लिक कर तुरंत अपडेट करें`;
+      syncAdminBadge();
+      renderActiveTree();
+    }
+    boot();
+  </script>
+</body>
+</html>

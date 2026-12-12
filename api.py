@@ -23,6 +23,7 @@ load_dotenv()
 PORTAL_HTML_PATH = Path(__file__).resolve().parent / "templates" / "portal.html"
 BHAT_HTML_PATH = Path(__file__).resolve().parent / "templates" / "bhat.html"
 TREE_HTML_PATH = Path(__file__).resolve().parent / "templates" / "tree.html"
+SUPERADMIN_TREE_HTML_PATH = Path(__file__).resolve().parent / "templates" / "superadmin_tree.html"
 STATIC_DIR = Path(__file__).resolve().parent / "static"
 try:
     STATIC_DIR.mkdir(exist_ok=True)
@@ -346,6 +347,17 @@ def serve_interactive_tree() -> HTMLResponse:
         return HTMLResponse("<h1>Tree viewer missing.</h1>", status_code=404)
     return HTMLResponse(
         TREE_HTML_PATH.read_text(encoding="utf-8"),
+        headers={"Cache-Control": "no-store, no-cache, must-revalidate", "Pragma": "no-cache"},
+    )
+
+
+@app.get("/superadmin_tree", response_class=HTMLResponse)
+@app.get("/superamdin_tree", response_class=HTMLResponse)
+def superadmin_tree_page() -> HTMLResponse:
+    if not SUPERADMIN_TREE_HTML_PATH.exists():
+        return HTMLResponse("<h1>Superadmin tree missing.</h1>", status_code=404)
+    return HTMLResponse(
+        SUPERADMIN_TREE_HTML_PATH.read_text(encoding="utf-8"),
         headers={"Cache-Control": "no-store, no-cache, must-revalidate", "Pragma": "no-cache"},
     )
 

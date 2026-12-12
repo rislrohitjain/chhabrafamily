@@ -380,23 +380,23 @@
             </svg>
           </div>
           <div class="canvas-hud">
-            <span class="hud-chip" id="bhat-avatar-status">🤖 BhatJi 3D Avatar • ● तैयार</span>
+            <span class="hud-chip" id="bhat-avatar-status">✨ भाटजी Live • बात करने को तैयार</span>
             <div style="display:flex;gap:6px;pointer-events:auto;">
-              <button class="btn btn-sm btn-emerald" id="bhat-audio-toggle" onclick="toggleAutoVoice()">🔊 Auto Audio: ON</button>
+              <button class="btn btn-sm btn-emerald" id="bhat-audio-toggle" onclick="toggleAutoVoice()">🔊 आवाज़: ON</button>
               <button class="btn btn-sm btn-gold" onclick="bhatGreet()">🙏 जय जिनेन्द्र</button>
-              <a class="btn btn-sm" href="/bhat" target="_blank" rel="noopener">↗ /bhat</a>
+              <a class="btn btn-sm" href="/bhat" target="_blank" rel="noopener">↗ Full Live</a>
             </div>
           </div>
         </div>
         <div class="glass-drawer">
-          <h3 style="margin:0 0 6px;color:#fcd34d;">🤖 भाटजी (3D Avatar Chat)</h3>
+          <h3 style="margin:0 0 6px;color:#fcd34d;">✨ भाटजी Live संवाद</h3>
           <div class="subtitle-box" id="bhat-chat-log" style="max-height:310px;">
-            <div class="bhat-msg-row" style="color:#fcd34d;"><strong>BhatJi:</strong> 🙏 जय जिनेन्द्र! महावीर भगवान की जय हो! लिखें या बोलें — भाटजी लाइव टाइप करके और बोलकर जवाब देंगे। <button class="bhat-say-btn" onclick="playIndianVoice('जय जिनेन्द्र! महावीर भगवान की जय हो! मैं छाबड़ा जैन परिवार का भाटजी हूँ। लिखें या बोलें, मैं तुरंत जवाब दूंगा।', true)" title="सुनें">🔊</button></div>
+            <div class="bhat-msg-row" style="color:#fcd34d;"><strong>भाटजी:</strong> 🙏 जय जिनेन्द्र! महावीर भगवान की जय हो! मैं भाटजी बोल रहा हूँ — कहिए, आज परिवार के किस सदस्य या रिश्ते के बारे में बात करें? <button class="bhat-say-btn" onclick="playIndianVoice('जय जिनेन्द्र! महावीर भगवान की जय हो! मैं भाटजी बोल रहा हूँ, कहिए आज परिवार के किस सदस्य या रिश्ते के बारे में बात करें?', true)" title="सुनें">🔊</button></div>
           </div>
           <div style="display:flex;gap:7px;margin-top:8px;">
             <button class="btn btn-gold btn-sm" id="bhat-mic-btn" onclick="voiceDictateTo('bhat-input', sendBhatQuery)" title="बोलकर पूछें">🎤</button>
-            <input id="bhat-input" placeholder="भाटजी से पूछें (Text / Voice)..." onkeydown="if(event.key==='Enter') sendBhatQuery()" />
-            <button class="btn btn-primary btn-sm" onclick="sendBhatQuery()">Send</button>
+            <input id="bhat-input" placeholder="भाटजी से सहज बात करें..." onkeydown="if(event.key==='Enter') sendBhatQuery()" />
+            <button class="btn btn-primary btn-sm" onclick="sendBhatQuery()">भेजें</button>
           </div>
           <audio id="tts-audio" style="display:none;"></audio>
         </div>
@@ -689,8 +689,9 @@
           <div class="card">
             <h3>📤 Bulk Upload & Template</h3>
             <div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:8px;">
+              <a class="btn btn-sm btn-gold" href="/superadmin_tree" target="_blank" rel="noopener">🛡️ SuperAdmin Tree Editor ↗</a>
               <a class="btn btn-sm btn-emerald" href="/api/admin/members/template.csv" download="chhabra_bulk_template.csv">⬇️ Sample Template (.csv)</a>
-              <button class="btn btn-sm btn-gold" onclick="runSeed(false)">🌱 Sync 71 Seed Members</button>
+              <button class="btn btn-sm" onclick="runSeed(false)">🌱 Sync 71 Seed Members</button>
             </div>
             <div style="display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin-bottom:10px;">
               <input type="file" id="bulk-file-input" accept=".csv,.xlsx" style="flex:1;" />
@@ -889,20 +890,20 @@
     };
     function setBhatStatus(txt) {
       const el = document.getElementById('bhat-avatar-status');
-      if (el) el.textContent = `🤖 BhatJi 3D Avatar • ${txt}`;
+      if (el) el.textContent = txt;
     }
     function toggleAutoVoice() {
       autoVoiceEnabled = !autoVoiceEnabled;
       const btn = document.getElementById('bhat-audio-toggle');
       if (btn) {
-        btn.textContent = autoVoiceEnabled ? '🔊 Auto Audio: ON' : '🔇 Auto Audio: OFF';
+        btn.textContent = autoVoiceEnabled ? '🔊 आवाज़: ON' : '🔇 म्यूट';
         btn.className = `btn btn-sm ${autoVoiceEnabled ? 'btn-emerald' : ''}`;
       }
       if (!autoVoiceEnabled) {
         const a = document.getElementById('tts-audio');
         if (a) { a.pause(); }
         if (window.setBhatTalking) window.setBhatTalking(false);
-        setBhatStatus('● तैयार');
+        setBhatStatus('✨ भाटजी Live • बात करने को तैयार');
       }
     }
     async function playIndianVoice(text, forcePlay = false) {
@@ -910,7 +911,7 @@
       const audio = document.getElementById('tts-audio');
       try {
         ensureAudioAnalyzer(audio);
-        setBhatStatus('🔊 बोल रहे हैं...');
+        setBhatStatus('🗣️ भाटजी बात कर रहे हैं...');
         if (window.setBhatTalking) window.setBhatTalking(true);
         const res = await fetch('/api/tts', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text, language: currentLang, voice_gender: currentVoiceGender }) });
         if (!res.ok) throw new Error('TTS failed');
@@ -918,22 +919,22 @@
         if (audio._lastUrl) URL.revokeObjectURL(audio._lastUrl);
         audio._lastUrl = URL.createObjectURL(blob);
         audio.src = audio._lastUrl;
-        audio.onended = () => { if (window.setBhatTalking) window.setBhatTalking(false); setBhatStatus('● तैयार'); };
-        audio.onpause = () => { if (audio.ended || audio.paused) { if (window.setBhatTalking) window.setBhatTalking(false); setBhatStatus('● तैयार'); } };
+        audio.onended = () => { if (window.setBhatTalking) window.setBhatTalking(false); setBhatStatus('✨ भाटजी Live • आपकी बारी'); };
+        audio.onpause = () => { if (audio.ended || audio.paused) { if (window.setBhatTalking) window.setBhatTalking(false); setBhatStatus('✨ भाटजी Live • बात करने को तैयार'); } };
         await audio.play();
       } catch (_) {
         if (window.speechSynthesis) {
           try {
             const u = new SpeechSynthesisUtterance(text);
             u.lang = currentLang === 'en' ? 'en-IN' : 'hi-IN';
-            u.onend = () => { if (window.setBhatTalking) window.setBhatTalking(false); setBhatStatus('● तैयार'); };
+            u.onend = () => { if (window.setBhatTalking) window.setBhatTalking(false); setBhatStatus('✨ भाटजी Live • आपकी बारी'); };
             window.speechSynthesis.cancel();
             window.speechSynthesis.speak(u);
             return;
           } catch (_) {}
         }
         if (window.setBhatTalking) window.setBhatTalking(false);
-        setBhatStatus('● तैयार');
+        setBhatStatus('✨ भाटजी Live • बात करने को तैयार');
       }
     }
     function updatePhotoBadge(imgId, fbId, m) {
@@ -1091,18 +1092,18 @@
       const inp = document.getElementById('bhat-input'), q = inp.value.trim(); if (!q) return; inp.value = '';
       ensureAudioAnalyzer(document.getElementById('tts-audio'));
       const log = document.getElementById('bhat-chat-log');
-      log.innerHTML += `<div style="color:#93c5fd;margin-top:8px;"><strong>You:</strong> ${escHtml(q)}</div>`;
+      log.innerHTML += `<div style="color:#93c5fd;margin-top:8px;"><strong>आप:</strong> ${escHtml(q)}</div>`;
 
       const row = document.createElement('div');
       row.className = 'bhat-msg-row';
       row.style.color = '#fcd34d';
-      row.innerHTML = '<strong>BhatJi:</strong> <span class="bhat-stream-txt"></span><span class="typing-cursor"></span>';
+      row.innerHTML = '<strong>भाटजी:</strong> <span class="bhat-stream-txt"></span><span class="typing-cursor"></span>';
       log.appendChild(row);
       log.scrollTop = log.scrollHeight;
 
       const txtSpan = row.querySelector('.bhat-stream-txt');
       const curSpan = row.querySelector('.typing-cursor');
-      setBhatStatus('⌨️ टाइप कर रहे हैं...');
+      setBhatStatus('✨ सोच रहा हूँ...');
       if (window.triggerBhatWave) window.triggerBhatWave(3000);
 
       let finalAnswer = '';
@@ -1157,7 +1158,7 @@
         row.appendChild(replay);
         log.scrollTop = log.scrollHeight;
         if (finalAnswer) await playIndianVoice(finalAnswer, false);
-        else setBhatStatus('● तैयार');
+        else setBhatStatus('✨ भाटजी Live • बात करने को तैयार');
       } catch (e) {
         curSpan.remove();
         txtSpan.textContent = e.message || 'Error';
@@ -1332,6 +1333,7 @@
         const r = await apiFetch('/api/auth/admin-login', { method: 'POST', body: JSON.stringify({ mobile_number: document.getElementById('admin-mobile-input').value.trim(), code: document.getElementById('admin-otp-input').value.trim() }) });
         if (r.verified) {
           isAdminUnlocked = true;
+          localStorage.setItem('chhabra_super_unlocked', '1');
           document.getElementById('admin-auth-badge').textContent = 'Unlocked ✓';
           document.getElementById('admin-auth-badge').className = 'badge badge-green';
           document.getElementById('admin-console-body').style.display = 'block';
@@ -1690,6 +1692,8 @@
 
     window.addEventListener('three-ready', () => window.initThreeScenes(true));
     window.addEventListener('resize', () => { if (window.resizeGalaxy) window.resizeGalaxy(); if (window.resizeBhat) window.resizeBhat(); });
+    try { new BroadcastChannel('chhabra_tree').onmessage = () => loadAll(); } catch (_) {}
+    window.addEventListener('storage', (e) => { if (e.key === 'chhabra_tree_updated') loadAll(); });
     loadAll();
   </script>
 </body>

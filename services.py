@@ -79,6 +79,17 @@ def _humanize_spoken_text(text: str, language: str = "hi") -> str:
     s = s.replace("(", ", ").replace(")", "")
     s = s.replace(":", ", ")
 
+    # Format ISO dates (YYYY-MM-DD) into natural spoken date in Hindi/English
+    _months_hi = ["", "जनवरी", "फ़रवरी", "मार्च", "अप्रैल", "मई", "जून", "जुलाई", "अगस्त", "सितंबर", "अक्टूबर", "नवंबर", "दिसंबर"]
+    _months_en = ["", "January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
+    def _spoken_iso(m_obj: re.Match[str]) -> str:
+        yr, mo, dy = int(m_obj.group(1)), int(m_obj.group(2)), int(m_obj.group(3))
+        if 1 <= mo <= 12:
+            mn = _months_hi[mo] if is_hi else _months_en[mo]
+            return f"{dy} {mn} {yr}"
+        return m_obj.group(0)
+    s = re.sub(r"\b(19\d{2}|20\d{2})-(\d{2})-(\d{2})\b", _spoken_iso, s)
+
     # Space 10-digit mobile numbers (90000 00049) -> digit-by-digit pairs so voice doesn't read 'nine billion...'
     s = re.sub(
         r"\b(\d{10})\b",
@@ -1318,12 +1329,17 @@ def _answer_indian_kinship_question(
     # 9) Single-field attributes (DOB, Mobile, City, Occupation, Generation, Lineage)
     if _has(("dob", "birth", "birthday", "janam", "janamdin"), ("जन्म", "जन्मदिन", "जन्मतिथि", "बर्थडे")):
         dob = m.get("date_of_birth") or ""
-        ans = (f"{name} की जन्म तिथि (DOB) {dob} है।" if dob else f"{name} की जन्म तिथि दर्ज नहीं है।") if is_hi else (f"{name}'s Date of Birth is {dob}." if dob else f"DOB is not recorded for {name}.")
+        if dob and re.match(r"^\d{4}-\d{2}-\d{2}$", dob):
+            yr, mo, dy = dob.split("-")
+            dob_disp = f"{dy}-{mo}-{yr}"
+        else:
+            dob_disp = dob
+        ans = (f"जी हाँ, {name} जी की जन्मतिथि {dob_disp} है।" if dob else f"{name} जी की जन्मतिथि अभी बही में दर्ज नहीं है।") if is_hi else (f"{name}'s Date of Birth is {dob_disp}." if dob else f"DOB is not recorded for {name} yet.")
         return ans, [m["member_code"]]
 
     if _has(("mobile", "phone", "number", "contact", "call", "whatsapp"), ("मोबाइल", "नंबर", "फोन")):
         mob = m.get("mobile_number") or ""
-        ans = (f"{name} का मोबाइल नंबर {mob} है।" if mob else f"{name} का मोबाइल नंबर दर्ज नहीं है।") if is_hi else (f"{name} ka mobile number {mob} hai." if language == "hinglish" else f"{name}'s mobile number is {mob}.")
+        ans = (f"जी बिल्कुल, {name} जी का मोबाइल नंबर {mob} है।" if mob else f"{name} जी का मोबाइल नंबर अभी दर्ज नहीं है।") if is_hi else (f"{name} ji ka mobile number {mob} hai." if language == "hinglish" else f"Sure, {name}'s mobile number is {mob}.")
         return ans, [m["member_code"]]
 
     if _has(("city", "kahan", "kaha", "address", "rehte", "place", "village", "location"), ("शहर", "कहाँ", "कहां", "निवास", "गांव")):
