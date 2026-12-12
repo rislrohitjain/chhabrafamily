@@ -89,9 +89,11 @@
     .container { flex: 1; min-height: 0; width: 100%; max-width: 1460px; margin: 0 auto; padding: 10px 16px 8px; display: flex; flex-direction: column; overflow: hidden; }
     .tabs {
       flex-shrink: 0; display: flex; gap: 8px; overflow-x: auto; padding: 2px 2px 8px; margin-bottom: 10px;
-      border-bottom: 1px solid var(--border); scrollbar-width: thin;
+      border-bottom: 1px solid var(--border); scrollbar-width: none; -webkit-overflow-scrolling: touch;
+      scroll-snap-type: x proximity;
     }
-    .tab-btn {
+    .tabs::-webkit-scrollbar { display: none; }
+    .tab-btn { scroll-snap-align: start;
       flex-shrink: 0; background: var(--card); border: 1px solid var(--border); color: #cbd5e1;
       padding: 8px 13px; border-radius: 11px; cursor: pointer; font-weight: 600; font-size: 0.82rem; white-space: nowrap;
     }
@@ -168,10 +170,10 @@
 
     /* One-line Responsive Superadmin Login Bar */
     .admin-bar {
-      display: flex; align-items: center; gap: 8px; flex-wrap: nowrap;
+      display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
       padding: 10px 14px;
     }
-    .admin-bar input { width: 165px; flex: 0 1 180px; }
+    .admin-bar input { width: 165px; flex: 1 1 140px; min-width: 0; }
     .admin-bar .admin-title { font-weight: 700; white-space: nowrap; color: #fcd34d; }
 
     /* Floating BhatJi Orb */
@@ -412,7 +414,7 @@
           <div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:9px;align-items:center;">
             <button class="btn btn-sm btn-gold" onclick="focusGoogleMap('Harsoli, Rajasthan')">📍 हरसोली (Home Village)</button>
             <button class="btn btn-sm btn-emerald" onclick="focusGoogleMap('Oril Mata Mandir, Sikar, Rajasthan')">🛕 ओरल माता मंदिर</button>
-            <select id="gmap-city-select" onchange="if(this.value) focusGoogleMap(this.value)" style="width:auto;min-width:145px;padding:5px 8px;font-size:0.78rem;">
+            <select id="gmap-city-select" onchange="if(this.value) focusGoogleMap(this.value)" style="width:auto;flex:1 1 145px;min-width:0;max-width:100%;padding:5px 8px;font-size:0.78rem;">
               <option value="">🏙️ परिवार शहर चुनें...</option>
               <option value="Harsoli, Rajasthan">हरसोली (Harsoli)</option>
               <option value="Kishangarh, Rajasthan">किशनगढ़ (Kishangarh)</option>
@@ -486,13 +488,13 @@
       <div class="grid-2">
         <div class="card">
           <h3>📱 Mobile OTP Login</h3>
-          <div style="display:flex;gap:8px;margin-bottom:8px;">
-            <input id="login-mobile" placeholder="10-digit mobile e.g. 9000000043" />
+          <div style="display:flex;gap:8px;margin-bottom:8px;flex-wrap:wrap;">
+            <input id="login-mobile" style="flex:1;min-width:150px;" placeholder="10-digit mobile e.g. 9000000043" />
             <button class="btn btn-primary" onclick="requestMemberOtp()">OTP</button>
           </div>
           <div id="member-otp-preview" style="font-size:0.8rem;color:#93c5fd;margin-bottom:8px;"></div>
-          <div style="display:flex;gap:8px;">
-            <input id="login-otp" placeholder="6-digit OTP" />
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <input id="login-otp" style="flex:1;min-width:130px;" placeholder="6-digit OTP" />
             <button class="btn btn-emerald" onclick="verifyMemberOtp()">Login</button>
           </div>
 
@@ -509,8 +511,8 @@
                 <strong style="color:#93c5fd;">🔗 Manage Relationship (Prompt)</strong>
                 <button class="btn btn-sm btn-gold" onclick="document.getElementById('rel-prompt-wrap').style.display='block'">✨ Manage Relationship</button>
               </div>
-              <div id="rel-prompt-wrap" style="display:flex;gap:7px;">
-                <input id="rel-prompt-input" placeholder="e.g. My wife is Pooja / Add my son Aarav..." />
+              <div id="rel-prompt-wrap" style="display:flex;gap:7px;flex-wrap:wrap;">
+                <input id="rel-prompt-input" style="flex:1;min-width:160px;" placeholder="e.g. My wife is Pooja / Add my son Aarav..." />
                 <button class="btn btn-sm btn-gold" onclick="voiceDictateTo('rel-prompt-input')">🎤</button>
                 <button class="btn btn-sm btn-emerald" onclick="submitRelationshipPrompt()">Apply</button>
               </div>
@@ -699,8 +701,8 @@
               <input id="api-ep-method" value="GET" />
               <input id="api-ep-path" value="/health" />
             </div>
-            <div style="display:flex;gap:7px;align-items:center;">
-              <input id="api-ep-body" placeholder='JSON body for POST/PUT...' style="flex:1;" />
+            <div style="display:flex;gap:7px;align-items:center;flex-wrap:wrap;">
+              <input id="api-ep-body" placeholder='JSON body for POST/PUT...' style="flex:1;min-width:150px;" />
               <button class="btn btn-primary btn-sm" onclick="testSelectedApiEndpoint()">▶ Run</button>
               <span id="api-ep-status" class="badge badge-gold">Ready</span>
             </div>

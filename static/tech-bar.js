@@ -65,8 +65,15 @@
       border: 2px solid #fcd34d; flex-shrink: 0;
     }
     @media (max-width: 600px) {
-      .app-tech-footer { padding: 4px 10px calc(4px + env(safe-area-inset-bottom)); }
+      .app-tech-footer { padding: 4px 10px calc(4px + env(safe-area-inset-bottom)); gap: 6px; }
       .eng-resume-link span.hide-sm { display: none; }
+      .tech-modal { padding: 13px; border-radius: 14px; }
+      .tech-grid { grid-template-columns: 1fr; }
+      .eng-card { padding: 10px; gap: 10px; }
+    }
+    @media (max-width: 400px) {
+      .tech-trigger-btn { font-size: 0.68rem; padding: 4px 8px; }
+      .eng-resume-link { font-size: 0.68rem; }
     }
   `;
   document.head.appendChild(style);

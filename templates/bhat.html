@@ -2,7 +2,7 @@
 <html lang="hi">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>भाटजी AI (BhatJi 3D Avatar) • छाबड़ा जैन परिवार</title>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link rel="alternate icon" href="/favicon.ico" />
@@ -183,6 +183,10 @@
       .chat-log { padding: 8px; font-size: 0.85rem; }
       .input-row { margin-top: 7px; gap: 5px; }
       .input-row input { font-size: 0.88rem; padding: 8px 10px; }
+    }
+    @media (max-height: 680px) and (max-width: 900px) {
+      .bhat-shell { grid-template-rows: clamp(160px, 30dvh, 230px) minmax(0, 1fr); gap: 6px; }
+      .quick-prompts { padding: 4px 0 1px; }
     }
   </style>
 </head>
