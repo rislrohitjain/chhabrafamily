@@ -40,6 +40,7 @@ def _humanize_spoken_text(text: str, language: str = "hi") -> str:
     # Remove decorative symbols/emojis & internal CHB codes so neural voice stays completely human
     s = re.sub(r"\(CHB-\d+\)", "", s, flags=re.IGNORECASE)
     s = re.sub(r"[🙏🎂🤖🔥📍🛕✨🌟🌌🌳🧬🛡️👤📊🔊🎤🎙️⚡📜💍📲🖼️📷❤️🎉•★*]", "", s)
+    s = s.replace("।।", "। ").replace("...", ", ")
 
     is_hi = language in ("hi", "raj", "mwr") or _has_devanagari(s)
 
@@ -1049,6 +1050,241 @@ def _split_n_level_clauses(q_norm: str) -> list[str]:
     return merged
 
 
+def _is_bahi_lineage_request(q: str, mentioned: list[dict[str, Any]]) -> bool:
+    """Detect when the user wants a traditional Bahi Bhat lineage narration / introduction."""
+    if not mentioned:
+        return False
+    # 1) Multi-generation "son of / daughter of / के पुत्र" chain or "explain <child> son of <parent>"
+    son_of_hits = len(re.findall(r"\b(?:son|daughter)\s+of\b|सुपुत्र|पुत्र\s+श्री|की\s+पुत्री|के\s+पुत्र", q))
+    if son_of_hits >= 2:
+        return True
+    if son_of_hits == 1 and len(mentioned) >= 2 and mentioned[0].get("parent_code") == mentioned[1]["member_code"]:
+        return True
+
+    # Explicit attribute questions stay fast & direct rather than switching to full storytelling
+    specific_attr_re = re.compile(
+        r"\b(mobile|phone|number|contact|dob|birth|birthday|janam|janamdin|wife|patni|husband|pati|spouse|sasur|saas|inlaw|city|address|occupation|job|business|kitne|how\s+many|pote|poti|naati|bhanja|bhanji|bhatija|bhatiji|brothers|sisters|bhai|behen|chacha|bua|mama|rishta|relation)\b"
+        r"|मोबाइल|नंबर|फोन|जन्म|पत्नी|पति|जीवनसाथी|ससुर|सास|शहर|व्यवसाय|कितने|पोते|पोती|नाती|भांजा|भांजी|भतीजा|भतीजी|भाई|बहन|चाचा|बुआ|मामा|रिश्ता|संबंध"
+    )
+    if specific_attr_re.search(q) and not re.search(r"\b(lineage|vanshavali|vanshawali|bahi)\b|वंशावली|बही\s*वाचन", q):
+        return False
+
+    # 2) Explicit lineage / vanshavali / Bahi / intro keywords
+    if re.search(
+        r"\b(lineage|vanshavali|vanshawali|vansh|vans|bahi|parichay|explain|story|katha|pedigree|ancestors|ancestry|introduce|intro)\b"
+        r"|वंशावली|वंश|बही|परिचय|कथा|पूर्वज|इतिहास|सुनाओ|बाँचो|वाचन",
+        q,
+    ):
+        return True
+
+    # 3) General "tell me about X / who is X" or bare single-member query
+    if len(mentioned) == 1 and re.search(
+        r"\b(about|baare\s+mein|bare\s+me|who\s+is|tell\s+me)\b|के\s*बारे|कौन\s*हैं|कौन\s*है", q
+    ):
+        return True
+    if len(mentioned) == 1 and len(q.split()) <= 3 and not re.search(r"\b(father|mother|pita|mata|son|daughter|beta|beti)\b|पिता|माता|बेटा|बेटी", q):
+        return True
+    return False
+
+
+def _compose_bahi_lineage_story(
+    question: str,
+    language: str,
+    mentioned: list[dict[str, Any]],
+    members: list[dict[str, Any]],
+    history: list[dict[str, str]] | None = None,
+) -> tuple[str, list[str]]:
+    """Compose an authentic Rajasthani Jain Bahi Bhat (बही भाट) narration with ancestor + धर्मपत्नी lineage."""
+    by_code = {m["member_code"]: m for m in members}
+    target = mentioned[0]
+
+    # If user named a specific ancestor chain (e.g. 'hardik son of rohit ... son of gopi lal ji'),
+    # stop at the oldest ancestor mentioned in their prompt; otherwise trace full path from Sugan Mal Ji.
+    chain_desc = [target]
+    cur = target
+    while cur.get("parent_code") and cur["parent_code"] in by_code and len(chain_desc) < 12:
+        nxt = by_code[cur["parent_code"]]
+        chain_desc.append(nxt)
+        cur = nxt
+
+    chain_asc = list(reversed(chain_desc))
+    stop_codes = {m["member_code"] for m in mentioned[1:]}
+    root_start_idx = 0
+    if stop_codes:
+        for idx, node in enumerate(chain_asc[:-1]):
+            if node["member_code"] in stop_codes:
+                root_start_idx = idx
+                break
+    story_chain = chain_asc[root_start_idx:]
+    highlight_codes = [m["member_code"] for m in reversed(story_chain)]
+
+    def _base_hi(m: dict[str, Any]) -> str:
+        raw = (m.get("member_name_hi") or m.get("member_name") or "").split("(")[0].strip()
+        return re.sub(r"\s*जी\s*$", "", raw).strip()
+
+    def _spouse_hi(m: dict[str, Any]) -> str:
+        raw = (m.get("spouse_name_hi") or m.get("spouse_name") or "").split("(")[0].strip()
+        return re.sub(r"\s*जी\s*$", "", raw).strip()
+
+    def _hon_hi(m: dict[str, Any], is_last: bool = False) -> str:
+        b = _base_hi(m)
+        is_fem = (m.get("gender") or "Male").lower() == "female"
+        is_young = is_last and int(m.get("offspring_count") or 0) == 0 and not _spouse_hi(m) and int(m.get("generation") or 0) >= 4
+        if is_young:
+            return f"{'आयुष्मती ' if is_fem else 'चिरंजीवी '}{b}"
+        if is_fem:
+            return f"श्रीमती {b} जी"
+        return f"श्री {b} जी"
+
+    def _sp_hon_hi(sp_str: str, m: dict[str, Any]) -> str:
+        if not sp_str:
+            return ""
+        m_is_fem = (m.get("gender") or "Male").lower() == "female"
+        return f"श्री {sp_str} जी" if m_is_fem else f"श्रीमती {sp_str} जी"
+
+    q_low = (question or "").lower()
+    has_any_spouse = any(_spouse_hi(x) for x in story_chain)
+
+    # Pick authentic Bahi Bhat style cleanly (respecting doha/verse cues or rotating smoothly per query/turn)
+    if any(k in q_low for k in ("doha", "kavita", "poem", "verse", "shayari", "दोहा", "कविता")):
+        style_idx = 1
+    elif any(k in q_low for k in ("adinath", "aashirwad", "आदिनाथ", "आशीर्वाद")):
+        style_idx = 3
+    elif len(story_chain) >= 2:
+        seed = sum(ord(ch) for ch in q_low) + (len(history or []) // 2)
+        if has_any_spouse and seed % 5 in (0, 4):
+            style_idx = 4 if seed % 2 == 0 else 5
+        else:
+            style_idx = seed % 6
+    else:
+        style_idx = 2
+
+    root = story_chain[0]
+    root_hon = _hon_hi(root)
+    last = story_chain[-1]
+    last_base = _base_hi(last)
+    last_hon = _hon_hi(last, is_last=True)
+    last_is_fem = (last.get("gender") or "Male").lower() == "female"
+    roshan_verb = "कर रही हैं" if last_is_fem else "कर रहे हैं"
+    child_lbl = "सुपुत्री" if last_is_fem else "सुपुत्र"
+
+    if len(story_chain) == 1:
+        sp = _spouse_hi(last)
+        sp_line = f" एवं उनकी धर्मपत्नी {_sp_hon_hi(sp, last)}" if sp else ""
+        city_line = f" (निवास: {last['current_city']})" if last.get("current_city") else ""
+        return (
+            f"श्री जिनेंद्राय नमः... सुणो सा, आज बही खोलकर आपके उज्ज्वल कुल का परिचय सुनाता हूँ।\n"
+            f"छाबड़ा खंडेलवाल दिगंबर जैन कुल के गौरव {root_hon}{sp_line}{city_line} इस पावन परंपरा का मान बढ़ा रहे हैं।\n"
+            f"तीर्थंकर भगवान की कृपा इस पूरे परिवार पर सदा बनी रहे... जय जिनेंद्र!",
+            highlight_codes,
+        )
+
+    # Style 1: Poetic Doha / Chhand Verse
+    if style_idx == 1:
+        mid_couplets = [
+            "नेक संस्कारी {h}, बढ़ा गए कुल मान।",
+            "धर्म-कर्म के धनी {h}, रचा गए यश गान।।",
+            "सद्गुणों के पुंज {h}, पाया जग सम्मान।",
+        ]
+        lines = ["श्री जिनेंद्राय नमः..."]
+        lines.append(f"{root_hon} से चली, उज्ज्वल कुल की रीत।")
+        if len(story_chain) >= 3:
+            lines.append(f"{_hon_hi(story_chain[1])} ने बढ़ाई, घर-आंगन की प्रीत।।")
+        for m_i, mid in enumerate(story_chain[2:-1]):
+            lines.append(mid_couplets[m_i % len(mid_couplets)].format(h=_hon_hi(mid)))
+        parent_last = story_chain[-2]
+        lines.append(f"{_hon_hi(parent_last)} के {child_lbl} {last_hon}, रोशन करें कुल-आन।।")
+        lines.append("सुणो सा... यह वंश बेल यूं ही सदा हरी-भरी रहे। जय जिनेंद्र!")
+        return "\n".join(lines), highlight_codes
+
+    # Style 2 & 5: Bahi Panna Crisp Family Introduction (with or without Dharma-Patni)
+    if style_idx in (2, 5):
+        with_sp = (style_idx == 5) or has_any_spouse
+        seg_texts: list[str] = []
+        for idx, node in enumerate(story_chain):
+            if idx == 0:
+                sp = _spouse_hi(node) if with_sp else ""
+                seg = f"{_hon_hi(node)}" + (f" एवं धर्मपत्नी {_sp_hon_hi(sp, node)}" if sp else "")
+                seg_texts.append(f"{seg} के वंश में")
+            elif idx < len(story_chain) - 1:
+                sp = _spouse_hi(node) if with_sp else ""
+                rel_w = "उनकी सुपुत्री" if (node.get("gender") or "Male") == "Female" else ("उनके सुपुत्र" if idx == 1 else "फिर उनके सुपुत्र")
+                seg = f"{rel_w} {_hon_hi(node)}" + (f" एवं धर्मपत्नी {_sp_hon_hi(sp, node)}" if sp else "")
+                seg_texts.append(seg)
+            else:
+                sp = _spouse_hi(node) if with_sp else ""
+                sp_end = f" (धर्मपत्नी: {_sp_hon_hi(sp, node)})" if sp else ""
+                seg_texts.append(f"और अब वर्तमान पीढ़ी के कुलदीपक हैं... {last_hon}{sp_end}।")
+        intro = "जय जिनेंद्र सा... बही के पन्नों से आपके कुल का परिचय।\n"
+        body = "... ".join(seg_texts[:-1]) + "... " + seg_texts[-1]
+        closing = (
+            "तीर्थंकर भगवान की कृपा इस पूरे परिवार पर सदा बनी रहे।"
+            if with_sp
+            else "ईश्वर इस वंश को सदा सुखी और समृद्ध रखे... जय जिनेंद्र!"
+        )
+        return f"{intro}{body}\n{closing}", highlight_codes
+
+    # Style 3: Shree Adinath Bhagwan Blessing Narration
+    if style_idx == 3:
+        mids = story_chain[1:-1]
+        mid_str = ", ".join(_hon_hi(x) for x in mids)
+        parent_last = _hon_hi(story_chain[-2])
+        return (
+            f"श्री आदिनाथ भगवान की जय...\n"
+            f"आज के इस शुभ अवसर पर बही वाचन करते हुए बड़ा हर्ष हो रहा है। "
+            f"धर्मनिष्ठ {root_hon} की इस पावन परंपरा को {mid_str} ने अपने संस्कारों से सींचा है। "
+            f"और आज {parent_last} के {child_lbl}... {last_hon} इस विरासत को आगे बढ़ा रहे हैं।\n"
+            f"तीर्थंकर भगवान की कृपा इस परिवार पर सदा बनी रहे... जय जिनेंद्र!",
+            highlight_codes,
+        )
+
+    # Style 0 & 4 (Signature Rajasthani Bahi Bhat Storytelling — with & without Dharma-Patni)
+    include_spouses = (style_idx == 4) or has_any_spouse
+    lines = ["श्री जिनेंद्राय नमः... सुणो सा, आज बही खोलकर आपके उज्ज्वल कुल की वंशावली सुनाता हूँ।"]
+    sp_root = _spouse_hi(root) if include_spouses else ""
+    root_sp_clause = f" एवं उनकी धर्मपत्नी {_sp_hon_hi(sp_root, root)}" if sp_root else ""
+    lines.append(f"इस वंश के आधार स्तंभ हुए धर्मनिष्ठ... {root_hon}{root_sp_clause}।")
+
+    praise_phrases = [
+        ("उनके कुलदीपक सुपुत्र हुए...", "जिन्होंने परिवार का मान बढ़ाया", "और उनकी धर्मपत्नी, कुल की शोभा बढ़ाने वाली..."),
+        ("उनके सुपुत्र हुए नेक और संस्कारी...", "", "और उनकी धर्मपत्नी, कुल की शोभा बढ़ाने वाली..."),
+        ("उनकी परंपरा को आगे बढ़ाने वाले सुपुत्र हुए...", "", "और उनकी धर्मपत्नी, घर-आंगन को संस्कारों से सींचने वाली..."),
+    ]
+    spouse_praises = [
+        "और उनकी धर्मपत्नी, कुल की शोभा बढ़ाने वाली...",
+        "और उनकी धर्मपत्नी, घर-आंगन को संस्कारों से सींचने वाली...",
+    ]
+
+    for idx in range(1, len(story_chain) - 1):
+        node = story_chain[idx]
+        n_hon = _hon_hi(node)
+        sp = _spouse_hi(node) if include_spouses else ""
+        is_fem = (node.get("gender") or "Male").lower() == "female"
+        lead = (
+            ("उनकी संस्कारी सुपुत्री हुईं..." if is_fem else praise_phrases[min(idx - 1, len(praise_phrases) - 1)][0])
+        )
+        tail = ", जिन्होंने परिवार का मान बढ़ाया" if idx == 1 else ""
+        sp_txt = ""
+        if sp:
+            sp_h = _sp_hon_hi(sp, node)
+            sp_intro = " एवं उनके जीवनसाथी..." if is_fem else f" {spouse_praises[(idx - 1) % len(spouse_praises)]}"
+            sp_txt = f"...{sp_intro} {sp_h}"
+        if idx == 1 and not sp:
+            lines.append(f"{lead} {n_hon}{tail}।")
+        else:
+            lines.append(f"{lead} {n_hon}{sp_txt}।")
+
+    parent_node = story_chain[-2]
+    p_hon = _hon_hi(parent_node)
+    p_sp = _spouse_hi(parent_node) if include_spouses else ""
+    both_parents = f"{p_hon} एवं {_sp_hon_hi(p_sp, parent_node)}" if p_sp else p_hon
+    last_sp = _spouse_hi(last) if include_spouses else ""
+    last_sp_txt = f" एवं उनकी धर्मपत्नी {_sp_hon_hi(last_sp, last)}" if last_sp else ""
+    lines.append(f"और अब... {both_parents} के {child_lbl}... {last_hon}{last_sp_txt} इस कुल का नाम रोशन {roshan_verb}।")
+    lines.append(f"{root_hon} से चली यह बेल आज {last_base} तक पहुंची है। ईश्वर करे यह वंश सदा फलता-फूलता रहे... जय जिनेंद्र!")
+    return "\n".join(lines), highlight_codes
+
+
 def _run_n_level_agentic_query(
     question: str,
     language: str,
@@ -1059,6 +1295,11 @@ def _run_n_level_agentic_query(
 ) -> tuple[str, list[str], list[dict[str, Any]]] | None:
     """Decompose and execute N-level compound kinship/attribute queries using MCP graph tools."""
     q_norm = _normalize_hinglish_typos(question)
+    mentioned_pre = _resolve_session_member(
+        question, members, last_member_code=last_member_code, history=history, user_id=user_id
+    )
+    if _is_bahi_lineage_request(q_norm, mentioned_pre):
+        return None
     if any(k in q_norm for k in ("rishta", "relation", "related", "आपस", "रिश्ता", "रिश्ते", "संबंध")):
         return None
     if re.search(r"\b(bhanja|bhanji|bhanje|bhatija|bhatiji)\b|भांजा|भांजे|भांजी|भतीजा|भतीजी", q_norm) and not re.search(r"\b(mobile|phone|wife|husband|naam|unke|unki|their)\b|मोबाइल|नंबर|पत्नी|पति|उनके|उनकी", q_norm):
@@ -1279,7 +1520,11 @@ def _answer_indian_kinship_question(
             return rule_ans, []
         return None
 
-    # 0) Explicit 2- or 3-member relationship question (requires actual relation keywords)
+    # 0) Bahi Bhat lineage storytelling (e.g. 'hardik son of rohit son of prem chand ...', 'हार्दिक की वंशावली', 'about Hardik')
+    if _is_bahi_lineage_request(q, mentioned):
+        return _compose_bahi_lineage_story(question, language, mentioned, members, history=history)
+
+    # 0.5) Explicit 2- or 3-member relationship question (requires actual relation keywords)
     if len(mentioned) >= 2 and any(k in q for k in ("rishta", "relation", "related", "connect", "path", "kadi", "lagta", "lagti", "lagte", "लगता", "लगती", "लगते", "रिश्ता", "रिश्ते", "संबंध", "आपस")):
         try:
             if len(mentioned) >= 3:
@@ -1567,9 +1812,7 @@ def _answer_indian_kinship_question(
         return ans, [m["member_code"]]
 
     if _has(("lineage", "vanshavali", "vanshawali"), ("वंशावली",)):
-        lp = (m.get("lineage_path_hi") if is_hi else m.get("lineage_path")) or m.get("lineage_path") or ""
-        ans = f"{name} का वंशावली क्रम: {lp}।" if is_hi else f"{name}'s lineage path: {lp}."
-        return ans, [m["member_code"]]
+        return _compose_bahi_lineage_story(question, language, mentioned, members, history=history)
 
     return None
 
@@ -1943,12 +2186,12 @@ def _prepare_bhat_execution(
         llm_max_tok = 320
 
     style_note = (
-        "CRITICAL: Speak warmly like a real, respected Rajasthani Bahi Bhat (भाटजी) talking face-to-face with a family member — "
-        "respectful, lively, and natural (using phrases like 'जय जिनेन्द्र सा', 'बही पोथी के अनुसार', 'खम्मा घणी' when fitting), "
-        "while answering ONLY what was specifically asked in 1-2 heartfelt sentences. "
-        "NEVER dump unasked fields or internal IDs like CHB-XX unless asked."
+        "CRITICAL: Speak warmly like a real, respected Rajasthani Bahi Bhat (भाटजी / बही भाट) talking face-to-face — "
+        "respectful, poetic when narrating lineage ('श्री जिनेंद्राय नमः... सुणो सा, आज बही खोलकर आपके उज्ज्वल कुल की वंशावली सुनाता हूँ... धर्मपत्नी श्रीमती... चिरंजीवी... जय जिनेंद्र!'), "
+        "while answering specific single questions cleanly in 1-2 heartfelt sentences. "
+        "NEVER dump internal IDs like CHB-XX unless asked."
         if resp_style == "concise"
-        else ("Give warm, authentic Bahi Bhat family storytelling relevant to the question." if resp_style == "detailed" else "Speak in traditional Rajasthani Bahi Bhat style, answering strictly what was asked.")
+        else ("Narrate authentic Rajasthani Bahi Bhat storytelling with ancestor and Dharma-Patni honorifics." if resp_style == "detailed" else "Speak in traditional Rajasthani Bahi Bhat style, answering strictly what was asked.")
     )
 
     system_prompt = (
@@ -2046,8 +2289,9 @@ def _humanize_bhat_persona(
 
     # Skip if already starts with a traditional greeting or persona opener
     already_warm = (
-        "🙏", "जय जिनेन्द्र", "खम्मा घणी", "महावीर भगवान", "बही", "पोथी",
-        "jai jinendra", "khamma ghani", "bahi", "ji haan", "ji bilkul",
+        "🙏", "जय जिनेन्द्र", "जय जिनेंद्र", "श्री जिनेंद्राय", "श्री आदिनाथ", "सुणो सा",
+        "खम्मा घणी", "महावीर भगवान", "बही", "पोथी",
+        "jai jinendra", "shri jinendra", "khamma ghani", "bahi", "ji haan", "ji bilkul",
     )
     low = txt.lower()
     if any(low.startswith(p) or p in low[:45] for p in already_warm):
@@ -2118,14 +2362,13 @@ def _finalize_bhat_result(
     action_type: str,
     ollama_error: str | None = None,
 ) -> dict[str, Any]:
-    focus_member = _detect_focus_member(question + " " + answer, prep["members"])
+    by_code = {m["member_code"]: m for m in prep["members"]}
+    focus_member = by_code.get(highlight_path[0]) if highlight_path else None
+    if not focus_member:
+        focus_member = _detect_focus_member(question + " " + answer, prep["members"])
     answer = _sanitize_llm_output(answer, prep["settings"])
     answer = _humanize_bhat_persona(answer, question, prep["lang"], source, history=prep.get("history"))
-    if not focus_member and highlight_path:
-        by_code = {mm["member_code"]: mm for mm in prep["members"]}
-        focus_member = by_code.get(highlight_path[0])
     if not focus_member and prep.get("last_member_code"):
-        by_code = {mm["member_code"]: mm for mm in prep["members"]}
         focus_member = by_code.get(str(prep["last_member_code"]).upper())
     focus_code = focus_member["member_code"] if focus_member else ""
     try:
