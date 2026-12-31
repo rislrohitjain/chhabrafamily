@@ -1069,10 +1069,10 @@ def _is_bahi_lineage_request(q: str, mentioned: list[dict[str, Any]]) -> bool:
     if specific_attr_re.search(q) and not re.search(r"\b(lineage|vanshavali|vanshawali|bahi)\b|वंशावली|बही\s*वाचन", q):
         return False
 
-    # 2) Explicit lineage / vanshavali / Bahi / intro keywords
+    # 2) Explicit lineage / vanshavali / Bahi / intro / peedhi-katha keywords
     if re.search(
-        r"\b(lineage|vanshavali|vanshawali|vansh|vans|bahi|parichay|explain|story|katha|pedigree|ancestors|ancestry|introduce|intro)\b"
-        r"|वंशावली|वंश|बही|परिचय|कथा|पूर्वज|इतिहास|सुनाओ|बाँचो|वाचन",
+        r"\b(lineage|vanshavali|vanshawali|vansh|vans|bahi|parichay|explain|story|katha|pedigree|ancestors|ancestry|introduce|intro|lekha|jokha|gungaan|peedhi|doha|chaupai)\b"
+        r"|वंशावली|वंश|बही|परिचय|कथा|पूर्वज|इतिहास|सुनाओ|बाँचो|बांचते|वाचन|लेखा|गुणगान|पीढ़ी|पीढ़ियों|दोहा|चौपाई",
         q,
     ):
         return True
@@ -1142,20 +1142,67 @@ def _compose_bahi_lineage_story(
         m_is_fem = (m.get("gender") or "Male").lower() == "female"
         return f"श्री {sp_str} जी" if m_is_fem else f"श्रीमती {sp_str} जी"
 
+    children_of: dict[str, list[dict[str, Any]]] = {}
+    for mm in members:
+        pc = mm.get("parent_code")
+        if pc:
+            children_of.setdefault(pc, []).append(mm)
+
+    def _short_nm(m: dict[str, Any]) -> str:
+        b = _base_hi(m)
+        parts = b.split()
+        # Keep short rhythmic first-or-two-word verse name (e.g. 'गोपी', 'लाधू', 'प्रेम चंद', 'रोहित', 'हार्दिक')
+        return " ".join(parts[:2]) if len(parts) >= 2 and len(parts[0]) <= 5 and parts[1] not in ("लाल", "मल", "चंद") else (parts[0] if parts else b)
+
+    def _daughters_note(parent_node: dict[str, Any], max_items: int = 3) -> str:
+        daughters = [c for c in children_of.get(parent_node["member_code"], []) if (c.get("gender") or "Male") == "Female"]
+        if not daughters:
+            return ""
+        d_names = [f"{_base_hi(d)} जी" for d in daughters[:max_items]]
+        if len(daughters) > max_items:
+            d_names.append(f"एवं अन्य {len(daughters) - max_items} सुपुत्री")
+        married = [d for d in daughters if _spouse_hi(d) or d.get("spouse_father_name") or d.get("current_city")]
+        if married:
+            d0 = married[0]
+            h_sp = _spouse_hi(d0)
+            inlaw_parts = []
+            if h_sp:
+                sfx = " आदि सुप्रतिष्ठित परिवारों" if len(daughters) > 1 else " के सुप्रतिष्ठित परिवार"
+                where = f"श्री {h_sp} जी{sfx}"
+            elif d0.get("spouse_father_name"):
+                where = f"श्री {d0['spouse_father_name']} जी के सुप्रतिष्ठित परिवार"
+            elif d0.get("current_city"):
+                where = f"{d0['current_city']} के प्रतिष्ठित परिवार"
+            else:
+                where = "नेक व प्रतिष्ठित परिवार"
+            return f"तथा सुपुत्री {', '.join(d_names)} का शुभ विवाह {where} में संपन्न हुआ, और वे दोनों कुलों का मान बढ़ा रही हैं"
+        return f"तथा लाडली सुपुत्री {', '.join(d_names)} घर-आंगन की शोभा बढ़ा रही हैं"
+
+    ordinals_hi = ["पहली", "दूसरी", "तीसरी", "चौथी", "पाँचवीं", "छठी", "सातवीं"]
+    ordinals_short_hi = ["प्रथम", "दूजी", "तीजी", "चौथी", "पाँचवीं", "छठी", "सातवीं"]
+    ordinals_sanskrit_hi = ["प्रथम", "द्वितीय", "तृतीय", "चतुर्थ", "पंचम", "षष्ठ", "सप्तम"]
+    gen_count_words = {2: "दो", 3: "तीन", 4: "चार", 5: "पाँच", 6: "छह", 7: "सात"}
+    n_gens = len(story_chain)
+    gen_count_w = gen_count_words.get(n_gens, str(n_gens))
+
     q_low = (question or "").lower()
     has_any_spouse = any(_spouse_hi(x) for x in story_chain)
 
-    # Pick authentic Bahi Bhat style cleanly (respecting doha/verse cues or rotating smoothly per query/turn)
-    if any(k in q_low for k in ("doha", "kavita", "poem", "verse", "shayari", "दोहा", "कविता")):
-        style_idx = 1
+    # Pick authentic Bahi Bhat style cleanly (respecting lekha/doha/chaupai/adinath cues or rotating 9 rich variations)
+    if any(k in q_low for k in ("lekha", "jokha", "लेखा")):
+        style_idx = 8
+    elif any(k in q_low for k in ("chaupai", "चौपाई")):
+        style_idx = 7
+    elif any(k in q_low for k in ("doha", "kavita", "poem", "verse", "shayari", "दोहा", "कविता", "गुणगान", "gungaan")):
+        style_idx = 6 if len(story_chain) >= 3 else 1
     elif any(k in q_low for k in ("adinath", "aashirwad", "आदिनाथ", "आशीर्वाद")):
-        style_idx = 3
+        style_idx = 3 if (sum(ord(c) for c in q_low) % 2 == 0) else 7
     elif len(story_chain) >= 2:
         seed = sum(ord(ch) for ch in q_low) + (len(history or []) // 2)
-        if has_any_spouse and seed % 5 in (0, 4):
-            style_idx = 4 if seed % 2 == 0 else 5
+        if has_any_spouse and seed % 9 in (0, 4, 6, 7, 8):
+            style_idx = (seed % 9)
         else:
-            style_idx = seed % 6
+            style_idx = seed % 9
     else:
         style_idx = 2
 
@@ -1179,6 +1226,136 @@ def _compose_bahi_lineage_story(
             highlight_codes,
         )
 
+    # Style 6: Grand Peedhi-dar-Peedhi Bahi Katha + Closing Doha Finale
+    if style_idx == 6:
+        lines = [
+            "श्री जिनेंद्राय नमः...",
+            f"सुणो सा... आज बही के पन्नों से आपके {gen_count_w} पीढ़ियों के उज्ज्वल इतिहास का गुणगान करता हूँ...",
+        ]
+        for idx, node in enumerate(story_chain):
+            ord_w = ordinals_hi[idx] if idx < len(ordinals_hi) else f"{idx + 1}वीं"
+            n_hon = _hon_hi(node, is_last=(idx == len(story_chain) - 1))
+            sp = _spouse_hi(node)
+            sp_phrase = f", और उनकी धर्मपत्नी... {_sp_hon_hi(sp, node)}" if sp else ""
+            if idx == 0:
+                lines.append(f"{ord_w} पीढ़ी में हुए धर्मनिष्ठ... {n_hon}{sp_phrase}, जिनसे इस वंश की पावन जड़ें जमीं।")
+            elif idx == 1 and idx < len(story_chain) - 1:
+                d_note = _daughters_note(node)
+                d_tail = f" {d_note}।" if d_note else ""
+                lines.append(f"{ord_w} पीढ़ी में कुलदीपक बने... {n_hon}{sp_phrase}, जिन्होंने अपनी नेकी से समाज में कीर्ति रची।{d_tail}")
+            elif idx < len(story_chain) - 2:
+                d_note = _daughters_note(node)
+                nxt_child = story_chain[idx + 1]
+                nxt_hon = _hon_hi(nxt_child)
+                nxt_lbl = "सुपुत्री" if (nxt_child.get("gender") or "Male") == "Female" else "सुपुत्र"
+                lines.append(
+                    f"{ord_w} पीढ़ी में आए... {n_hon}{sp_phrase}।\n"
+                    f"इनके आंगन में संस्कारों की बगिया महकी...\n"
+                    f"जहाँ {nxt_lbl} हुए... {nxt_hon}" + (f", {d_note}।" if d_note else "।")
+                )
+            elif idx == len(story_chain) - 2:
+                lines.append(f"{ord_w} पीढ़ी में... {n_hon}{sp_phrase} ने घर की परंपराओं को संभाला।")
+            else:
+                sibs = [
+                    c for c in children_of.get(story_chain[-2]["member_code"], [])
+                    if c["member_code"] != last["member_code"]
+                ]
+                sib_d = [c for c in sibs if (c.get("gender") or "Male") == "Female"]
+                sib_s = [c for c in sibs if (c.get("gender") or "Male") != "Female"]
+                sib_parts = []
+                if sib_d:
+                    sib_parts.append("एवं सुपुत्री " + ", ".join(_base_hi(x) + " जी" for x in sib_d[:2]))
+                if sib_s:
+                    sib_parts.append("एवं सहोदर " + ", ".join(_base_hi(x) + " जी" for x in sib_s[:2]))
+                sib_txt = (" " + " ".join(sib_parts)) if sib_parts else ""
+                lines.append(f"और अब {ord_w} पीढ़ी में... इनके {child_lbl} {n_hon}{sib_txt} इस वंश की नई पहचान बन रहे हैं।")
+
+        # Build rhythmic custom 2-couplet Doha at the end
+        s_root = _short_nm(story_chain[0])
+        s_last = _short_nm(last)
+        if len(story_chain) >= 5:
+            s2 = _short_nm(story_chain[1])
+            s3 = _short_nm(story_chain[2])
+            sp3 = _spouse_hi(story_chain[2]).split()[0] if _spouse_hi(story_chain[2]) else "धर्म"
+            s4 = _short_nm(story_chain[-2])
+            sp4 = _spouse_hi(story_chain[-2]).split()[0] if _spouse_hi(story_chain[-2]) else "कुल"
+            doha_l1 = f"{s_root} से {s2} भये, {s3}-{sp3} से प्रीत।"
+            doha_l2 = f"{s4}-{sp4} संग, {s_last} गावे गीत।।"
+        else:
+            doha_l1 = f"{s_root} से परंपरा चली, सजी नेक यह रीत।"
+            doha_l2 = f"सदा सुखी परिवार रहे, {s_last} गावे गीत।।"
+        any_daughters = any(
+            (c.get("gender") or "Male") == "Female"
+            for nd in story_chain[:-1]
+            for c in children_of.get(nd["member_code"], [])
+        )
+        doha_l3 = "बेटियां ब्याहीं नेक घर, बढ़ा दोनों कुल मान।" if any_daughters else "नेक संस्कारों से सजे, सदा उज्ज्वल कुल मान।"
+        doha_l4 = f"{gen_count_w} पीढ़ी की यह कथा, करे वंश गुणगान।।"
+        lines.extend(["दोहा:", doha_l1, doha_l2, doha_l3, doha_l4, "जय जिनेंद्र सा!"])
+        return "\n".join(lines), highlight_codes
+
+    # Style 7: Jay Adinath Peedhi Chaupai Verse
+    if style_idx == 7:
+        lines = ["जय आदिनाथ भगवान की..."]
+        praise_tails = ["धर्म-ध्यान के धारी।", "कुल की शान सँवारी।।", "ने घर आंगन महकाया।", "बढ़ाएं गुणों की काया।।"]
+        has_d = False
+        for idx, node in enumerate(story_chain):
+            ord_s = ordinals_short_hi[idx] if idx < len(ordinals_short_hi) else f"{idx + 1}वीं"
+            n_hon = _hon_hi(node, is_last=(idx == len(story_chain) - 1))
+            sp = _spouse_hi(node)
+            if idx == 0:
+                lines.append(f"{ord_s} पीढ़ी {n_hon}, धर्म-ध्यान के धारी।")
+            elif idx == 1 and idx < len(story_chain) - 1:
+                lines.append(f"{ord_s} पीढ़ी {_base_hi(node)} जी, कुल की शान सँवारी।।")
+            elif idx == len(story_chain) - 2:
+                sp_w = f"{sp.split()[0]} जी गुणवान।" if sp else "कुल-शील गुणवान।"
+                lines.append(f"{ord_s} पीढ़ी {_base_hi(node)} जी संग, {sp_w}")
+                d_list = [c for c in children_of.get(node["member_code"], []) if (c.get("gender") or "Male") == "Female"]
+                if d_list:
+                    has_d = True
+                    nxt_s = _base_hi(story_chain[idx + 1])
+                    lines.append(f"सुपुत्र {nxt_s} संग लाडली बिटिया का, शुभ ब्याह रचाया।।")
+            elif idx < len(story_chain) - 1:
+                sp_w = f"{sp.split()[0]} जी ने घर महकाया।" if sp else praise_tails[idx % len(praise_tails)]
+                lines.append(f"{ord_s} पीढ़ी {_base_hi(node)} संग, {sp_w}")
+                d_list = [c for c in children_of.get(node["member_code"], []) if (c.get("gender") or "Male") == "Female"]
+                if d_list:
+                    has_d = True
+                    nxt_s = _base_hi(story_chain[idx + 1])
+                    lines.append(f"सुपुत्र {nxt_s} संग लाडली बिटिया का, शुभ ब्याह रचाया।।")
+            else:
+                lines.append(f"{ord_s} पीढ़ी {_base_hi(node)} जी से, रोशन कुल की शान।।")
+        d_bless = "और बेटियों का सौभाग्य सदा अटल रहे।" if has_d else "और हर पीढ़ी में सुख-शांति अटल रहे।"
+        lines.append(f"सुणो सा... यह {gen_count_w} पीढ़ियों की बेल यूं ही सदा हरी-भरी रहे, {d_bless} जय जिनेंद्र!")
+        return "\n".join(lines), highlight_codes
+
+    # Style 8: Formal Bahi Lekha-Jokha Register
+    if style_idx == 8:
+        lines = [
+            "श्री जिनेंद्राय नमः...",
+            f"आज बही बांचते हुए {gen_count_w} पीढ़ियों का लेखा-जोखा प्रस्तुत है।",
+        ]
+        for idx, node in enumerate(story_chain):
+            ord_sk = ordinals_sanskrit_hi[idx] if idx < len(ordinals_sanskrit_hi) else f"{idx + 1}"
+            n_hon = _hon_hi(node, is_last=(idx == len(story_chain) - 1))
+            sp = _spouse_hi(node)
+            sp_seg = f" एवं धर्मपत्नी {_sp_hon_hi(sp, node)}" if sp else ""
+            if idx == 0:
+                lines.append(f"पीढ़ी {ord_sk} में {n_hon}{sp_seg} हुए।")
+            elif idx < len(story_chain) - 2:
+                d_note = _daughters_note(node)
+                if d_note:
+                    nxt = story_chain[idx + 1]
+                    lines.append(f"पीढ़ी {ord_sk} में {n_hon}{sp_seg} के घर... सुपुत्र {_hon_hi(nxt)} का जन्म हुआ, {d_note}।")
+                else:
+                    lines.append(f"पीढ़ी {ord_sk} में {n_hon}{sp_seg} ने वंश बढ़ाया।")
+            elif idx == len(story_chain) - 2:
+                lines.append(f"पीढ़ी {ord_sk} में {n_hon}{sp_seg} ने कुल की रीत निभाई।")
+            else:
+                lines.append(f"और अब पीढ़ी {ord_sk} में... {n_hon}{sp_seg} इस परिवार के भविष्य का उजाला हैं।")
+        lines.append("ईश्वर की कृपा से इस परिवार के सभी बेटे-बेटियां सदा सुखी और समृद्ध रहें। बोलिए श्री जिनेंद्र भगवान की जय!")
+        return "\n".join(lines), highlight_codes
+
     # Style 1: Poetic Doha / Chhand Verse
     if style_idx == 1:
         mid_couplets = [
@@ -1193,7 +1370,8 @@ def _compose_bahi_lineage_story(
         for m_i, mid in enumerate(story_chain[2:-1]):
             lines.append(mid_couplets[m_i % len(mid_couplets)].format(h=_hon_hi(mid)))
         parent_last = story_chain[-2]
-        lines.append(f"{_hon_hi(parent_last)} के {child_lbl} {last_hon}, रोशन करें कुल-आन।।")
+        child_conn = "की" if last_is_fem else "के"
+        lines.append(f"{_hon_hi(parent_last)} {child_conn} {child_lbl} {last_hon}, रोशन करें कुल-आन।।")
         lines.append("सुणो सा... यह वंश बेल यूं ही सदा हरी-भरी रहे। जय जिनेंद्र!")
         return "\n".join(lines), highlight_codes
 
@@ -1280,7 +1458,8 @@ def _compose_bahi_lineage_story(
     both_parents = f"{p_hon} एवं {_sp_hon_hi(p_sp, parent_node)}" if p_sp else p_hon
     last_sp = _spouse_hi(last) if include_spouses else ""
     last_sp_txt = f" एवं उनकी धर्मपत्नी {_sp_hon_hi(last_sp, last)}" if last_sp else ""
-    lines.append(f"और अब... {both_parents} के {child_lbl}... {last_hon}{last_sp_txt} इस कुल का नाम रोशन {roshan_verb}।")
+    child_conn = "की" if last_is_fem else "के"
+    lines.append(f"और अब... {both_parents} {child_conn} {child_lbl}... {last_hon}{last_sp_txt} इस कुल का नाम रोशन {roshan_verb}।")
     lines.append(f"{root_hon} से चली यह बेल आज {last_base} तक पहुंची है। ईश्वर करे यह वंश सदा फलता-फूलता रहे... जय जिनेंद्र!")
     return "\n".join(lines), highlight_codes
 
@@ -2287,14 +2466,15 @@ def _humanize_bhat_persona(
     if not txt or source in ("guardrail_blocked", "admin_override"):
         return txt
 
-    # Skip if already starts with a traditional greeting or persona opener
+    # Strictly idempotent: skip if answer already starts with any greeting or persona opener
     already_warm = (
-        "🙏", "जय जिनेन्द्र", "जय जिनेंद्र", "श्री जिनेंद्राय", "श्री आदिनाथ", "सुणो सा",
-        "खम्मा घणी", "महावीर भगवान", "बही", "पोथी",
-        "jai jinendra", "shri jinendra", "khamma ghani", "bahi", "ji haan", "ji bilkul",
+        "🙏", "जय जिनेन्द्र", "जय जिनेंद्र", "जय आदिनाथ", "श्री जिनेंद्राय", "श्री आदिनाथ", "सुणो सा",
+        "खम्मा घणी", "महावीर भगवान", "बही", "पोथी", "अरे वाह", "जी हाँ", "जी बिल्कुल",
+        "सुणो", "अपणी पावन", "jai jinendra", "shri jinendra", "khamma ghani", "bahi",
+        "ji haan", "ji bilkul", "arre wah", "looking right", "of course", "that's a wonderful", "here is what",
     )
     low = txt.lower()
-    if any(low.startswith(p) or p in low[:45] for p in already_warm):
+    if any(low.startswith(p) or p in low[:60] for p in already_warm):
         return txt
 
     # Deterministic rotating conversational openers seeded by question length so it feels natural
