@@ -247,6 +247,9 @@ def _default_settings() -> dict[str, str]:
 
 def init_schema() -> None:
     """Create tables, additive columns, indexes, and default admin settings."""
+    if not _is_db_available():
+        _ensure_mem_initialized()
+        return
     sql = SCHEMA_PATH.read_text(encoding="utf-8")
     defaults = _default_settings()
     with get_connection() as conn:

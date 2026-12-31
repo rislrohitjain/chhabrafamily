@@ -6,8 +6,11 @@ import asyncio
 import io
 import os
 import re
+import shutil
 import subprocess
 import tempfile
+import time
+import wave
 from pathlib import Path
 from typing import Any
 
@@ -124,6 +127,60 @@ def _gtts_indian_bytes(text: str, language: str) -> bytes:
     return buf.getvalue()
 
 
+_EDGE_TTS_COOLDOWN_UNTIL = 0.0
+_PIPER_HINDI_MALE_VOICE: Any = None
+_PIPER_MODEL_PATH = PROJECT_ROOT / "voices" / "hi_IN-pratham-medium.onnx"
+
+
+def _piper_hindi_male_wav_bytes(text: str) -> bytes | None:
+    """Synthesize natural Indian Hindi Male neural speech offline via cached Piper hi_IN-pratham-medium."""
+    global _PIPER_HINDI_MALE_VOICE
+    if not _PIPER_MODEL_PATH.exists():
+        return None
+    if _PIPER_HINDI_MALE_VOICE is None:
+        try:
+            from piper_tts import PiperVoice
+        except ImportError:
+            from piper import PiperVoice
+        _PIPER_HINDI_MALE_VOICE = PiperVoice.load(str(_PIPER_MODEL_PATH))
+    buf = io.BytesIO()
+    with wave.open(buf, "wb") as wf:
+        _PIPER_HINDI_MALE_VOICE.synthesize_wav(text, wf)
+    data = buf.getvalue()
+    return data if len(data) > 1024 else None
+
+
+def _resolve_ffmpeg_exe() -> str | None:
+    ff = shutil.which("ffmpeg")
+    if ff:
+        return ff
+    try:
+        import imageio_ffmpeg
+        return imageio_ffmpeg.get_ffmpeg_exe()
+    except Exception:
+        return None
+
+
+def _shift_mp3_to_male_baritone(mp3_bytes: bytes) -> bytes | None:
+    """Lower pitch & vocal-tract resonance into a natural warm male baritone while preserving speaking tempo."""
+    ff = _resolve_ffmpeg_exe()
+    if not ff or not mp3_bytes:
+        return None
+    proc = subprocess.run(
+        [
+            ff, "-y", "-i", "pipe:0",
+            "-af", "aformat=sample_rates=24000,asetrate=24000*0.79,atempo=1.2658,aresample=24000",
+            "-f", "mp3", "-b:a", "96k", "pipe:1",
+        ],
+        input=mp3_bytes,
+        capture_output=True,
+        timeout=12,
+    )
+    if proc.returncode == 0 and len(proc.stdout) > 512:
+        return proc.stdout
+    return None
+
+
 def _windows_sapi_wav_bytes(text: str, voice_gender: str) -> bytes:
     """Offline Windows SAPI WAV fallback when internet TTS endpoints are unavailable."""
     with tempfile.NamedTemporaryFile(suffix=".wav", delete=False) as tmp:
@@ -146,7 +203,9 @@ def _windows_sapi_wav_bytes(text: str, voice_gender: str) -> bytes:
             capture_output=True,
             timeout=15,
         )
-        return Path(wav_path).read_bytes()
+        data = Path(wav_path).read_bytes()
+        # Reject empty 46-byte header-only WAV when SAPI lacks glyph support (e.g. Devanagari on en-US David)
+        return data if len(data) > 1024 else b""
     finally:
         if os.path.exists(wav_path):
             os.remove(wav_path)
@@ -159,11 +218,13 @@ async def synthesize_indian_speech(
     rate: str = "+0%",
 ) -> tuple[bytes, str]:
     """Generate natural conversational Gemini-style Indian Male/Female audio with multi-tier fallback."""
+    global _EDGE_TTS_COOLDOWN_UNTIL
     raw_text = (text or "").strip()
     if not raw_text:
         raise ValueError("Text is required for speech synthesis.")
 
     clean_text = _humanize_spoken_text(raw_text, language) or raw_text
+    is_hindi_text = language in ("hi", "raj", "mwr") or _has_devanagari(clean_text)
     voice = resolve_indian_voice(language, voice_gender, clean_text)
     effective_rate = rate
     if rate == "+0%":
@@ -176,24 +237,47 @@ async def synthesize_indian_speech(
     # Natural conversational pitch: warm baritone (-2Hz) for male Madhur/Prabhat, bright (+2Hz) for female Swara/Neerja
     effective_pitch = "-2Hz" if voice_gender == "male" else "+2Hz"
 
-    # Tier 1: edge-tts neural Indian Male/Female voices with natural conversational prosody (6s timeout)
-    try:
-        async def _edge_stream() -> bytes:
-            communicate = edge_tts.Communicate(clean_text, voice=voice, rate=effective_rate, pitch=effective_pitch)
-            buffer = io.BytesIO()
-            async for chunk in communicate.stream():
-                if chunk["type"] == "audio":
-                    buffer.write(chunk["data"])
-            return buffer.getvalue()
+    # Tier 1: Local Neural Indian Hindi Male voice (Piper hi_IN-pratham-medium, ~0.08s offline)
+    if voice_gender != "female" and is_hindi_text and _PIPER_MODEL_PATH.exists():
+        try:
+            piper_wav = await asyncio.to_thread(_piper_hindi_male_wav_bytes, clean_text)
+            if piper_wav:
+                return piper_wav, "audio/wav"
+        except Exception:
+            pass
 
-        audio_bytes = await asyncio.wait_for(_edge_stream(), timeout=8.0)
-        if audio_bytes:
-            return audio_bytes, "audio/mpeg"
+    # Tier 2: edge-tts neural Indian Male/Female voices (with fast 3s timeout & unreachable cooldown)
+    if time.monotonic() >= _EDGE_TTS_COOLDOWN_UNTIL:
+        try:
+            async def _edge_stream() -> bytes:
+                communicate = edge_tts.Communicate(clean_text, voice=voice, rate=effective_rate, pitch=effective_pitch)
+                buffer = io.BytesIO()
+                async for chunk in communicate.stream():
+                    if chunk["type"] == "audio":
+                        buffer.write(chunk["data"])
+                return buffer.getvalue()
+
+            audio_bytes = await asyncio.wait_for(_edge_stream(), timeout=3.0)
+            if audio_bytes:
+                return audio_bytes, "audio/mpeg"
+        except Exception:
+            _EDGE_TTS_COOLDOWN_UNTIL = time.monotonic() + 180.0
+
+    # Tier 3: gTTS Indian accent (shifted cleanly into warm male baritone when male is selected)
+    try:
+        gtts_bytes = await asyncio.to_thread(_gtts_indian_bytes, clean_text, language)
+        if gtts_bytes:
+            if voice_gender != "female":
+                male_mp3 = await asyncio.to_thread(_shift_mp3_to_male_baritone, gtts_bytes)
+                if male_mp3:
+                    return male_mp3, "audio/mpeg"
+            else:
+                return gtts_bytes, "audio/mpeg"
     except Exception:
         pass
 
-    # Tier 2 (Male preference on Windows): Offline Windows SAPI Male voice before gTTS female fallback
-    if voice_gender != "female" and os.name == "nt":
+    # Tier 4 (Male preference on Windows Latin text): Offline Windows SAPI Male voice
+    if voice_gender != "female" and os.name == "nt" and not _has_devanagari(clean_text):
         try:
             wav_bytes = await asyncio.to_thread(_windows_sapi_wav_bytes, clean_text, "male")
             if wav_bytes:
@@ -201,7 +285,7 @@ async def synthesize_indian_speech(
         except Exception:
             pass
 
-    # Tier 3: gTTS Indian accent (tld='co.in' / lang='hi')
+    # Tier 5: Plain gTTS / SAPI fallback
     try:
         gtts_bytes = await asyncio.to_thread(_gtts_indian_bytes, clean_text, language)
         if gtts_bytes:
@@ -209,7 +293,6 @@ async def synthesize_indian_speech(
     except Exception:
         pass
 
-    # Tier 4: Offline Windows SAPI WAV fallback
     wav_bytes = await asyncio.to_thread(_windows_sapi_wav_bytes, clean_text, voice_gender)
     return wav_bytes, "audio/wav"
 
@@ -1860,10 +1943,12 @@ def _prepare_bhat_execution(
         llm_max_tok = 320
 
     style_note = (
-        "CRITICAL: Understand the user's exact question intent. Answer ONLY what was specifically asked in 1 short sentence. "
-        "NEVER include unasked facts (do not dump father, branch, mobile number, generation, spouse, or member IDs like CHB-XX unless asked)."
+        "CRITICAL: Speak warmly like a real, respected Rajasthani Bahi Bhat (भाटजी) talking face-to-face with a family member — "
+        "respectful, lively, and natural (using phrases like 'जय जिनेन्द्र सा', 'बही पोथी के अनुसार', 'खम्मा घणी' when fitting), "
+        "while answering ONLY what was specifically asked in 1-2 heartfelt sentences. "
+        "NEVER dump unasked fields or internal IDs like CHB-XX unless asked."
         if resp_style == "concise"
-        else ("Give warm, focused family context relevant to the question." if resp_style == "detailed" else "Speak in traditional Rajasthani Bahi Bhat style, answering strictly what was asked.")
+        else ("Give warm, authentic Bahi Bhat family storytelling relevant to the question." if resp_style == "detailed" else "Speak in traditional Rajasthani Bahi Bhat style, answering strictly what was asked.")
     )
 
     system_prompt = (
@@ -1947,6 +2032,81 @@ def _prepare_bhat_execution(
     }
 
 
+def _humanize_bhat_persona(
+    answer: str,
+    question: str,
+    language: str,
+    source: str,
+    history: list[dict[str, str]] | None = None,
+) -> str:
+    """Give Bahi Bhat answers the warm, conversational cadence of a real Rajasthani BhatJi elder."""
+    txt = (answer or "").strip()
+    if not txt or source in ("guardrail_blocked", "admin_override"):
+        return txt
+
+    # Skip if already starts with a traditional greeting or persona opener
+    already_warm = (
+        "🙏", "जय जिनेन्द्र", "खम्मा घणी", "महावीर भगवान", "बही", "पोथी",
+        "jai jinendra", "khamma ghani", "bahi", "ji haan", "ji bilkul",
+    )
+    low = txt.lower()
+    if any(low.startswith(p) or p in low[:45] for p in already_warm):
+        return txt
+
+    # Deterministic rotating conversational openers seeded by question length so it feels natural
+    idx = sum(ord(ch) for ch in (question or "")) % 4
+    first_turn = not history
+
+    if language == "hi":
+        openers = [
+            "🙏 जय जिनेन्द्र! अपनी बही पोथी देख कर बताऊँ तो — ",
+            "जी हाँ सा, हमारी बही के पन्नों में स्पष्ट दर्ज है कि ",
+            "अरे वाह, बहुत अच्छा पूछा आपने — ",
+            "बही भाट पोथी के अनुसार सुनिए सा: ",
+        ]
+        lead = "🙏 जय जिनेन्द्र! " if first_turn and idx == 0 else openers[idx]
+        # Avoid double "जी हाँ"
+        if txt.startswith("जी "):
+            return f"🙏 {txt}" if first_turn else txt
+        return f"{lead}{txt}"
+
+    if language == "raj":
+        openers = [
+            "🙏 खम्मा घणी सा! म्हारी बही पोथी बाँच'र बताऊँ तो — ",
+            "जी हाँ हुकुम, छाबड़ा बही में साफ लिख्यो है कि ",
+            "जय जिनेन्द्र सा! सुणो — ",
+            "बही पोथी रा पाना बतावे है सा कि ",
+        ]
+        return f"{openers[idx]}{txt}"
+
+    if language == "mwr":
+        openers = [
+            "🙏 जय जिनेन्द्र सा, खम्मा घणी! म्हारी बही में दर्ज छै कि ",
+            "जी हाँ सा, बही पोथी सूं देख'र बताऊँ तो — ",
+            "सुणो सा हुकुम, ",
+            "अपणी पावन बही के मुताबिक ",
+        ]
+        return f"{openers[idx]}{txt}"
+
+    if language == "hinglish":
+        openers = [
+            "🙏 Jai Jinendra! Apni Bahi pothi check karke bataun toh — ",
+            "Ji bilkul! Hamari Chhabra Bahi mein saaf likha hai ki ",
+            "Arre wah, achha sawal poocha aapne — ",
+            "Ji haan, suniye: ",
+        ]
+        return f"{openers[idx]}{txt}"
+
+    # English
+    openers = [
+        "🙏 Jai Jinendra! Looking right into our Chhabra Bahi ledger — ",
+        "Of course! As lovingly recorded in our family Bahi, ",
+        "That's a wonderful question about our lineage — ",
+        "Here is what our heritage Bahi says: ",
+    ]
+    return f"{openers[idx]}{txt}"
+
+
 def _finalize_bhat_result(
     question: str,
     answer: str,
@@ -1960,6 +2120,7 @@ def _finalize_bhat_result(
 ) -> dict[str, Any]:
     focus_member = _detect_focus_member(question + " " + answer, prep["members"])
     answer = _sanitize_llm_output(answer, prep["settings"])
+    answer = _humanize_bhat_persona(answer, question, prep["lang"], source, history=prep.get("history"))
     if not focus_member and highlight_path:
         by_code = {mm["member_code"]: mm for mm in prep["members"]}
         focus_member = by_code.get(highlight_path[0])
@@ -2077,6 +2238,7 @@ def ask_bhat_assistant_stream(
     streamed_any = False
 
     if answer:
+        answer = _humanize_bhat_persona(answer, question, prep["lang"], source, history=prep.get("history"))
         words = answer.split(" ")
         for idx, w in enumerate(words):
             tok = w + (" " if idx < len(words) - 1 else "")
@@ -2139,6 +2301,7 @@ def ask_bhat_assistant_stream(
             user_id=user_id,
         )
         source = "database_fallback"
+        answer = _humanize_bhat_persona(answer, question, prep["lang"], source, history=prep.get("history"))
         words = answer.split(" ")
         for idx, w in enumerate(words):
             tok = w + (" " if idx < len(words) - 1 else "")
@@ -2870,3 +3033,124 @@ def deploy_to_vercel(prod: bool = True) -> dict[str, Any]:
         "stdout": res["stdout"],
         "stderr": res["stderr"],
     }
+
+
+def export_family_excel_bytes() -> bytes:
+    """Export all members from the database into an Excel workbook matching the user's template + full 38-col DB sheet."""
+    from openpyxl import Workbook
+    from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
+
+    members = db.list_members()
+    by_parent: dict[str | None, list[dict[str, Any]]] = {}
+    for m in members:
+        by_parent.setdefault(m.get("parent_code"), []).append(m)
+
+    wb = Workbook()
+    ws = wb.active
+    ws.title = "Family Matrix"
+
+    headers = [
+        "Member",
+        "wife",
+        "husband",
+        "son 1",
+        "son 2",
+        "son 3",
+        "son 4",
+        "son 5",
+        "daughter 1",
+        "daughter 2",
+        "daughter 3",
+        "daughter 4",
+    ]
+    ws.append(headers)
+
+    thin = Side(border_style="thin", color="000000")
+    border = Border(left=thin, right=thin, top=thin, bottom=thin)
+    wrap_align = Alignment(wrap_text=True, vertical="center")
+
+    fill_member = PatternFill(start_color="FEF3C7", end_color="FEF3C7", fill_type="solid")
+    fill_spouse = PatternFill(start_color="FCE7F3", end_color="FCE7F3", fill_type="solid")
+    fill_son = PatternFill(start_color="DBEAFE", end_color="DBEAFE", fill_type="solid")
+    fill_daughter = PatternFill(start_color="D1FAE5", end_color="D1FAE5", fill_type="solid")
+
+    for col_idx, h in enumerate(headers, start=1):
+        cell = ws.cell(row=1, column=col_idx)
+        if col_idx == 1:
+            cell.font = Font(bold=True, underline="single", size=11, color="111827")
+            cell.fill = fill_member
+        elif h in ("wife", "husband"):
+            cell.font = Font(bold=True, size=11, color="831843")
+            cell.fill = fill_spouse
+        elif h.startswith("son"):
+            cell.font = Font(bold=True, size=11, color="1E3A8A")
+            cell.fill = fill_son
+        else:
+            cell.font = Font(bold=True, size=11, color="065F46")
+            cell.fill = fill_daughter
+        cell.border = border
+        cell.alignment = wrap_align
+
+    for row_idx, m in enumerate(members, start=2):
+        children = by_parent.get(m["member_code"], [])
+        sons = [c["member_name"] for c in children if (c.get("gender") or "").lower() != "female"]
+        daughters = [c["member_name"] for c in children if (c.get("gender") or "").lower() == "female"]
+        gender = (m.get("gender") or "").lower()
+        wife = (m.get("spouse_name") or "") if gender != "female" else ""
+        husband = (m.get("spouse_name") or "") if gender == "female" else ""
+
+        row_vals = [
+            m["member_name"],
+            wife,
+            husband,
+            *(sons[:5] + [""] * max(0, 5 - len(sons))),
+            *(daughters[:4] + [""] * max(0, 4 - len(daughters))),
+        ]
+        ws.append(row_vals)
+        for col_idx in range(1, len(headers) + 1):
+            c = ws.cell(row=row_idx, column=col_idx)
+            c.border = border
+            c.alignment = wrap_align
+
+    col_widths = [22, 16, 16, 18, 16, 15, 13, 13, 15, 15, 16, 14]
+    for idx, width in enumerate(col_widths, start=1):
+        ws.column_dimensions[ws.cell(row=1, column=idx).column_letter].width = width
+
+    # Sheet 2: Complete DB Dump (all 38 columns available in DB with color-grouped headers)
+    ws2 = wb.create_sheet("Full DB Data")
+    dir_cols = [
+        "id", "member_code", "member_name", "member_name_hi", "gender", "date_of_birth", "mobile_number", "email", "profile_pic_url",
+        "generation", "generation_title", "parent_code", "father_name", "father_name_hi", "mother_name", "relationship",
+        "primary_branch", "sub_branch", "offspring_count", "lineage_path", "lineage_path_hi", "display_order",
+        "spouse_name", "spouse_name_hi", "spouse_father_name", "spouse_mother_name", "spouse_origin", "marriage_date",
+        "ancestral_origin", "current_city", "current_address", "map_place_name", "latitude", "longitude",
+        "occupation", "bio_notes", "approval_status", "updated_at",
+    ]
+    ws2.append(dir_cols)
+    for col_idx, col_name in enumerate(dir_cols, start=1):
+        c = ws2.cell(row=1, column=col_idx)
+        c.font = Font(bold=True, size=10, color="111827")
+        if col_idx <= 9:
+            c.fill = fill_member
+        elif col_idx <= 22:
+            c.fill = fill_son
+        elif col_idx <= 28:
+            c.fill = fill_spouse
+        elif col_idx <= 34:
+            c.fill = fill_daughter
+        else:
+            c.fill = PatternFill(start_color="E5E7EB", end_color="E5E7EB", fill_type="solid")
+        c.border = border
+        c.alignment = wrap_align
+        ws2.column_dimensions[c.column_letter].width = max(14, len(col_name) + 4)
+
+    for r_idx, m in enumerate(members, start=2):
+        ws2.append([m.get(col) if m.get(col) is not None else "" for col in dir_cols])
+        for col_idx in range(1, len(dir_cols) + 1):
+            c = ws2.cell(row=r_idx, column=col_idx)
+            c.border = border
+            c.alignment = wrap_align
+
+    buf = io.BytesIO()
+    wb.save(buf)
+    return buf.getvalue()

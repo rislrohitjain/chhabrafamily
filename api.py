@@ -1012,6 +1012,17 @@ def deploy_vercel(payload: VercelDeployRequest) -> dict[str, Any]:
     return services.deploy_to_vercel(prod=payload.prod)
 
 
+@app.get("/api/export/excel")
+def export_excel() -> Response:
+    """Download all family members in the Excel Matrix + Directory .xlsx format."""
+    xlsx_bytes = services.export_family_excel_bytes()
+    return Response(
+        content=xlsx_bytes,
+        media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        headers={"Content-Disposition": 'attachment; filename="chhabra_family_excel.xlsx"'},
+    )
+
+
 if __name__ == "__main__":
     uvicorn.run(
         "api:app",

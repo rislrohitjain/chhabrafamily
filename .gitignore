@@ -18,12 +18,14 @@ Thumbs.db
 .vscode/
 .idea/
 
-# Temporary audio / logs / local SQLite DB
+# Temporary audio / logs / local SQLite DB / local TTS models / exports
 *.mp3
 *.wav
 *.log
 *.db
 *.sqlite
+voices/
+chhabra_family_excel.xlsx
 .vercel/
 
 .vercel

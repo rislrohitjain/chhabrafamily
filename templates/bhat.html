@@ -137,6 +137,13 @@
     }
     .typing-cursor { display: inline-block; width: 7px; height: 15px; background: #fcd34d; margin-left: 3px; vertical-align: middle; animation: blinkCur 0.7s steps(2) infinite; }
     @keyframes blinkCur { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+    .bhat-eq-dock {
+      position: absolute; bottom: 14px; left: 16px; z-index: 5;
+      display: flex; align-items: flex-end; gap: 4px; height: 34px; padding: 5px 12px;
+      border-radius: 999px; background: rgba(7, 11, 20, 0.78); backdrop-filter: blur(10px);
+      border: 1px solid rgba(56, 189, 248, 0.32); pointer-events: none;
+    }
+    .bhat-eq-dock span { width: 3.5px; height: 6px; border-radius: 3px; background: #38bdf8; transition: height 0.06s linear; }
     .input-row { display: flex; gap: 7px; margin-top: 10px; flex-shrink: 0; }
     .input-row input {
       flex: 1; min-width: 0; min-height: 44px; background: rgba(7, 11, 20, 0.95); border: 1px solid var(--border);
@@ -195,7 +202,7 @@
     <a class="brand" href="/" style="text-decoration:none;color:inherit;" title="मुख्य पोर्टल पर जाएँ">
       <div class="brand-badge">छ</div>
       <div>
-        <h1>भाटजी 3D Avatar</h1>
+        <h1>भाटजी Live Robot</h1>
         <p>🙏 जय जिनेन्द्र • महावीर भगवान की जय हो • मूल ग्राम हरसोली</p>
       </div>
     </a>
@@ -216,19 +223,24 @@
   </header>
 
   <main class="bhat-shell">
-    <section class="stage-box" id="bhat-canvas-box">
+    <section class="stage-box" id="bhat-canvas-box" onclick="if(event.target.tagName==='CANVAS') bhatWaveUntil=performance.now()+2400">
       <div class="svg-avatar-layer" id="bhat-fallback-svg">
-        <img src="/static/bhatji-safa.png" alt="BhatJi Safa AI" style="height:min(330px,88%);width:auto;object-fit:contain;filter:drop-shadow(0 0 28px rgba(245,158,11,0.62));" />
+        <img src="/static/rajrobot-full.png?v=9" alt="Rajasthani BhatJi Talking Robot" style="height:min(360px,90%);width:auto;object-fit:contain;filter:drop-shadow(0 0 28px rgba(245,158,11,0.45));" />
       </div>
 
       <div class="stage-hud">
         <span class="hud-chip" id="bhat-avatar-status">✨ भाटजी Live • बात करने को तैयार</span>
+        <span class="hud-chip" id="bhat-lipsync-pill" style="display:none;border-color:#34d399;color:#6ee7b7;">🗣️ ...</span>
         <div style="display:flex;gap:6px;">
           <button class="btn btn-sm btn-emerald" id="bhat-audio-toggle" onclick="toggleAutoVoice()">🔊 आवाज़: ON</button>
           <button class="btn btn-sm btn-gold" onclick="bhatGreet()">🙏 जय जिनेन्द्र</button>
         </div>
       </div>
 
+      <div class="bhat-eq-dock" id="bhat-eq-bars" title="Live Voice Spectrum">
+        <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+        <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+      </div>
       <button class="live-voice-dock" id="live-voice-dock" onclick="toggleLiveConversation()">
         <span class="eq-bars"><span></span><span></span><span></span></span>
         <span id="live-dock-label">🎙️ Live बात करें</span>
@@ -238,6 +250,12 @@
     <section class="chat-panel">
       <div class="chat-log" id="bhat-chat-log">
         <div class="msg-bot"><strong>भाटजी:</strong> 🙏 जय जिनेन्द्र! महावीर भगवान की जय हो! मैं भाटजी बोल रहा हूँ — कहिए, आज परिवार के किस सदस्य या रिश्ते के बारे में बात करें? <button class="say-btn" onclick="playIndianVoice('जय जिनेन्द्र! महावीर भगवान की जय हो! मैं भाटजी बोल रहा हूँ, कहिए आज परिवार के किस सदस्य या रिश्ते के बारे में बात करें?', true)" title="सुनें">🔊</button></div>
+        <div style="margin-top:10px;padding:10px 12px;border-radius:12px;background:rgba(15,23,42,0.55);border:1px dashed rgba(96,165,250,0.28);font-size:0.8rem;color:#94a3b8;line-height:1.55;">
+          <div style="color:#93c5fd;font-weight:700;margin-bottom:4px;">💡 आप मुझसे सीधे बोलकर या टाइप करके पूछ सकते हैं:</div>
+          • <b>रिश्ते:</b> "रोहित की पत्नी कौन हैं?" या "सुगन मल जी के कितने पोते हैं?"<br/>
+          • <b>संपर्क व जन्मतिथि:</b> "रोहित जैन का मोबाइल नंबर और DOB बताओ"<br/>
+          • <b>भाषा:</b> हिंदी, राजस्थानी, मारवाड़ी, Hinglish या English चुनें ऊपर बार से
+        </div>
       </div>
       <div class="quick-prompts">
         <button class="q-chip" onclick="askStarter('रोहित की पत्नी कौन हैं?')">💍 रोहित की पत्नी</button>
@@ -255,6 +273,8 @@
     </section>
   </main>
 
+  <script src="/static/js/bhat-lipsync.js?v=9"></script>
+  <script src="/static/js/bhat-avatar3d.js?v=9"></script>
   <script type="module">
     import * as THREE from 'three';
     window.THREE_MOD = THREE;
@@ -274,7 +294,8 @@
     let lastBhatMemberCode = '';
     let bhatHistory = [];
     let audioCtx = null, audioAnalyser = null, audioSrcBound = false, audioDataArr = null;
-    let bhatTalking = false, bhatWaveUntil = 0;
+    let bhatTalking = false, bhatThinking = false, bhatWaveUntil = 0;
+    const lipSync = window.BhatLipSyncEngine ? new window.BhatLipSyncEngine('/static/rajrobot-head.png?v=9') : null;
 
     function escHtml(s) { return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
     function setLanguage(lang) {
@@ -346,6 +367,7 @@
       if (a) { a.pause(); a.currentTime = 0; }
       if (window.speechSynthesis) try { window.speechSynthesis.cancel(); } catch (_) {}
       bhatTalking = false;
+      if (lipSync) lipSync.stopSpeech();
       updateDockUi();
     }
     function stopListening() {
@@ -456,6 +478,7 @@
         ensureAudioAnalyzer(audio);
         setBhatStatus('🗣️ भाटजी बात कर रहे हैं...');
         bhatTalking = true;
+        if (lipSync) lipSync.startSpeech(text, audio);
         updateDockUi();
         const res = await fetch('/api/tts', {
           method: 'POST',
@@ -469,6 +492,7 @@
         audio.src = audio._lastUrl;
         const resumeMicAfterTalk = () => {
           bhatTalking = false;
+          if (lipSync) lipSync.stopSpeech();
           setBhatStatus('✨ भाटजी Live • आपकी बारी');
           updateDockUi();
           if (liveVoiceMode && liveActivated && !isQueryRunning) setTimeout(startListening, 220);
@@ -476,9 +500,11 @@
         audio.onended = resumeMicAfterTalk;
         audio.onpause = () => { if (audio.ended || audio.paused) resumeMicAfterTalk(); };
         try {
+          if (lipSync) lipSync.startSpeech(text, audio);
           await audio.play();
         } catch (playErr) {
           bhatTalking = false;
+          if (lipSync) lipSync.stopSpeech();
           setBhatStatus('✨ भाटजी Live • स्क्रीन टच करते ही बोलेंगे');
           updateDockUi();
         }
@@ -493,8 +519,9 @@
               : voices.find(v => /swara|neerja|kalpana|heera|female/i.test(v.name) && /hi|in/i.test(v.lang));
             if (pref) u.voice = pref;
             if (currentVoiceGender !== 'female') u.pitch = 0.88;
+            if (lipSync) lipSync.startSpeech(text, null);
             u.onend = () => {
-              bhatTalking = false; setBhatStatus('✨ भाटजी Live • आपकी बारी'); updateDockUi();
+              bhatTalking = false; if (lipSync) lipSync.stopSpeech(); setBhatStatus('✨ भाटजी Live • आपकी बारी'); updateDockUi();
               if (liveVoiceMode && liveActivated && !isQueryRunning) setTimeout(startListening, 220);
             };
             window.speechSynthesis.cancel();
@@ -503,6 +530,7 @@
           } catch (_) {}
         }
         bhatTalking = false;
+        if (lipSync) lipSync.stopSpeech();
         setBhatStatus('✨ भाटजी Live • बात करने को तैयार');
         updateDockUi();
         if (liveVoiceMode && liveActivated && !isQueryRunning) setTimeout(startListening, 220);
@@ -545,7 +573,7 @@
 
       const txtSpan = row.querySelector('.stream-txt'), curSpan = row.querySelector('.typing-cursor');
       setBhatStatus('✨ सोच रहा हूँ...');
-      bhatWaveUntil = performance.now() + 3000;
+      bhatThinking = true;
 
       let finalAnswer = '', finalFocus = '';
       try {
@@ -578,6 +606,7 @@
           }
         }
         curSpan.remove();
+        bhatThinking = false;
         txtSpan.textContent = finalAnswer || txtSpan.textContent;
         bhatHistory.push({ role: 'user', content: q }, { role: 'assistant', content: finalAnswer });
         if (finalFocus) { lastBhatMemberCode = finalFocus; }
@@ -591,6 +620,7 @@
         else { setBhatStatus('✨ भाटजी Live • बात करने को तैयार'); if (liveVoiceMode && liveActivated) setTimeout(startListening, 220); }
       } catch (e) {
         isQueryRunning = false;
+        bhatThinking = false;
         curSpan.remove();
         txtSpan.textContent = e.message || 'Error';
         setBhatStatus('✨ भाटजी Live • बात करने को तैयार');
@@ -608,73 +638,27 @@
       requestAnimationFrame(svgAnim);
     })();
 
-    // Responsive 3D BhatJi Avatar Scene
+    // Responsive Living BhatJi Avatar Scene
     function bootThreeAvatar() {
-      const THREE = window.THREE_MOD, box = document.getElementById('bhat-canvas-box');
-      if (!THREE || !box) return;
-      const scene = new THREE.Scene();
-      const cam = new THREE.PerspectiveCamera(40, Math.max(box.clientWidth, 1) / Math.max(box.clientHeight, 1), 0.1, 100);
-      cam.position.set(0, 1.48, 3.85);
-      cam.lookAt(0, 1.48, 0);
-
-      const ren = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-      ren.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-      ren.setSize(box.clientWidth || 400, box.clientHeight || 320);
-      box.appendChild(ren.domElement);
-      const fb = document.getElementById('bhat-fallback-svg'); if (fb) fb.style.display = 'none';
-
-      scene.add(new THREE.AmbientLight(0xffffff, 1.3));
-      const key = new THREE.DirectionalLight(0xfef3c7, 1.8); key.position.set(3, 6, 5); scene.add(key);
-
-      const rg = new THREE.Group(); scene.add(rg);
-      const loader = new THREE.TextureLoader();
-      const safaTex = loader.load('/static/bhatji-safa.png', () => { const fbEl = document.getElementById('bhat-fallback-svg'); if (fbEl) fbEl.style.display = 'none'; });
-      safaTex.colorSpace = THREE.SRGBColorSpace;
-      const holoPlane = new THREE.Mesh(
-        new THREE.PlaneGeometry(2.42, 3.1),
-        new THREE.MeshBasicMaterial({ map: safaTex, transparent: true, alphaTest: 0.08, side: THREE.DoubleSide })
-      );
-      holoPlane.position.set(0, 1.48, 0.15);
-      rg.add(holoPlane);
-
-      const outerHalo = new THREE.Mesh(new THREE.TorusGeometry(1.58, 0.034, 16, 64), new THREE.MeshBasicMaterial({ color: 0xf59e0b, transparent: true, opacity: 0.72 }));
-      outerHalo.position.set(0, 1.48, -0.2); rg.add(outerHalo);
-      const innerHalo = new THREE.Mesh(new THREE.TorusGeometry(1.36, 0.022, 14, 56), new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.65 }));
-      innerHalo.position.set(0, 1.48, -0.25); rg.add(innerHalo);
-      const auraRing = new THREE.Mesh(new THREE.RingGeometry(1.18, 1.42, 48), new THREE.MeshBasicMaterial({ color: 0x38bdf8, side: THREE.DoubleSide, transparent: true, opacity: 0.55 }));
-      auraRing.rotation.x = Math.PI / 2; auraRing.position.y = -0.1; rg.add(auraRing);
-      const aiCore = new THREE.Mesh(new THREE.OctahedronGeometry(0.16, 0), new THREE.MeshBasicMaterial({ color: 0x38bdf8, wireframe: true }));
-      aiCore.position.set(1.28, 2.38, 0.1); rg.add(aiCore);
-
-      function resize() {
-        if (!box.clientWidth || !box.clientHeight) return;
-        cam.aspect = box.clientWidth / box.clientHeight;
-        cam.updateProjectionMatrix();
-        ren.setSize(box.clientWidth, box.clientHeight);
-      }
-      if (window.ResizeObserver) new ResizeObserver(resize).observe(box);
-      window.addEventListener('resize', resize);
-
-      (function anim() {
-        requestAnimationFrame(anim);
-        const now = performance.now();
-        const en = bhatTalking ? window.getAudioEnergy() : 0;
-        rg.rotation.y = Math.sin(now * 0.001) * 0.16;
-        rg.position.y = Math.sin(now * 0.0021) * 0.07 + (bhatTalking ? en * 0.06 : 0);
-        const talkScale = bhatTalking ? (1 + (en > 0.04 ? en * 0.06 : Math.abs(Math.sin(now * 0.018)) * 0.025)) : 1;
-        holoPlane.scale.set(talkScale, talkScale, 1);
-        outerHalo.rotation.z = now * 0.0008;
-        innerHalo.rotation.z = -now * 0.0012;
-        outerHalo.material.color.setHex(bhatTalking ? 0x34d399 : (isListening ? 0xfbbf24 : 0xf59e0b));
-        innerHalo.material.color.setHex(bhatTalking ? 0xfbbf24 : 0x38bdf8);
-        aiCore.rotation.y = now * 0.003;
-        aiCore.material.color.setHex(bhatTalking ? 0x34d399 : (isListening ? 0xfbbf24 : 0x38bdf8));
-        auraRing.scale.setScalar(bhatTalking ? (1.06 + en * 0.35 + Math.sin(now * 0.01) * 0.05) : 1.0);
-        auraRing.material.opacity = bhatTalking ? 0.88 : 0.42;
-        auraRing.material.color.setHex(bhatTalking ? 0x34d399 : (isListening ? 0xfbbf24 : 0x38bdf8));
-        ren.render(scene, cam);
-      })();
+      const box = document.getElementById('bhat-canvas-box');
+      if (!box || !window.Bhat3DAvatar || box.dataset.mounted) return;
+      box.dataset.mounted = '1';
+      window.Bhat3DAvatar.mount({
+        container: box,
+        lipSync,
+        fallbackEl: document.getElementById('bhat-fallback-svg'),
+        lipPillEl: document.getElementById('bhat-lipsync-pill'),
+        eqEl: document.getElementById('bhat-eq-bars'),
+        getState: () => ({
+          talking: bhatTalking,
+          listening: isListening,
+          thinking: bhatThinking,
+          waveUntil: bhatWaveUntil,
+          audioEnergy: bhatTalking ? window.getAudioEnergy() : 0,
+        }),
+      });
     }
+    bootThreeAvatar();
 
     async function init() {
       try {
@@ -684,7 +668,7 @@
         setLanguage(settings.default_language || 'hi');
         setVoiceGender(settings.voice_gender === 'female' ? 'female' : 'male');
       } catch (_) {}
-      if (window.THREE_MOD) bootThreeAvatar();
+      if (window.Bhat3DAvatar) bootThreeAvatar();
       updateDockUi();
       // Talk automatically on load without requiring any button click; if browser blocks autoplay, unlock on first touch/key anywhere
       liveActivated = true;

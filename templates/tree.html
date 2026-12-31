@@ -260,6 +260,9 @@
     </a>
     <div class="toolbar">
       <input id="search-in" placeholder="🔍 नाम / सिंड्रेला / शहर..." oninput="applySearch()" style="width:170px;" />
+      <select id="fly-member-sel" onchange="if(this.value) flyToTreeMember(this.value)" style="max-width:175px;" title="सीधे सदस्य पर जाएँ">
+        <option value="">📍 Fly To Member...</option>
+      </select>
       <div class="pill-group" title="फ़िल्टर">
         <button class="pill-btn active" id="flt-all" onclick="setFilterMode('all')">👥 सभी</button>
         <button class="pill-btn" id="flt-female" onclick="setFilterMode('female')">👩 महिलाएँ/बहुएँ</button>
@@ -554,15 +557,41 @@
       }
     }
 
-    // Drag to pan inside viewport
+    // Drag to pan + Wheel zoom + Mobile Pinch zoom inside viewport
     const vp = document.getElementById('viewport');
-    let dragging = false, sx = 0, sy = 0, sl = 0, st = 0;
+    let dragging = false, sx = 0, sy = 0, sl = 0, st = 0, pinchDist = 0;
     vp.addEventListener('pointerdown', e => {
       if (e.target.closest('.node-card, .list-row, .list-spouse-btn, button')) return;
       dragging = true; sx = e.clientX; sy = e.clientY; sl = vp.scrollLeft; st = vp.scrollTop;
     });
     window.addEventListener('pointermove', e => { if (dragging) { vp.scrollLeft = sl - (e.clientX - sx); vp.scrollTop = st - (e.clientY - sy); } });
     window.addEventListener('pointerup', () => { dragging = false; });
+    vp.addEventListener('wheel', e => {
+      e.preventDefault();
+      setZoom(zoom * (e.deltaY < 0 ? 1.12 : 0.89));
+    }, { passive: false });
+    vp.addEventListener('touchstart', e => {
+      if (e.touches.length === 2) pinchDist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+    }, { passive: true });
+    vp.addEventListener('touchmove', e => {
+      if (e.touches.length === 2 && pinchDist > 0) {
+        e.preventDefault();
+        const d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+        setZoom(zoom * (d / pinchDist));
+        pinchDist = d;
+      }
+    }, { passive: false });
+
+    function flyToTreeMember(code) {
+      let cur = byCode[code];
+      while (cur && cur.parent_code) { collapsed.delete(cur.parent_code); cur = byCode[cur.parent_code]; }
+      openDetail(code);
+      setZoom(Math.max(zoom, 0.95));
+      requestAnimationFrame(() => {
+        const el = document.querySelector(`[data-key="${code}"]`);
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'center' });
+      });
+    }
 
     async function boot() {
       const data = await fetch('/api/members').then(r => r.json());
@@ -570,6 +599,8 @@
       byCode = {}; childrenOf = {};
       allMembers.forEach(m => { byCode[m.member_code] = m; });
       allMembers.forEach(m => { if (m.parent_code) (childrenOf[m.parent_code] = childrenOf[m.parent_code] || []).push(m); });
+      const flySel = document.getElementById('fly-member-sel');
+      if (flySel) flySel.innerHTML = '<option value="">📍 Fly To Member...</option>' + allMembers.map(m => `<option value="${m.member_code}">${m.member_code} — ${m.member_name_hi || m.member_name}</option>`).join('');
       const spouseCount = allMembers.filter(m => m.spouse_name).length;
       const femaleCount = allMembers.filter(m => isFemaleMember(m)).length + allMembers.filter(m => m.spouse_name && !isFemaleMember(m)).length;
       document.getElementById('tree-stats').textContent = `${allMembers.length} वंशज + ${spouseCount} जीवनसाथी (${allMembers.length + spouseCount} कुल) • ♀ ${femaleCount} महिलाएँ/बहुएँ • हरसोली`;
