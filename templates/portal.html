@@ -1205,7 +1205,7 @@
         popularityMap = popRes.popularity || {};
         document.getElementById('chip-all').textContent = `All (${allMembers.length})`;
 
-        setLanguage(settings.default_language || 'hi');
+        setLanguage('hi');
         setVoiceGender(settings.voice_gender === 'female' ? 'female' : 'male');
         populateSelect('reg-rel', REL_OPTIONS, 'Son', 'Relationship');
         populateSelect('reg-city', CITY_OPTIONS, 'Harsoli (Rajasthan)', 'Select City...');

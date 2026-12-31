@@ -214,7 +214,7 @@ def _windows_sapi_wav_bytes(text: str, voice_gender: str) -> bytes:
 
 async def synthesize_indian_speech(
     text: str,
-    language: str = "en",
+    language: str = "hi",
     voice_gender: str = "male",
     rate: str = "+0%",
 ) -> tuple[bytes, str]:

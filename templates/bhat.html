@@ -665,7 +665,7 @@
         const res = await fetch('/api/members').then(r => r.json());
         allMembers = res.members || [];
         const settings = await fetch('/api/admin/settings').then(r => r.json());
-        setLanguage(settings.default_language || 'hi');
+        setLanguage('hi');
         setVoiceGender(settings.voice_gender === 'female' ? 'female' : 'male');
       } catch (_) {}
       if (window.Bhat3DAvatar) bootThreeAvatar();
